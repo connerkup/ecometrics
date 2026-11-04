@@ -2,6 +2,10 @@
 
 A comprehensive business intelligence platform for Environmental, Social, and Governance (ESG) metrics and financial performance analysis. Built with modern data engineering practices and designed for enterprise-scale sustainability analytics.
 
+**Git:** `dev`, clean vs `origin/dev` (2026-06-19 audit).
+
+**Quick path:** [QUICKSTART.md](./QUICKSTART.md) · Streamlit entry: `ecometrics/Home.py`
+
 ## 🚀 Live Demo
 
 **[EcoMetrics Dashboard](https://ecometrics.streamlit.app)**
@@ -78,24 +82,29 @@ A comprehensive business intelligence platform for Environmental, Social, and Go
 ## 🏗️ Architecture
 
 ```
-📁 bi-portfolio/
-├── 📁 dbt/                    # Data transformation layer
-│   ├── 📁 models/            # SQL models
-│   │   ├── 📁 finance/       # Financial analysis models
-│   │   ├── 📁 sustainability/ # ESG analysis models
-│   │   ├── 📁 supply_chain/  # Supply chain models
-│   │   └── 📁 customer_insights/ # Customer analysis models
-│   ├── 📁 tests/             # Data quality tests
-│   └── 📁 macros/            # Reusable SQL macros
-├── 📁 ecometrics/            # Main Streamlit application
-│   ├── Home.py              # Main dashboard entry point
-│   ├── 📁 pages/            # Multi-page navigation
-│   ├── data_connector.py    # Database connection logic
-│   ├── color_config.py      # Centralized color configuration
-│   └── portfolio.duckdb     # Production database
-├── 📁 src/                   # Python analysis modules
-│   └── 📁 packagingco_insights/
-└── 📁 data/                  # Raw and processed data
+ecometrics/                    # repo root (folder name on disk)
+├── dbt/                       # dbt project (models, tests, seeds, macros)
+│   └── models/
+│       ├── finance/
+│       ├── sustainability/
+│       ├── supply_chain/
+│       └── customer_insights/
+├── ecometrics/                # Streamlit app (deploy root for Streamlit Cloud)
+│   ├── Home.py
+│   ├── pages/
+│   ├── data_connector.py
+│   ├── color_config.py
+│   └── portfolio.duckdb       # app-local DB copy
+├── src/packagingco_insights/  # Python analysis package (pip install -e .)
+├── data/                      # Raw / processed inputs
+├── docs/                      # Architecture, testing, forecasting guides
+├── notebooks/                 # Jupyter exploration
+├── tests/                     # pytest suite
+├── scripts/                   # Maintainer scripts
+├── airflow/                   # Optional DAG (`dag_bi_portfolio.py`)
+├── deployment/                # Dockerfile
+├── portfolio.duckdb           # root DB artifact (also under ecometrics/)
+└── pyproject.toml             # package: packagingco-insights
 ```
 
 ## 🚀 Quick Start
@@ -111,7 +120,9 @@ A comprehensive business intelligence platform for Environmental, Social, and Go
 2. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
+   pip install -e .    # packagingco-insights from pyproject.toml
    ```
+   Windows: optional `requirements-windows.txt` if the main lockfile differs on your machine.
 
 3. **Run the data pipeline**:
    ```bash
@@ -129,6 +140,15 @@ A comprehensive business intelligence platform for Environmental, Social, and Go
 
 5. **Access the application**:
    Open your browser to `http://localhost:8501`
+
+### **Docs**
+
+| Doc | Topic |
+|-----|--------|
+| `docs/DATA_ARCHITECTURE.md` | Pipeline / layers |
+| `docs/TESTING_GUIDE.md` | pytest + dbt tests |
+| `docs/MULTI_COMPANY_GUIDE.md` | Multi-tenant company switch |
+| `ecometrics/STREAMLIT_CLOUD_DEPLOYMENT.md` | Streamlit Cloud deploy |
 
 ### **Deployment to Streamlit Cloud**
 
