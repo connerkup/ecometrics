@@ -1,62 +1,61 @@
-# 🌱 EcoMetrics - Packaging ESG, Financial Intelligence & EPR Simulator
+# EcoMetrics - Packaging ESG, Financial Intelligence & EPR Simulator
 
 [![CI](https://github.com/connerkup/ecometrics/actions/workflows/ci.yml/badge.svg)](https://github.com/connerkup/ecometrics/actions/workflows/ci.yml)
 
-Integrated business intelligence platform combining dbt, DuckDB, and Streamlit to analyze packaging operations, unit economics, and statutory US Extended Producer Responsibility (EPR) exposure.
+Integrated business intelligence and statutory Extended Producer Responsibility (EPR) economics platform combining dbt, DuckDB, Python, React, shadcn/ui, and Apache ECharts.
 
-**Quickstart:** [QUICKSTART.md](./QUICKSTART.md) | **Streamlit entry:** `ecometrics/Home.py` | **Live demo:** [https://ecometrics.streamlit.app](https://ecometrics.streamlit.app)
+- **Primary Web App (Cloudflare Pages):** [https://ecometrics.connerkupferberg.com](https://ecometrics.connerkupferberg.com)
+- **Quickstart:** [QUICKSTART.md](./QUICKSTART.md)
+- **Legacy Streamlit Mirror:** `ecometrics/Home.py` ([https://ecometrics.streamlit.app](https://ecometrics.streamlit.app))
 
 ## Data & Model Scope
 
-- **Operations dataset:** `PackagingCo` in `ecometrics/portfolio.duckdb` is a synthetic multi-plant packaging dataset modeled through dbt staging, fact, and mart tables (`73,000` synthetic sales rows and `36,500` production batch rows across 5 product lines).
-- **Statutory EPR & landed-TCO engine:** `src/packagingco_insights/analysis/epr_economics.py` pairs the synthetic operations data with public CAA Oregon 2026, CAA Colorado 2026, and modeled California SB 54 reference fee schedules (all rates user-editable inside the simulator) plus illustrative packaging swap archetypes. Zero proprietary or confidential company pricing data is included.
+- **Operations dataset:** `PackagingCo` in `ecometrics/portfolio.duckdb` is a synthetic multi-plant packaging warehouse built through dbt staging, fact, and mart models (`73,000` synthetic sales rows and `36,500` production batch rows across 5 product lines) and exported via `scripts/export_web_data.py` into compact static JSON files (`web/public/data/`).
+- **Statutory EPR & landed-TCO engine:** `src/packagingco_insights/analysis/epr_economics.py` (parity-tested against `web/src/lib/eprEconomics.ts`) pairs the synthetic operations warehouse with public CAA Oregon 2026, CAA Colorado 2026, and modeled California SB 54 reference fee schedules (all rates editable in-app) plus generic packaging swap archetypes and a browser-local SKU BOM CSV analyzer. Zero proprietary or confidential company pricing data is included.
 
-## Core Modules & Dashboard Pages
+## Web Views & Modules
 
-| Component | Path | What It Does |
+| View / Module | Location | What It Does |
 |---|---|---|
-| Executive Dashboard | `ecometrics/Home.py` | Cross-functional financial, ESG, and supply chain KPIs |
-| ESG Insights | `ecometrics/pages/1_ESG_Insights.py` | Emissions, water recycling, waste, and PCR material trends |
-| Financial Analysis | `ecometrics/pages/2_Financial_Analysis.py` | Margin, revenue efficiency, and regional mix breakdown |
-| Supply Chain Insights | `ecometrics/pages/3_Supply_Chain_Insights.py` | Supplier on-time delivery, defect rate, and variance metrics |
-| Customer Insights | `ecometrics/pages/4_Customer_Insights.py` | Segment mix, transaction value tiers, and profitability |
-| Data Browser | `ecometrics/pages/5_Data_Browser.py` | Interactive DuckDB schema, row count, and null inspection |
-| Forecasting | `ecometrics/pages/6_Forecasting.py` | Revenue, demand, ESG, and customer time-series projections |
-| **EPR & Landed-TCO Simulator** | `ecometrics/pages/7_EPR_and_TCO_Simulator.py` | Portfolio EPR liability, Logistics Radius crossover, 2D BOM x distance heatmap, EBITDA bridge & CSV/JSON export |
-| EPR Economics Library | `src/packagingco_insights/analysis/epr_economics.py` | Pure-Python EPR fee schedules, eco-modulation, closed-form break-even freight radius, and migration model |
+| Statutory EPR & Landed-TCO Simulator | `web/src/views/EprTcoView.tsx` | Portfolio EPR exposure, editable `$/lb` schedules, Logistics Radius crossover, 2D Distance x BOM heatmap, Migration EBITDA bridge, and browser-local CSV BOM upload |
+| Executive Overview | `web/src/views/OverviewView.tsx` | Revenue vs CO2e monthly trajectory, margin vs PCR scatter, and product line scorecard |
+| ESG & Material Flow | `web/src/views/EsgView.tsx` | Facility emissions, PCR vs virgin material balances, water recycling, and sustainability scores |
+| Financial Performance | `web/src/views/FinanceView.tsx` | Monthly revenue/margin trends, regional revenue distribution, and P&L breakdown |
+| Supply Chain & Quality | `web/src/views/SupplyChainView.tsx` | Supplier on-time delivery, defect rates, variance, and ESG ratings |
+| Customer Segments | `web/src/views/CustomerView.tsx` | Segment/tier contribution, net margins, and sustainable SKU mix |
+| Time-Series Forecasting | `web/src/views/ForecastingView.tsx` | Client-side Holt Exponential Smoothing, OLS Trend + 12m Seasonality, and Moving Average with 90% confidence bands |
+| dbt / DuckDB Catalog | `web/src/views/DataBrowserView.tsx` | Schema, column null-rate, and sample-row explorer across all 15 warehouse tables |
+| Python Core Library | `src/packagingco_insights/` | Single-source Python analytics, `epr_economics.py`, and JSON exporter `scripts/export_web_data.py` |
 
 ## Architecture
 
 | Directory | Role |
 |---|---|
-| `dbt/` | dbt models (`finance`, `sustainability`, `supply_chain`), seeds, macros, and SQL integrity tests targeting DuckDB |
-| `src/packagingco_insights/` | Installable Python analytics package (`ESGAnalyzer`, `FinanceAnalyzer`, `SupplyChainAnalyzer`, `SalesForecaster`, `epr_economics`) |
-| `ecometrics/` | Streamlit Cloud deployable app (`Home.py`, `pages/`, `data_connector.py`, `color_config.py`, `portfolio.duckdb`) |
-| `tests/` | Automated `pytest` unit and DuckDB integration suite |
-| `notebooks/` & `docs/` | Exploratory notebooks, data architecture, testing, and deployment docs |
-| `.github/workflows/ci.yml` | Automated Python 3.11 / 3.12 test and Streamlit compile gate |
+| `web/` | 100% client-side Vite + React + TypeScript + Tailwind v4 + shadcn/ui + Apache ECharts application + Vitest parity tests |
+| `dbt/` | dbt SQL models (`finance`, `sustainability`, `supply_chain`), seeds, macros, and integrity tests targeting DuckDB |
+| `src/packagingco_insights/` | Installable Python analytics package and golden-reference EPR/TCO math |
+| `scripts/` | `export_web_data.py` static warehouse/parity exporter and environment helpers |
+| `tests/` | Automated Python `pytest` unit, DuckDB integration, and exporter checks |
+| `.github/workflows/ci.yml` | Dual-job CI running Python 3.11/3.12 `pytest` + Node 22 `tsc` / `vitest` / `vite build` |
 
-## Quick Start
+## Local Development
 
-1. Clone and install:
+1. **Web frontend (`web/`):**
 
    ```bash
-   git clone https://github.com/connerkup/ecometrics.git
-   cd ecometrics
-   pip install -e .
+   cd web
+   npm install
+   npm run typecheck
+   npm test
+   npm run dev
    ```
 
-2. Run the test suite:
+2. **Python warehouse, exporter, and pytest suite (repo root):**
 
    ```bash
+   pip install --no-deps -e .
    pytest -v
-   ```
-
-3. Launch the Streamlit app:
-
-   ```bash
-   cd ecometrics
-   streamlit run Home.py
+   python scripts/export_web_data.py
    ```
 
 ## License

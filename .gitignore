@@ -227,3 +227,13 @@ data/*.duckdb
 !dbt/dbt_project.yml
 !dbt/profiles.yml
 !dbt/models/**/*.yml
+
+# Web app (Vite + React + shadcn/ui)
+web/node_modules/
+web/dist/
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!web/tsconfig.app.json
+!web/tsconfig.node.json
+!web/public/data/*.json

@@ -1,0 +1,157 @@
+{
+  "kg_to_lb": 2.20462262185,
+  "schedules": {
+    "oregon_2026": {
+      "key": "oregon_2026",
+      "label": "Oregon CAA (2026 Reference)",
+      "source_note": "Public Circular Action Alliance (CAA) Oregon 2026 base fee ranges mapped to packaging archetypes; editable in-app for company-specific SKU filings.",
+      "effective_year": 2026,
+      "base_rates_per_lb": {
+        "Aluminum Cans": 0.06,
+        "Paper Packaging": 0.06,
+        "Biodegradable Packaging": 0.08,
+        "Glass Bottles": 0.1,
+        "Plastic Containers": 0.38,
+        "Clear PET (#1) Rigid": 0.18,
+        "Flexible PE Film": 0.32,
+        "EPS Foam / Non-Recyclable Laminate": 1.15
+      },
+      "pcr_bonus_max": 0.15,
+      "low_recyclability_malus": 0.1
+    },
+    "colorado_2026": {
+      "key": "colorado_2026",
+      "label": "Colorado CAA (2026 Reference)",
+      "source_note": "Public CAA Colorado 2026 dues benchmarks reflecting higher malus spreads between fiber/metal and flexible/EPS formats.",
+      "effective_year": 2026,
+      "base_rates_per_lb": {
+        "Aluminum Cans": 0.035,
+        "Paper Packaging": 0.085,
+        "Biodegradable Packaging": 0.1,
+        "Glass Bottles": 0.045,
+        "Plastic Containers": 0.45,
+        "Clear PET (#1) Rigid": 0.22,
+        "Flexible PE Film": 0.55,
+        "EPS Foam / Non-Recyclable Laminate": 1.85
+      },
+      "pcr_bonus_max": 0.15,
+      "low_recyclability_malus": 0.1
+    },
+    "california_sb54_est": {
+      "key": "california_sb54_est",
+      "label": "California SB 54 (Modeled Stack)",
+      "source_note": "Illustrative multi-part SB 54 modeled stack combining base program dues with plastic mitigation/reuse surcharge intensity across covered materials.",
+      "effective_year": 2027,
+      "base_rates_per_lb": {
+        "Aluminum Cans": 0.05,
+        "Paper Packaging": 0.07,
+        "Biodegradable Packaging": 0.09,
+        "Glass Bottles": 0.08,
+        "Plastic Containers": 0.65,
+        "Clear PET (#1) Rigid": 0.48,
+        "Flexible PE Film": 0.72,
+        "EPS Foam / Non-Recyclable Laminate": 1.65
+      },
+      "pcr_bonus_max": 0.15,
+      "low_recyclability_malus": 0.1
+    },
+    "multi_state_us_mix": {
+      "key": "multi_state_us_mix",
+      "label": "Multi-State US Mix (50% CA / 25% CO / 25% OR)",
+      "source_note": "Sales-weighted US compliance blend across California (50%), Colorado (25%), and Oregon (25%).",
+      "effective_year": 2026,
+      "base_rates_per_lb": {
+        "Aluminum Cans": 0.0488,
+        "Biodegradable Packaging": 0.09,
+        "Clear PET (#1) Rigid": 0.34,
+        "EPS Foam / Non-Recyclable Laminate": 1.575,
+        "Flexible PE Film": 0.5775,
+        "Glass Bottles": 0.0763,
+        "Paper Packaging": 0.0713,
+        "Plastic Containers": 0.5325
+      },
+      "pcr_bonus_max": 0.15,
+      "low_recyclability_malus": 0.1
+    }
+  },
+  "archetypes": {
+    "rigid_foam_shipper": {
+      "name": "Rigid EPS Foam Shipper (Incumbent)",
+      "material_category": "EPS Foam / Non-Recyclable Laminate",
+      "unit_bom_usd": 2.4,
+      "unit_weight_kg": 0.38,
+      "units_per_pallet": 48,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 0.0,
+      "recycling_rate_pct": 5.0,
+      "co2e_kg_per_unit": 1.95,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    },
+    "nestable_fiber_shipper": {
+      "name": "Nestable Molded Fiber Shipper (Alternative)",
+      "material_category": "Paper Packaging",
+      "unit_bom_usd": 2.85,
+      "unit_weight_kg": 0.55,
+      "units_per_pallet": 216,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 85.0,
+      "recycling_rate_pct": 88.0,
+      "co2e_kg_per_unit": 0.62,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    },
+    "virgin_pp_container": {
+      "name": "Rigid PP #5 Food Container (Incumbent)",
+      "material_category": "Plastic Containers",
+      "unit_bom_usd": 0.42,
+      "unit_weight_kg": 0.045,
+      "units_per_pallet": 1800,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 10.0,
+      "recycling_rate_pct": 35.0,
+      "co2e_kg_per_unit": 0.14,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    },
+    "pcr_paperboard_container": {
+      "name": "High-PCR Lined Paperboard Tub (Alternative)",
+      "material_category": "Paper Packaging",
+      "unit_bom_usd": 0.46,
+      "unit_weight_kg": 0.042,
+      "units_per_pallet": 2400,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 75.0,
+      "recycling_rate_pct": 86.0,
+      "co2e_kg_per_unit": 0.065,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    },
+    "glass_bottle_standard": {
+      "name": "Standard Flint Glass Bottle",
+      "material_category": "Glass Bottles",
+      "unit_bom_usd": 0.34,
+      "unit_weight_kg": 0.28,
+      "units_per_pallet": 1200,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 25.0,
+      "recycling_rate_pct": 72.0,
+      "co2e_kg_per_unit": 0.26,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    },
+    "aluminum_can_standard": {
+      "name": "12 oz Beverage Aluminum Can",
+      "material_category": "Aluminum Cans",
+      "unit_bom_usd": 0.21,
+      "unit_weight_kg": 0.015,
+      "units_per_pallet": 6400,
+      "pallets_per_truckload": 26,
+      "recycled_content_pct": 68.0,
+      "recycling_rate_pct": 90.0,
+      "co2e_kg_per_unit": 0.11,
+      "storage_months": 1.0,
+      "monthly_pallet_storage_usd": 22.0
+    }
+  }
+}

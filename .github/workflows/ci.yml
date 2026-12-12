@@ -31,5 +31,36 @@ jobs:
       - name: Run pytest suite
         run: pytest -v
 
+      - name: Verify web data exporter
+        run: python scripts/export_web_data.py
+
       - name: Compile Streamlit pages and connector
         run: python -m py_compile ecometrics/Home.py ecometrics/data_connector.py ecometrics/pages/*.py
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest Python-to-TS parity tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build

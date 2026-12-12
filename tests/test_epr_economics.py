@@ -282,3 +282,22 @@ def test_duckdb_integration_and_streamlit_py_compile():
     ]
     for path in app_files:
         py_compile.compile(str(path), doraise=True)
+
+
+def test_export_web_data_bundle(tmp_path):
+    from scripts.export_web_data import export_web_data
+
+    summary = export_web_data(out_dir=tmp_path)
+    assert summary["finance_rows"] == 1200
+    assert summary["esg_rows"] == 180
+    assert summary["supply_chain_rows"] == 326
+    assert summary["catalog_tables"] == 15
+    for fname in (
+        "finance.json",
+        "esg.json",
+        "supply_chain.json",
+        "epr_config.json",
+        "catalog.json",
+        "parity_vectors.json",
+    ):
+        assert (tmp_path / fname).exists()
