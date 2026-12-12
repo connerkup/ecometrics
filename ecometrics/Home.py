@@ -4,7 +4,6 @@ import altair as alt
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from streamlit import navigation
 from data_connector import check_dbt_availability, load_esg_data, load_finance_data, load_supply_chain_data
 import numpy as np
 from datetime import datetime, timedelta
@@ -67,6 +66,12 @@ availability = check_dbt_availability()
 # Main content
 st.markdown('<h1 class="main-header">🌱 EcoMetrics Dashboard</h1>', unsafe_allow_html=True)
 st.markdown('<p class="sub-header">Integrated Business Intelligence: Financial Performance vs Sustainability Impact</p>', unsafe_allow_html=True)
+
+st.info(
+    "**Demo Scope:** Company operations data is a synthetic multi-plant packaging dataset (`PackagingCo`). "
+    "Public US statutory EPR fee benchmarks (Oregon, Colorado, California SB 54 structure) and interactive unit-economics swap scenarios "
+    "are available in **7_EPR_and_TCO_Simulator** in the sidebar."
+)
 
 # Display connection status
 if availability['available']:

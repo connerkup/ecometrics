@@ -4,7 +4,10 @@ Handles connections to dbt pipeline and provides easy access to transformed data
 """
 
 import streamlit as st
-from streamlit.connections import ExperimentalBaseConnection
+try:
+    from streamlit.connections import BaseConnection
+except ImportError:
+    from streamlit.connections import ExperimentalBaseConnection as BaseConnection
 from streamlit.runtime.caching import cache_data
 import pandas as pd
 import duckdb
@@ -18,7 +21,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class DuckDBConnection(ExperimentalBaseConnection[duckdb.DuckDBPyConnection]):
+class DuckDBConnection(BaseConnection[duckdb.DuckDBPyConnection]):
     """Streamlit connection for DuckDB database"""
     
     def _connect(self, **kwargs) -> duckdb.DuckDBPyConnection:

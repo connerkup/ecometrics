@@ -1,0 +1,61 @@
+name: 'packagingco_bi_portfolio'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'packagingco_bi_portfolio'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"  # directory which will store compiled SQL files
+clean-targets: ["target", "dbt_packages"]
+
+# Configuring models
+models:
+  packagingco_bi_portfolio:
+    +materialized: table
+    
+    sustainability:
+      +materialized: table
+      
+    finance:
+      +materialized: table
+      
+    supply_chain:
+      +materialized: table
+      +enabled: true
+      
+    customer_insights:
+      +materialized: table
+      +enabled: false
+
+# Configuring snapshots
+snapshots:
+  packagingco_bi_portfolio:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: updated_at
+
+# Configuring tests
+tests:
+  packagingco_bi_portfolio:
+    +store_failures: true
+    +warn_if: ">10"
+    +error_if: ">100"
+
+# Configuring documentation
+docs-paths: ["docs"]
+asset-paths: ["assets"]
+
+# Configuring variables
+vars:
+  # Add any project-level variables here
+  company_name: "PackagingCo"
+  fiscal_year_start: "2023-01-01"
+  fiscal_year_end: "2023-12-31" 

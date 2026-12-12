@@ -12,20 +12,19 @@ Get up and running with the EcoMetrics BI Portfolio in minutes!
 
 ### 1. Clone and Navigate
 ```bash
-git clone https://github.com/connerkup/bi-portfolio
-cd bi-portfolio
+git clone https://github.com/connerkup/ecometrics
+cd ecometrics
 ```
 
-### 2. Run Setup Script
+### 2. Install Package and Dependencies
 ```bash
-python setup.py
+pip install -e .
 ```
 
-This will automatically:
-- ✅ Install all dependencies
-- ✅ Set up the database
-- ✅ Run dbt transformations
-- ✅ Test the installation
+Optional interactive environment bootstrap helper (if you want guided local setup):
+```bash
+python scripts/setup_env.py
+```
 
 ### 3. Start the Dashboard
 ```bash

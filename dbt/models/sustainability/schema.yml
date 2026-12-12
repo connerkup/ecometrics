@@ -1,0 +1,148 @@
+version: 2
+
+models:
+  - name: stg_esg_data
+    description: "Staged and cleaned ESG data with calculated efficiency metrics"
+    columns:
+      - name: date
+        description: "Date of the ESG record"
+        tests:
+          - not_null
+      - name: product_line
+        description: "Product category"
+        tests:
+          - not_null
+      - name: facility
+        description: "Production facility"
+        tests:
+          - not_null
+      - name: emissions_kg_co2
+        description: "CO2 emissions in kg"
+        tests:
+          - not_null
+          - positive_values
+      - name: energy_consumption_kwh
+        description: "Energy consumption in kWh"
+        tests:
+          - not_null
+          - positive_values
+      - name: water_usage_liters
+        description: "Water usage in liters"
+        tests:
+          - not_null
+          - positive_values
+      - name: recycled_material_pct
+        description: "Percentage of recycled materials"
+        tests:
+          - not_null
+          - positive_values
+      - name: virgin_material_pct
+        description: "Percentage of virgin materials"
+        tests:
+          - not_null
+          - positive_values
+      - name: waste_generated_kg
+        description: "Waste generated in kg"
+        tests:
+          - not_null
+          - positive_values
+      - name: recycling_rate_pct
+        description: "Recycling rate percentage"
+        tests:
+          - not_null
+          - positive_values
+      - name: renewable_energy_pct
+        description: "Percentage of renewable energy used"
+        tests:
+          - not_null
+          - positive_values
+      - name: efficiency_rating
+        description: "Production efficiency rating (0-1)"
+        tests:
+          - not_null
+          - positive_values
+      - name: quality_score
+        description: "Product quality score (0-1)"
+        tests:
+          - not_null
+          - positive_values
+      - name: defect_rate_pct
+        description: "Defect rate percentage"
+        tests:
+          - not_null
+          - positive_values
+
+  - name: fact_esg_monthly
+    description: "Monthly ESG metrics fact table for sustainability analysis and trend tracking"
+    tests:
+      - material_percentages_sum_to_100
+      - water_usage_consistency
+      - overall_metrics_consistency
+      - batch_count_consistency
+      - percentage_ranges
+      - score_ranges
+    columns:
+      - name: date
+        description: "Month start date for aggregation"
+        tests:
+          - not_null
+          - unique:
+              column_name: "date || product_line || facility"
+      - name: product_line
+        description: "Product category"
+        tests:
+          - not_null
+      - name: facility
+        description: "Production facility"
+        tests:
+          - not_null
+      - name: total_emissions_kg_co2
+        description: "Total CO2 emissions in kg for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_energy_consumption_kwh
+        description: "Total energy consumption in kWh for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_water_usage_liters
+        description: "Total water usage in liters for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: total_waste_generated_kg
+        description: "Total waste generated in kg for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_recycled_material_pct
+        description: "Average percentage of recycled materials for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_virgin_material_pct
+        description: "Average percentage of virgin materials for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_renewable_energy_pct
+        description: "Average percentage of renewable energy used for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_efficiency_rating
+        description: "Average production efficiency rating for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: avg_quality_score
+        description: "Average product quality score for the month"
+        tests:
+          - not_null
+          - positive_values
+      - name: sustainability_score
+        description: "Composite sustainability score (0-100) based on multiple ESG metrics"
+        tests:
+          - not_null
+          - positive_values 

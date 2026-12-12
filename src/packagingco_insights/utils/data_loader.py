@@ -22,10 +22,11 @@ def connect_to_database(db_path: str = "data/processed/portfolio.duckdb") -> Opt
         DuckDB connection object or None if database doesn't exist
     """
     try:
-        # Check if database file exists
-        if not os.path.exists(db_path):
-            return None
-            
+        # Ensure parent directory exists for file-backed DuckDB connections
+        parent = os.path.dirname(db_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+
         # Connect to DuckDB
         conn = duckdb.connect(db_path)
         return conn
@@ -43,6 +44,9 @@ def check_dbt_tables_exist(db_path: str = "data/processed/portfolio.duckdb") -> 
     Returns:
         True if all required tables exist, False otherwise
     """
+    if not os.path.exists(db_path):
+        return False
+
     conn = connect_to_database(db_path)
     if conn is None:
         return False
@@ -130,7 +134,8 @@ def create_sample_esg_data() -> pd.DataFrame:
         esg_data = load_csv_data("data/raw/sample_esg_data.csv")
         
         # Process to mimic fact_esg_monthly structure
-        esg_data['date'] = pd.to_datetime(esg_data['date'])
+        date_col = 'date' if 'date' in esg_data.columns else 'month'
+        esg_data['date'] = pd.to_datetime(esg_data[date_col])
         esg_data['month'] = esg_data['date'].dt.to_period('M')
         
         # Group by month and product line, then aggregate
@@ -157,14 +162,14 @@ def create_sample_esg_data() -> pd.DataFrame:
     except Exception as e:
         # Return minimal sample data if processing fails
         return pd.DataFrame({
-            'month': pd.date_range('2023-01-01', periods=12, freq='M'),
+            'month': pd.date_range('2023-01-01', periods=12, freq='ME'),
             'product_line': ['Product A'] * 12,
             'total_emissions_kg_co2': [1000 + i*100 for i in range(12)],
             'avg_recycled_material_pct': [75 + i*2 for i in range(12)],
             'avg_efficiency_rating': [8.0 + i*0.1 for i in range(12)],
             'avg_quality_score': [9.0 + i*0.05 for i in range(12)],
             'avg_waste_reduction_pct': [20 + i*1 for i in range(12)],
-            'date': pd.date_range('2023-01-01', periods=12, freq='M')
+            'date': pd.date_range('2023-01-01', periods=12, freq='ME')
         })
 
 
@@ -180,7 +185,8 @@ def create_sample_finance_data() -> pd.DataFrame:
         sales_data = load_csv_data("data/raw/sample_sales_data.csv")
         
         # Process to mimic fact_financial_monthly structure
-        sales_data['date'] = pd.to_datetime(sales_data['date'])
+        date_col = 'date' if 'date' in sales_data.columns else 'month'
+        sales_data['date'] = pd.to_datetime(sales_data[date_col])
         sales_data['month'] = sales_data['date'].dt.to_period('M')
         
         # Calculate financial metrics using correct column names
@@ -208,14 +214,14 @@ def create_sample_finance_data() -> pd.DataFrame:
     except Exception as e:
         # Return minimal sample data if processing fails
         return pd.DataFrame({
-            'month': pd.date_range('2023-01-01', periods=12, freq='M'),
+            'month': pd.date_range('2023-01-01', periods=12, freq='ME'),
             'product_line': ['Product A'] * 12,
             'total_revenue': [100000 + i*10000 for i in range(12)],
             'total_cost': [70000 + i*7000 for i in range(12)],
             'total_profit': [30000 + i*3000 for i in range(12)],
             'total_profit_margin': [30 + i*0.5 for i in range(12)],
             'total_quantity': [1000 + i*100 for i in range(12)],
-            'date': pd.date_range('2023-01-01', periods=12, freq='M')
+            'date': pd.date_range('2023-01-01', periods=12, freq='ME')
         })
 
 
@@ -321,14 +327,15 @@ def get_database_info(db_path: str = "data/processed/portfolio.duckdb") -> Dict[
     Returns:
         Dictionary with database information
     """
-    conn = connect_to_database(db_path)
-    if conn is None:
+    if not os.path.exists(db_path):
         return {
             'tables': [],
             'schemas': {},
             'row_counts': {},
             'status': 'database_not_found'
         }
+
+    conn = connect_to_database(db_path)
     
     try:
         # Get list of tables

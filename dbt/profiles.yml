@@ -1,0 +1,17 @@
+packagingco_bi_portfolio:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../data/processed/portfolio.duckdb'
+      schema: main
+      threads: 4
+      keepalives_idle: 0
+      search_path: main
+    prod:
+      type: duckdb
+      path: '../data/processed/portfolio.duckdb'
+      schema: main
+      threads: 8
+      keepalives_idle: 0
+      search_path: main 

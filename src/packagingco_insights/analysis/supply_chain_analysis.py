@@ -68,6 +68,30 @@ class SupplyChainAnalyzer:
             self.data['defect_rate_pct'] = (
                 self.data['defect_quantity'] / self.data['order_quantity'] * 100
             )
+
+        if 'delivery_performance' not in self.data.columns:
+            variance = self.data['delivery_variance_days']
+            on_time = self.data['on_time_delivery'].astype(bool)
+            self.data['delivery_performance'] = np.select(
+                [on_time, variance <= 2, variance <= 5],
+                ['On Time', 'Slightly Late', 'Late'],
+                default='Very Late',
+            )
+
+        if 'quality_status' not in self.data.columns:
+            self.data['quality_status'] = np.where(
+                self.data['quality_issues'].astype(bool),
+                'Quality Issues',
+                'No Quality Issues',
+            )
+
+        if 'sustainability_category' not in self.data.columns:
+            rating = self.data['sustainability_rating']
+            self.data['sustainability_category'] = np.select(
+                [rating >= 4.0, rating >= 3.0],
+                ['High Sustainability', 'Medium Sustainability'],
+                default='Low Sustainability',
+            )
     
     def get_supplier_performance_summary(self) -> pd.DataFrame:
         """
@@ -586,8 +610,8 @@ def generate_supply_chain_report(data: pd.DataFrame) -> str:
     
     total_orders = len(data)
     total_value = data['order_value'].sum()
-    on_time_rate = data['on_time_delivery'].mean() * 100
-    avg_defect_rate = data['defect_rate_pct'].mean()
+    on_time_rate = analysis['delivery_analysis']['overall_on_time_rate']
+    avg_defect_rate = analysis['quality_analysis']['overall_quality_metrics']['avg_defect_rate']
     
     report.append(f"Total Orders: {total_orders:,}")
     report.append(f"Total Order Value: ${total_value:,.0f}")

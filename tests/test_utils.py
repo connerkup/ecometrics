@@ -250,7 +250,8 @@ class TestDataLoader:
     
     def test_load_esg_data_mock(self, temp_db_path):
         """Test loading ESG data with mocked database."""
-        with patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
+        with patch('src.packagingco_insights.utils.data_loader.check_dbt_tables_exist', return_value=True), \
+             patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
             # Mock the connection and query results
             mock_conn = MagicMock()
             mock_connect.return_value = mock_conn
@@ -266,8 +267,9 @@ class TestDataLoader:
             mock_conn.execute.return_value.fetchdf.return_value = mock_df
             
             # Test the function
-            result = load_esg_data(temp_db_path)
+            result, source = load_esg_data(temp_db_path)
             
+            assert source == "dbt_models"
             assert isinstance(result, pd.DataFrame)
             assert len(result) == 2
             assert list(result.columns) == ['date', 'facility', 'emissions', 'energy_consumption', 'waste_generated']
@@ -278,7 +280,8 @@ class TestDataLoader:
     
     def test_load_finance_data_mock(self, temp_db_path):
         """Test loading finance data with mocked database."""
-        with patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
+        with patch('src.packagingco_insights.utils.data_loader.check_dbt_tables_exist', return_value=True), \
+             patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
             # Mock the connection and query results
             mock_conn = MagicMock()
             mock_connect.return_value = mock_conn
@@ -294,8 +297,9 @@ class TestDataLoader:
             mock_conn.execute.return_value.fetchdf.return_value = mock_df
             
             # Test the function
-            result = load_finance_data(temp_db_path)
+            result, source = load_finance_data(temp_db_path)
             
+            assert source == "dbt_models"
             assert isinstance(result, pd.DataFrame)
             assert len(result) == 2
             assert list(result.columns) == ['date', 'region', 'revenue', 'costs', 'profit']
@@ -306,7 +310,8 @@ class TestDataLoader:
     
     def test_load_sales_data_mock(self, temp_db_path):
         """Test loading sales data with mocked database."""
-        with patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
+        with patch('src.packagingco_insights.utils.data_loader.check_dbt_tables_exist', return_value=True), \
+             patch('src.packagingco_insights.utils.data_loader.connect_to_database') as mock_connect:
             # Mock the connection and query results
             mock_conn = MagicMock()
             mock_connect.return_value = mock_conn
@@ -322,8 +327,9 @@ class TestDataLoader:
             mock_conn.execute.return_value.fetchdf.return_value = mock_df
             
             # Test the function
-            result = load_sales_data(temp_db_path)
+            result, source = load_sales_data(temp_db_path)
             
+            assert source == "dbt_models"
             assert isinstance(result, pd.DataFrame)
             assert len(result) == 2
             assert list(result.columns) == ['date', 'product', 'facility', 'quantity', 'revenue']

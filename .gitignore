@@ -219,3 +219,11 @@ data/*.duckdb
 
 # Allow dbt database for Streamlit Cloud deployment
 !ecometrics/portfolio.duckdb
+
+# Allow GitHub Actions workflows and dbt project config
+!.github/
+!.github/workflows/
+!.github/workflows/*.yml
+!dbt/dbt_project.yml
+!dbt/profiles.yml
+!dbt/models/**/*.yml

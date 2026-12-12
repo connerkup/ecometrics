@@ -1,0 +1,199 @@
+version: 2
+
+sources:
+  - name: raw_data
+    description: "Raw data sources from CSV files"
+    database: portfolio
+    schema: main
+    
+    # Source freshness configuration - simulate production monitoring
+    config:
+      freshness:
+        warn_after: {count: 6, period: hour}
+        error_after: {count: 12, period: hour}
+    
+    tables:
+      # Transaction-level sources (primary data sources)
+      - name: sales_transactions
+        description: "Individual sales transactions at the most granular level"
+        identifier: sales_transactions
+        config:
+          freshness:
+            warn_after: {count: 1, period: hour}
+            error_after: {count: 3, period: hour}
+        columns:
+          - name: transaction_id
+            description: "Unique identifier for each transaction"
+            tests:
+              - not_null
+          - name: date
+            description: "Transaction date"
+            tests:
+              - not_null
+          - name: customer_id
+            description: "Customer identifier"
+            tests:
+              - not_null
+          - name: order_id
+            description: "Order identifier"
+            tests:
+              - not_null
+          - name: product_line
+            description: "Product line category"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['Plastic Containers', 'Paper Packaging', 'Glass Bottles', 'Aluminum Cans', 'Biodegradable Packaging']
+          - name: sku
+            description: "Stock keeping unit identifier"
+            tests:
+              - not_null
+          - name: region
+            description: "Geographic region"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['North America', 'Europe', 'Asia Pacific', 'Latin America', 'Middle East & Africa']
+          - name: customer_segment
+            description: "Customer business segment"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['Retail', 'Wholesale', 'Food & Beverage', 'Pharmaceutical', 'E-commerce']
+          - name: supplier
+            description: "Supplier name"
+            tests:
+              - not_null
+          - name: units_sold
+            description: "Number of units sold in transaction"
+            tests:
+              - not_null
+              - positive_values
+          - name: unit_price
+            description: "Price per unit"
+            tests:
+              - not_null
+              - positive_values
+          - name: unit_cost
+            description: "Cost per unit"
+            tests:
+              - not_null
+              - positive_values
+          - name: revenue
+            description: "Total transaction revenue"
+            tests:
+              - not_null
+              - positive_values
+          - name: cost_of_goods
+            description: "Total cost of goods for transaction"
+            tests:
+              - not_null
+              - positive_values
+
+      - name: esg_transactions
+        description: "Individual production batches with ESG metrics"
+        identifier: esg_transactions
+        config:
+          freshness:
+            warn_after: {count: 2, period: hour}
+            error_after: {count: 6, period: hour}
+        columns:
+          - name: batch_id
+            description: "Unique identifier for each production batch"
+            tests:
+              - not_null
+          - name: date
+            description: "Production date"
+            tests:
+              - not_null
+          - name: product_line
+            description: "Product line category"
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['Plastic Containers', 'Paper Packaging', 'Glass Bottles', 'Aluminum Cans', 'Biodegradable Packaging']
+          - name: facility
+            description: "Production facility"
+            tests:
+              - not_null
+          - name: batch_size
+            description: "Number of units in batch"
+            tests:
+              - not_null
+              - positive_values
+          - name: emissions_kg_co2
+            description: "CO2 emissions for batch in kg"
+            tests:
+              - not_null
+              - positive_values
+          - name: energy_consumption_kwh
+            description: "Energy consumption for batch in kWh"
+            tests:
+              - not_null
+              - positive_values
+          - name: water_usage_liters
+            description: "Water usage for batch in liters"
+            tests:
+              - not_null
+              - positive_values
+          - name: recycled_material_pct
+            description: "Percentage of recycled materials used"
+            tests:
+              - not_null
+              - positive_values
+
+      # Aggregated sources (legacy for comparison and validation)
+      - name: sample_sales_data
+        description: "Aggregated monthly sales data (legacy)"
+        identifier: sample_sales_data
+        columns:
+          - name: date
+            description: "Monthly aggregation date"
+            tests:
+              - not_null
+          - name: product_line
+            description: "Product line category"
+            tests:
+              - not_null
+          - name: region
+            description: "Geographic region"  
+            tests:
+              - not_null
+
+      - name: sample_esg_data
+        description: "Aggregated monthly ESG data (legacy)"
+        identifier: sample_esg_data
+        columns:
+          - name: month
+            description: "Monthly aggregation date"
+            tests:
+              - not_null
+          - name: product_line
+            description: "Product line category"
+            tests:
+              - not_null
+          - name: facility
+            description: "Production facility"
+            tests:
+              - not_null
+
+      - name: supply_chain_data
+        description: "Supply chain performance metrics"
+        identifier: supply_chain_data
+        config:
+          freshness: 
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}
+        columns:
+          - name: date
+            description: "Date of supply chain record"
+            tests:
+              - not_null
+          - name: supplier
+            description: "Supplier name"
+            tests:
+              - not_null
+          - name: order_id
+            description: "Order identifier"
+            tests:
+              - not_null 

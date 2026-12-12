@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: stg_sales_data
+    description: "Staged and cleaned sales data with calculated metrics"
+    columns:
+      - name: date
+        description: "Date of the sales record"
+      - name: product_line
+        description: "Product category"
+      - name: region
+        description: "Sales region"
+      - name: customer_segment
+        description: "Customer segment"
+      - name: units_sold
+        description: "Units sold"
+      - name: revenue
+        description: "Revenue amount"
+      - name: cost_of_goods
+        description: "Cost of goods sold"
+      - name: operating_cost
+        description: "Operating costs"
+      - name: profit_margin
+        description: "Net profit margin"
+      - name: gross_profit
+        description: "Calculated gross profit (revenue - cost_of_goods)"
+      - name: gross_margin_pct
+        description: "Calculated gross margin percentage"
+      - name: net_margin_pct
+        description: "Calculated net margin percentage"
+      - name: cost_per_unit
+        description: "Calculated cost per unit"
+      - name: revenue_per_unit
+        description: "Calculated revenue per unit"
+      - name: year
+        description: "Year extracted from date"
+      - name: month
+        description: "Month extracted from date"
+      - name: quarter
+        description: "Quarter extracted from date"
+
+  - name: fact_financial_monthly
+    description: "Monthly financial metrics fact table for analysis and forecasting"
+    columns:
+      - name: month
+        description: "Month (truncated to first day)"
+      - name: product_line
+        description: "Product category"
+      - name: region
+        description: "Sales region"
+      - name: customer_segment
+        description: "Customer segment"
+      - name: total_units_sold
+        description: "Total units sold for the month"
+      - name: total_revenue
+        description: "Total revenue for the month"
+      - name: total_cost_of_goods
+        description: "Total cost of goods sold for the month"
+      - name: total_operating_cost
+        description: "Total operating costs for the month"
+      - name: total_profit_margin
+        description: "Total profit margin for the month"
+      - name: avg_unit_price
+        description: "Average unit price for the month"
+      - name: avg_unit_cost
+        description: "Average unit cost for the month"
+      - name: gross_margin_pct
+        description: "Gross margin percentage for the month"
+      - name: net_margin_pct
+        description: "Net margin percentage for the month"
+      - name: year
+        description: "Year extracted from date"
+      - name: quarter
+        description: "Quarter extracted from date" 
