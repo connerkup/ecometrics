@@ -237,3 +237,5 @@ web/dist/
 !web/tsconfig.app.json
 !web/tsconfig.node.json
 !web/public/data/*.json
+!web/src/lib/
+!web/src/lib/**
