@@ -64,18 +64,19 @@ export function CustomerView({ finance }: CustomerViewProps) {
   const segmentOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 48, right: 20, top: 24, bottom: 36 },
-      xAxis: { type: "category", data: bySegment.map((s) => s.segment) },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 52, right: 20, top: 44, bottom: 36 },
+      xAxis: { type: "category", data: bySegment.map((s) => s.segment), axisLabel: { interval: 0 } },
       yAxis: { type: "value", axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(0)}M` } },
       series: [
         {
-          name: "Revenue",
+          name: "Revenue ($)",
           type: "bar",
           data: bySegment.map((s) => Math.round(s.rev)),
           itemStyle: { color: "#1D4ED8" },
         },
         {
-          name: "Profit",
+          name: "Net Profit ($)",
           type: "bar",
           data: bySegment.map((s) => Math.round(s.profit)),
           itemStyle: { color: "#0F766E" },
@@ -101,13 +102,18 @@ export function CustomerView({ finance }: CustomerViewProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard label="Segment Revenue" value={formatCompactCurrency(totalRev)} />
-        <KpiCard label="Segment Net Margin" value={formatPct(totalRev > 0 ? (totalProfit / totalRev) * 100 : 0)} tone="positive" />
-        <KpiCard label="Transactions" value={formatCompactNumber(totalTx)} />
+        <KpiCard label="Segment Revenue" value={formatCompactCurrency(totalRev)} delta={`${bySegment.length} active segments`} />
+        <KpiCard
+          label="Segment Net Margin"
+          value={formatPct(totalRev > 0 ? (totalProfit / totalRev) * 100 : 0)}
+          delta={`${formatCompactCurrency(totalProfit)} operating profit`}
+          tone="positive"
+        />
+        <KpiCard label="Transactions" value={formatCompactNumber(totalTx)} delta="Completed customer orders" />
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Revenue & Profit by Customer Segment</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Revenue &amp; Profit by Customer Segment</CardTitle></CardHeader>
         <CardContent><EChart option={segmentOption} height={310} ariaLabel="Segment revenue and profit comparison" /></CardContent>
       </Card>
 

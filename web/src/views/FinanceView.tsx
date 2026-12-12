@@ -58,7 +58,7 @@ export function FinanceView({ finance }: FinanceViewProps) {
     return {
       tooltip: { trigger: "axis" },
       legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 60, right: 54, top: 38, bottom: 30 },
+      grid: { left: 60, right: 54, top: 48, bottom: 30 },
       xAxis: { type: "category", data: months },
       yAxis: [
         { type: "value", name: "Revenue", axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(1)}M` } },
@@ -141,9 +141,9 @@ export function FinanceView({ finance }: FinanceViewProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Total Revenue" value={formatCompactCurrency(kpis.rev)} />
-        <KpiCard label="Operating Profit" value={formatCompactCurrency(kpis.profit)} tone="positive" />
-        <KpiCard label="Gross Margin" value={formatPct(kpis.grossMargin)} />
+        <KpiCard label="Total Revenue" value={formatCompactCurrency(kpis.rev)} delta={`${filtered.length} monthly slices`} />
+        <KpiCard label="Operating Profit" value={formatCompactCurrency(kpis.profit)} delta="After COGS & OpEx" tone="positive" />
+        <KpiCard label="Gross Margin" value={formatPct(kpis.grossMargin)} delta="Revenue minus COGS" />
         <KpiCard
           label="Net Operating Margin"
           value={formatPct(kpis.netMargin)}

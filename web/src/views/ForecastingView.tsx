@@ -28,7 +28,7 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
     if (metric === "emissions") {
       for (const r of esg) {
         if (productLine !== "All" && r.product_line !== productLine) continue;
-        map.set(r.date, (map.get(r.date) ?? 0) + r.total_emissions_kg_co2);
+        map.set(r.date, (map.get(r.date) ?? 0) + r.total_emissions_kg_co2 / 1000);
       }
     } else {
       for (const r of finance) {
@@ -50,17 +50,47 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
   const chartOption = useMemo(
     () => ({
       tooltip: { trigger: "axis" },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 66, right: 20, top: 38, bottom: 30 },
+      legend: {
+        top: 0,
+        left: "center",
+        data: ["Historical Actual", "Forecast", "90% Confidence Band"],
+        textStyle: { fontSize: 11 },
+      },
+      grid: { left: 66, right: 20, top: 52, bottom: 30 },
       xAxis: { type: "category", data: result.points.map((p) => p.date.slice(0, 7)) },
       yAxis: {
         type: "value",
         axisLabel: {
           formatter: (v: number) =>
-            metric === "revenue" ? `$${(v / 1e6).toFixed(1)}M` : formatCompactNumber(v),
+            metric === "revenue"
+              ? `$${(v / 1e6).toFixed(1)}M`
+              : formatCompactNumber(v, metric === "emissions" ? " t" : ""),
         },
       },
       series: [
+        {
+          name: "BandBase",
+          type: "line",
+          stack: "ci",
+          symbol: "none",
+          silent: true,
+          tooltip: { show: false },
+          lineStyle: { opacity: 0 },
+          areaStyle: { opacity: 0 },
+          data: result.points.map((p) => (p.lower !== null ? Math.round(p.lower) : null)),
+        },
+        {
+          name: "90% Confidence Band",
+          type: "line",
+          stack: "ci",
+          symbol: "none",
+          lineStyle: { opacity: 0 },
+          itemStyle: { color: "#94A3B8" },
+          areaStyle: { color: "rgba(15, 118, 110, 0.14)" },
+          data: result.points.map((p) =>
+            p.upper !== null && p.lower !== null ? Math.max(0, Math.round(p.upper - p.lower)) : null
+          ),
+        },
         {
           name: "Historical Actual",
           type: "line",
@@ -75,20 +105,6 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
           itemStyle: { color: "#0F766E" },
           lineStyle: { width: 2.5, type: "dashed" },
         },
-        {
-          name: "90% Upper",
-          type: "line",
-          symbol: "none",
-          data: result.points.map((p) => (p.upper !== null ? Math.round(p.upper) : null)),
-          lineStyle: { width: 1, type: "dotted", color: "#94A3B8" },
-        },
-        {
-          name: "90% Lower",
-          type: "line",
-          symbol: "none",
-          data: result.points.map((p) => (p.lower !== null ? Math.round(p.lower) : null)),
-          lineStyle: { width: 1, type: "dotted", color: "#94A3B8" },
-        },
       ],
     }),
     [result, metric]
@@ -97,7 +113,7 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
   const formatMetricVal = (v: number) =>
     metric === "revenue"
       ? formatCompactCurrency(v)
-      : formatCompactNumber(v, metric === "emissions" ? " kg" : "");
+      : formatCompactNumber(v, metric === "emissions" ? " t" : "");
 
   return (
     <div className="space-y-4">
@@ -117,7 +133,7 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
             options={[
               { value: "revenue", label: "Monthly Revenue ($)" },
               { value: "units", label: "Units Sold" },
-              { value: "emissions", label: "Emissions (kg CO2e)" },
+              { value: "emissions", label: "Emissions (t CO2e)" },
             ]}
           />
           <Select
@@ -147,10 +163,11 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard label={`Projected ${horizon}m Total`} value={formatMetricVal(result.projectedTotal)} />
+        <KpiCard label={`Projected ${horizon}m Total`} value={formatMetricVal(result.projectedTotal)} delta={`Across ${horizon}-month horizon`} />
         <KpiCard
           label="Implied Run-Rate Delta"
           value={`${result.growthPct >= 0 ? "+" : ""}${result.growthPct.toFixed(1)}%`}
+          delta="Forecast vs trailing avg"
           tone={result.growthPct >= 0 ? "positive" : "negative"}
         />
         <KpiCard
@@ -162,11 +179,11 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Historical Trajectory & {horizon}-Month Projection</CardTitle>
+          <CardTitle>Historical Trajectory &amp; {horizon}-Month Projection</CardTitle>
           <CardDescription>Computed client-side in TypeScript from monthly dbt aggregations</CardDescription>
         </CardHeader>
         <CardContent>
-          <EChart option={chartOption} height={360} ariaLabel="Time-series forecast chart with confidence bounds" />
+          <EChart option={chartOption} height={360} ariaLabel="Time-series forecast chart with shaded confidence band" />
         </CardContent>
       </Card>
     </div>

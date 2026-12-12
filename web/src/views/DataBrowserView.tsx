@@ -81,13 +81,13 @@ export function DataBrowserView({ catalog }: DataBrowserViewProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <KpiCard label="Rows in Table" value={formatCompactNumber(table.row_count)} delta={`${catalog.table_count} total tables`} />
-        <KpiCard label="Columns" value={`${table.column_count}`} />
-        <KpiCard label="Data Completeness" value={formatPct(completeness, 2)} tone="positive" />
+        <KpiCard label="Columns" value={`${table.column_count}`} delta={`${filteredCols.length} shown`} />
+        <KpiCard label="Data Completeness" value={formatPct(completeness, 2)} delta="Non-null cell ratio" tone="positive" />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Schema & Null-Rate Profile ({table.name})</CardTitle>
+          <CardTitle>Schema &amp; Null-Rate Profile ({table.name})</CardTitle>
           <CardDescription>Showing {filteredCols.length} of {table.column_count} columns</CardDescription>
         </CardHeader>
         <CardContent>
@@ -133,7 +133,7 @@ export function DataBrowserView({ catalog }: DataBrowserViewProps) {
                   <TableRow key={idx}>
                     {sampleKeys.map((k) => (
                       <TableCell key={k} className="font-mono-tabular">
-                        {row[k] === null || row[k] === undefined ? "—" : String(row[k])}
+                        {row[k] === null || row[k] === undefined ? "-" : String(row[k])}
                       </TableCell>
                     ))}
                   </TableRow>

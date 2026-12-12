@@ -29,6 +29,13 @@ interface CustomBomTabProps {
   eprConfig: EprConfig;
 }
 
+const SHORT_JURISDICTION_LABELS: Record<string, string> = {
+  oregon_2026: "Oregon CAA",
+  colorado_2026: "Colorado CAA",
+  california_sb54_est: "CA SB 54",
+  multi_state_us_mix: "US Multi-State",
+};
+
 export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [csvText, setCsvText] = useState<string>(SAMPLE_BOM_CSV);
@@ -44,27 +51,40 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
 
   const totalAnnualFee = evaluation.skuRows.reduce((a, r) => a + r.annual_fee_usd, 0);
   const totalWeightLb = evaluation.skuRows.reduce((a, r) => a + r.total_weight_lb, 0);
+  const blendedRate = totalWeightLb > 0 ? totalAnnualFee / totalWeightLb : 0;
 
   const stateChartOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 64, right: 20, top: 20, bottom: 48 },
+      grid: { left: 102, right: 64, top: 16, bottom: 24 },
       xAxis: {
-        type: "category",
-        data: evaluation.jurisdictionTotals.map((j) => j.label.replace(" Reference", "")),
-        axisLabel: { fontSize: 10, rotate: 10 },
-      },
-      yAxis: {
         type: "value",
         axisLabel: { formatter: (val: number) => `$${(val / 1000).toFixed(0)}K` },
+      },
+      yAxis: {
+        type: "category",
+        inverse: true,
+        data: evaluation.jurisdictionTotals.map(
+          (j) => SHORT_JURISDICTION_LABELS[j.key] ?? j.label
+        ),
+        axisLabel: { fontSize: 11 },
       },
       series: [
         {
           name: "Estimated Annual EPR Liability",
           type: "bar",
+          label: {
+            show: true,
+            position: "right",
+            fontSize: 11,
+            formatter: (p: { value: number }) => formatCompactCurrency(p.value),
+          },
           data: evaluation.jurisdictionTotals.map((j) => ({
             value: Math.round(j.total_fee_usd),
-            itemStyle: { color: j.key === jurisdiction ? "#0F766E" : "#64748B" },
+            itemStyle: {
+              color: j.key === jurisdiction ? "#0F766E" : "#64748B",
+              borderRadius: [0, 3, 3, 0],
+            },
           })),
         },
       ],
@@ -93,7 +113,7 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
             </CardDescription>
           </div>
           <Badge variant="forest">
-            <ShieldCheck className="h-3 w-3" /> Processed 100% in your browser — zero upload
+            <ShieldCheck className="h-3 w-3" /> Processed 100% in browser · Zero upload
           </Badge>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -160,10 +180,15 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <KpiCard label="Valid BOM SKUs" value={`${evaluation.skuRows.length}`} delta={fileName} />
-        <KpiCard label="Total Annual Packaging Weight" value={formatCompactNumber(totalWeightLb, " lb")} />
+        <KpiCard
+          label="Total Annual Packaging Weight"
+          value={formatCompactNumber(totalWeightLb, " lb")}
+          delta="Covered annual volume"
+        />
         <KpiCard
           label="Estimated Annual EPR Liability"
           value={formatCompactCurrency(totalAnnualFee)}
+          delta={`Blended $${blendedRate.toFixed(3)} / lb`}
           tone="amber"
         />
       </div>

@@ -4,6 +4,7 @@ import {
   Database,
   DollarSign,
   ExternalLink,
+  LayoutDashboard,
   Leaf,
   Menu,
   Scale,
@@ -16,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export type ViewId =
+  | "home"
   | "epr"
   | "overview"
   | "esg"
@@ -33,6 +35,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  { id: "home", label: "Command Center", section: "Flagship", icon: LayoutDashboard },
   { id: "epr", label: "EPR & Landed-TCO", section: "Flagship", icon: Scale },
   { id: "overview", label: "Executive Overview", section: "Warehouse Analytics", icon: BarChart3 },
   { id: "esg", label: "ESG & Material Flow", section: "Warehouse Analytics", icon: Leaf },
@@ -96,7 +99,7 @@ export function AppShell({ activeView, onSelectView, children }: AppShellProps) 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-slate-900 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:shrink-0 border-r border-slate-200 bg-white">
+      <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-slate-200 bg-white">
         <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-teal-700 text-[11px] font-bold text-white">

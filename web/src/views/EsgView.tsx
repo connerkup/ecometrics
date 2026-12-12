@@ -64,18 +64,25 @@ export function EsgView({ esg }: EsgViewProps) {
     const colors = ["#0F766E", "#1D4ED8", "#B45309", "#64748B", "#B91C1C"];
     return {
       tooltip: { trigger: "axis" },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 58, right: 20, top: 38, bottom: 30 },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 10 } },
+      grid: { left: 54, right: 20, top: 68, bottom: 30 },
       xAxis: { type: "category", data: months },
-      yAxis: { type: "value", name: "kg CO2e" },
+      yAxis: {
+        type: "value",
+        name: "t CO2e",
+        nameGap: 14,
+        nameTextStyle: { fontSize: 11 },
+      },
       series: lines.map((line, i) => ({
         name: line,
         type: "line",
         data: months.map((m) =>
-          Math.round(
-            filtered
-              .filter((r) => r.date.slice(0, 7) === m && r.product_line === line)
-              .reduce((a, r) => a + r.total_emissions_kg_co2, 0)
+          Number(
+            (
+              filtered
+                .filter((r) => r.date.slice(0, 7) === m && r.product_line === line)
+                .reduce((a, r) => a + r.total_emissions_kg_co2, 0) / 1000
+            ).toFixed(2)
           )
         ),
         itemStyle: { color: colors[i % colors.length] },
@@ -93,9 +100,9 @@ export function EsgView({ esg }: EsgViewProps) {
     };
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 48, right: 16, top: 38, bottom: 48 },
-      xAxis: { type: "category", data: lines, axisLabel: { fontSize: 11, rotate: 12 } },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 48, right: 16, top: 48, bottom: 48 },
+      xAxis: { type: "category", data: lines, axisLabel: { fontSize: 11, interval: 0, rotate: 12 } },
       yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%" } },
       series: [
         {
@@ -140,7 +147,7 @@ export function EsgView({ esg }: EsgViewProps) {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">ESG & Material Flow</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">ESG &amp; Material Flow</h1>
           <p className="mt-1 text-xs text-slate-600">
             Facility emissions, PCR vs virgin material balances, and water conservation across production batches.
           </p>
@@ -152,9 +159,22 @@ export function EsgView({ esg }: EsgViewProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Total Emissions" value={formatCompactNumber(kpis.emissions / 1000, " t")} />
-        <KpiCard label="Avg Recycled Content" value={formatPct(kpis.avgPcr, 1)} tone="positive" />
-        <KpiCard label="Water Recycling Rate" value={formatPct(kpis.waterRate, 1)} />
+        <KpiCard
+          label="Total Emissions"
+          value={formatCompactNumber(kpis.emissions / 1000, " t")}
+          delta={`${filtered.length} batch-month records`}
+        />
+        <KpiCard
+          label="Avg Recycled Content"
+          value={formatPct(kpis.avgPcr, 1)}
+          delta="Weighted PCR mean"
+          tone="positive"
+        />
+        <KpiCard
+          label="Water Recycling Rate"
+          value={formatPct(kpis.waterRate, 1)}
+          delta="Closed-loop recovery"
+        />
         <KpiCard
           label="Sustainability Score"
           value={`${kpis.avgScore.toFixed(1)} / 100`}
@@ -165,11 +185,11 @@ export function EsgView({ esg }: EsgViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader><CardTitle>Monthly Emissions by Product Line</CardTitle></CardHeader>
-          <CardContent><EChart option={emissionsByMonthOption} height={310} ariaLabel="Monthly emissions by product line" /></CardContent>
+          <CardContent><EChart option={emissionsByMonthOption} height={320} ariaLabel="Monthly emissions by product line" /></CardContent>
         </Card>
         <Card>
           <CardHeader><CardTitle>Recycled vs Virgin Material Balance</CardTitle></CardHeader>
-          <CardContent><EChart option={materialMixOption} height={310} ariaLabel="Recycled vs virgin material composition" /></CardContent>
+          <CardContent><EChart option={materialMixOption} height={320} ariaLabel="Recycled vs virgin material composition" /></CardContent>
         </Card>
       </div>
 

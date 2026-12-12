@@ -82,20 +82,27 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
     [incSpec, altSpec, eprConfig, haulMiles, freightRate, annualUnits, jurisdiction, applyEcoMod, carbonPrice]
   );
 
-  const beText =
+  const beValue =
     swap.breakeven.status === "cheaper_at_origin"
-      ? "0 mi (wins at origin)"
+      ? "0 mi"
       : swap.breakeven.status === "breakeven_exists" && swap.breakeven.breakeven_miles !== null
         ? `${Math.round(swap.breakeven.breakeven_miles).toLocaleString()} mi`
-        : "No freight crossover";
+        : "None";
+
+  const beSubtitle =
+    swap.breakeven.status === "cheaper_at_origin"
+      ? "Alternative cheaper at origin (0 mi)"
+      : swap.breakeven.status === "breakeven_exists"
+        ? "Haul distance crossover point"
+        : "No freight radius crossover";
 
   const stackOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 56, right: 16, top: 38, bottom: 28 },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 60, right: 20, top: 64, bottom: 28 },
       xAxis: { type: "category", data: ["Incumbent", "Alternative"] },
-      yAxis: { type: "value", name: "$ / 1k units" },
+      yAxis: { type: "value", name: "$ / 1k", nameGap: 14, nameTextStyle: { fontSize: 11 } },
       series: [
         {
           name: "BOM",
@@ -151,50 +158,59 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
     );
     const beMiles = swap.breakeven.breakeven_miles;
 
+    const markLines: Array<Record<string, unknown>> = [
+      {
+        xAxis: haulMiles,
+        lineStyle: { type: "dotted", color: "#475569", width: 1.5 },
+        label: { formatter: `Haul: ${haulMiles} mi`, fontSize: 10, position: "insideEndTop" },
+      },
+    ];
+    if (beMiles !== null && beMiles > 0 && beMiles <= 1800) {
+      markLines.push({
+        xAxis: beMiles,
+        lineStyle: { type: "dashed", color: "#0F766E", width: 1.5 },
+        label: { formatter: `Break-even: ${Math.round(beMiles)} mi`, fontSize: 10, position: "insideMiddleTop" },
+      });
+    }
+
     return {
       tooltip: { trigger: "axis" },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 58, right: 20, top: 38, bottom: 32 },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 60, right: 24, top: 52, bottom: 48 },
       xAxis: {
-        type: "category",
-        data: curve.map((p) => `${p.distance_miles}`),
-        name: "Miles",
+        type: "value",
+        min: 0,
+        max: 1800,
+        name: "One-Way Freight Distance (miles)",
+        nameLocation: "middle",
+        nameGap: 30,
+        nameTextStyle: { fontSize: 11 },
       },
-      yAxis: { type: "value", name: "$ / 1k units" },
+      yAxis: { type: "value", name: "$ / 1k", nameGap: 14, nameTextStyle: { fontSize: 11 } },
       series: [
         {
           name: "Incumbent TCO",
           type: "line",
           smooth: false,
-          data: curve.map((p) => Number(p.incumbent_tco_per_1k.toFixed(2))),
+          data: curve.map((p) => [p.distance_miles, Number(p.incumbent_tco_per_1k.toFixed(2))]),
           itemStyle: { color: "#B91C1C" },
           lineStyle: { width: 2.5 },
-          ...(beMiles !== null && beMiles > 0 && beMiles <= 1800
-            ? {
-                markLine: {
-                  symbol: "none",
-                  lineStyle: { type: "dashed", color: "#0F172A" },
-                  data: [
-                    {
-                      xAxis: String(Math.round(beMiles / 100) * 100),
-                      label: { formatter: `Break-even ~${Math.round(beMiles)} mi`, fontSize: 10 },
-                    },
-                  ],
-                },
-              }
-            : {}),
+          markLine: {
+            symbol: "none",
+            data: markLines,
+          },
         },
         {
           name: "Alternative TCO",
           type: "line",
           smooth: false,
-          data: curve.map((p) => Number(p.alternative_tco_per_1k.toFixed(2))),
+          data: curve.map((p) => [p.distance_miles, Number(p.alternative_tco_per_1k.toFixed(2))]),
           itemStyle: { color: "#0F766E" },
           lineStyle: { width: 2.5 },
         },
       ],
     };
-  }, [incSpec, altSpec, eprConfig, freightRate, jurisdiction, applyEcoMod, carbonPrice, swap.breakeven.breakeven_miles]);
+  }, [incSpec, altSpec, eprConfig, freightRate, jurisdiction, applyEcoMod, carbonPrice, haulMiles, swap.breakeven.breakeven_miles]);
 
   const heatmapOption = useMemo(() => {
     const sensDistances = [100, 300, 600, 900, 1200, 1500];
@@ -225,8 +241,17 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
     const bound = Math.max(Math.abs(minVal), Math.abs(maxVal), 1);
 
     return {
-      tooltip: { position: "top" },
-      grid: { left: 82, right: 64, top: 20, bottom: 36 },
+      tooltip: {
+        position: "top",
+        formatter: (p: { data: [number, number, number] }) => {
+          const val = Number(p.data[2]);
+          return `Savings: ${val >= 0 ? "+" : "-"}$${Math.abs(val).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })} / 1k`;
+        },
+      },
+      grid: { left: 86, right: 20, top: 18, bottom: 78 },
       xAxis: { type: "category", data: sensDistances.map((d) => `${d} mi`) },
       yAxis: {
         type: "category",
@@ -235,10 +260,14 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
       visualMap: {
         min: -bound,
         max: bound,
-        calculable: true,
-        orient: "vertical",
-        right: 4,
-        top: "center",
+        calculable: false,
+        orient: "horizontal",
+        left: "center",
+        bottom: 4,
+        itemWidth: 12,
+        itemHeight: 180,
+        text: ["Alt Wins ($)", "Inc Wins ($)"],
+        textStyle: { fontSize: 10 },
         inRange: { color: ["#B91C1C", "#F8FAFC", "#0F766E"] },
       },
       series: [
@@ -246,7 +275,18 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
           name: "Savings $/1k",
           type: "heatmap",
           data: points,
-          label: { show: true, fontSize: 10 },
+          label: {
+            show: true,
+            fontSize: 10,
+            formatter: (p: { data: [number, number, number] }) => {
+              const v = Number(p.data[2]);
+              const sign = v >= 0 ? "+" : "-";
+              const abs = Math.abs(v);
+              return abs >= 1000
+                ? `${sign}$${(abs / 1000).toFixed(1)}k`
+                : `${sign}$${Math.round(abs)}`;
+            },
+          },
         },
       ],
     };
@@ -298,28 +338,28 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
               <Input
                 label="BOM ($/unit)"
                 type="number"
-                min={0.01}
-                step={0.05}
+                min={0}
+                step="any"
                 value={incSpec.unit_bom_usd}
                 onChange={(e) =>
-                  setIncSpec((s) => ({ ...s, unit_bom_usd: Math.max(0.01, Number(e.target.value) || 0) }))
+                  setIncSpec((s) => ({ ...s, unit_bom_usd: Math.max(0, Number(e.target.value) || 0) }))
                 }
               />
               <Input
                 label="Weight (kg)"
                 type="number"
-                min={0.001}
-                step={0.01}
+                min={0}
+                step="any"
                 value={incSpec.unit_weight_kg}
                 onChange={(e) =>
-                  setIncSpec((s) => ({ ...s, unit_weight_kg: Math.max(0.001, Number(e.target.value) || 0) }))
+                  setIncSpec((s) => ({ ...s, unit_weight_kg: Math.max(0, Number(e.target.value) || 0) }))
                 }
               />
               <Input
                 label="Units / Pallet"
                 type="number"
                 min={1}
-                step={12}
+                step={1}
                 value={incSpec.units_per_pallet}
                 onChange={(e) =>
                   setIncSpec((s) => ({ ...s, units_per_pallet: Math.max(1, Math.round(Number(e.target.value) || 1)) }))
@@ -330,6 +370,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 type="number"
                 min={0}
                 max={100}
+                step={1}
                 value={incSpec.recycled_content_pct}
                 onChange={(e) =>
                   setIncSpec((s) => ({
@@ -357,28 +398,28 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
               <Input
                 label="BOM ($/unit)"
                 type="number"
-                min={0.01}
-                step={0.05}
+                min={0}
+                step="any"
                 value={altSpec.unit_bom_usd}
                 onChange={(e) =>
-                  setAltSpec((s) => ({ ...s, unit_bom_usd: Math.max(0.01, Number(e.target.value) || 0) }))
+                  setAltSpec((s) => ({ ...s, unit_bom_usd: Math.max(0, Number(e.target.value) || 0) }))
                 }
               />
               <Input
                 label="Weight (kg)"
                 type="number"
-                min={0.001}
-                step={0.01}
+                min={0}
+                step="any"
                 value={altSpec.unit_weight_kg}
                 onChange={(e) =>
-                  setAltSpec((s) => ({ ...s, unit_weight_kg: Math.max(0.001, Number(e.target.value) || 0) }))
+                  setAltSpec((s) => ({ ...s, unit_weight_kg: Math.max(0, Number(e.target.value) || 0) }))
                 }
               />
               <Input
                 label="Units / Pallet"
                 type="number"
                 min={1}
-                step={12}
+                step={1}
                 value={altSpec.units_per_pallet}
                 onChange={(e) =>
                   setAltSpec((s) => ({ ...s, units_per_pallet: Math.max(1, Math.round(Number(e.target.value) || 1)) }))
@@ -389,6 +430,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 type="number"
                 min={0}
                 max={100}
+                step={1}
                 value={altSpec.recycled_content_pct}
                 onChange={(e) =>
                   setAltSpec((s) => ({
@@ -403,7 +445,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Lane & Demand</CardTitle>
+            <CardTitle>Lane &amp; Demand</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
@@ -425,7 +467,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 label="FTL Rate ($/mi)"
                 type="number"
                 min={0.5}
-                step={0.1}
+                step="any"
                 value={freightRate}
                 onChange={(e) => setFreightRate(Math.max(0.5, Number(e.target.value) || 3.25))}
               />
@@ -433,7 +475,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 label="Carbon ($/t CO2e)"
                 type="number"
                 min={0}
-                step={10}
+                step={5}
                 value={carbonPrice}
                 onChange={(e) => setCarbonPrice(Math.max(0, Number(e.target.value) || 0))}
               />
@@ -441,8 +483,8 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
             <Input
               label="Annual Demand (units)"
               type="number"
-              min={10000}
-              step={100000}
+              min={1000}
+              step={1000}
               value={annualUnits}
               onChange={(e) => setAnnualUnits(Math.max(1000, Math.round(Number(e.target.value) || 1000000)))}
             />
@@ -454,15 +496,16 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
         <KpiCard
           label="Landed TCO Delta / 1k Units"
           value={formatSignedCurrency(swap.net_savings_per_1k, 2)}
-          delta={swap.net_savings_per_1k >= 0 ? "Alternative cheaper per 1k" : "Incumbent cheaper per 1k"}
+          delta={swap.net_savings_per_1k >= 0 ? "Alternative saves per 1k" : "Incumbent cheaper per 1k"}
           tone={swap.net_savings_per_1k >= 0 ? "positive" : "negative"}
         />
         <KpiCard
           label="Annual EBITDA Impact"
           value={formatSignedCurrency(swap.annual_ebitda_impact_usd)}
+          delta={`At ${(annualUnits / 1_000_000).toFixed(2)}M units / yr`}
           tone={swap.annual_ebitda_impact_usd >= 0 ? "positive" : "negative"}
         />
-        <KpiCard label="Break-Even Freight Radius" value={beText} />
+        <KpiCard label="Break-Even Freight Radius" value={beValue} delta={beSubtitle} />
         <KpiCard
           label="Annual CO2e Reduction"
           value={`${formatCompactNumber(swap.annual_co2e_reduction_kg / 1000, " t")}`}
@@ -478,7 +521,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
             <CardDescription>Evaluated at {haulMiles} miles</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={stackOption} height={320} ariaLabel="Stacked TCO breakdown chart" />
+            <EChart option={stackOption} height={330} ariaLabel="Stacked TCO breakdown chart" />
           </CardContent>
         </Card>
         <Card>
@@ -487,7 +530,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
             <CardDescription>Slope reflects pallet density advantage per mile</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={curveOption} height={320} ariaLabel="Logistics radius crossover line chart" />
+            <EChart option={curveOption} height={330} ariaLabel="Logistics radius crossover line chart" />
           </CardContent>
         </Card>
       </div>
@@ -495,10 +538,10 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
       <Card>
         <CardHeader>
           <CardTitle>2D Sensitivity: Savings ($/1k) across Haul Distance x Alternative BOM Delta</CardTitle>
-          <CardDescription>Green cells indicate net landed TCO advantage for alternative</CardDescription>
+          <CardDescription>Teal cells indicate net landed TCO savings for alternative format</CardDescription>
         </CardHeader>
         <CardContent>
-          <EChart option={heatmapOption} height={310} ariaLabel="2D distance vs BOM sensitivity heatmap" />
+          <EChart option={heatmapOption} height={340} ariaLabel="2D distance vs BOM sensitivity heatmap" />
         </CardContent>
       </Card>
     </div>

@@ -49,7 +49,7 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
         ? (supplyChain.filter((r) => r.on_time_delivery).length / supplyChain.length) * 100
         : 0;
     const marginPct = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
-    return { totalRev, marginPct, totalEmissions, avgRecycled, onTimePct };
+    return { totalRev, totalProfit, marginPct, totalEmissions, avgRecycled, onTimePct };
   }, [finFiltered, esgFiltered, supplyChain]);
 
   const monthlyTrendOption = useMemo(() => {
@@ -69,12 +69,24 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
     const months = Array.from(map.keys()).sort();
     return {
       tooltip: { trigger: "axis" },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 62, right: 62, top: 38, bottom: 30 },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 62, right: 62, top: 52, bottom: 30 },
       xAxis: { type: "category", data: months },
       yAxis: [
-        { type: "value", name: "Revenue", axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(1)}M` } },
-        { type: "value", name: "CO2e (t)", axisLabel: { formatter: (v: number) => `${(v / 1000).toFixed(0)}t` } },
+        {
+          type: "value",
+          name: "Revenue",
+          nameGap: 14,
+          nameTextStyle: { fontSize: 11 },
+          axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(1)}M` },
+        },
+        {
+          type: "value",
+          name: "t CO2e",
+          nameGap: 14,
+          nameTextStyle: { fontSize: 11 },
+          axisLabel: { formatter: (v: number) => `${v.toFixed(0)}t` },
+        },
       ],
       series: [
         {
@@ -84,10 +96,10 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
           itemStyle: { color: "#1D4ED8", borderRadius: [3, 3, 0, 0] },
         },
         {
-          name: "Emissions (kg CO2e)",
+          name: "Emissions (t CO2e)",
           type: "line",
           yAxisIndex: 1,
-          data: months.map((m) => Math.round(map.get(m)?.co2 ?? 0)),
+          data: months.map((m) => Number(((map.get(m)?.co2 ?? 0) / 1000).toFixed(1))),
           itemStyle: { color: "#B45309" },
           lineStyle: { width: 2.5 },
         },
@@ -124,19 +136,39 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
 
   const scatterOption = useMemo(
     () => ({
-      tooltip: { trigger: "item" },
-      grid: { left: 54, right: 20, top: 24, bottom: 42 },
-      xAxis: { type: "value", name: "Avg PCR (%)", min: 0, max: 100 },
-      yAxis: { type: "value", name: "Net Margin (%)" },
+      tooltip: {
+        trigger: "item",
+        formatter: (p: { name: string; value: [number, number, number] }) =>
+          `${p.name}<br/>Margin: ${p.value[1]}%<br/>Avg PCR: ${p.value[0]}%`,
+      },
+      grid: { left: 54, right: 24, top: 34, bottom: 48 },
+      xAxis: {
+        type: "value",
+        name: "Avg Recycled Content (%)",
+        nameLocation: "middle",
+        nameGap: 28,
+        nameTextStyle: { fontSize: 11 },
+        min: 0,
+        max: 100,
+      },
+      yAxis: {
+        type: "value",
+        name: "Net Margin (%)",
+        nameGap: 14,
+        nameTextStyle: { fontSize: 11 },
+        min: 0,
+        max: 30,
+      },
       series: [
         {
           type: "scatter",
-          symbolSize: (val: number[]) => Math.max(14, Math.min(46, val[2] / 1_500_000)),
+          symbolSize: (val: number[]) => Math.max(14, Math.min(44, val[2] / 1_500_000)),
           data: lineScorecard.map((r) => ({
             name: r.line,
             value: [Number(r.avgPcr.toFixed(1)), Number(r.marginPct.toFixed(2)), r.rev],
           })),
           label: { show: true, position: "top", formatter: "{b}", fontSize: 10 },
+          labelLayout: { moveOverlap: "shiftY" },
           itemStyle: { color: "#0F766E", opacity: 0.85 },
         },
       ],
@@ -164,13 +196,27 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Total Revenue" value={formatCompactCurrency(kpis.totalRev)} />
-        <KpiCard label="Net Operating Margin" value={formatPct(kpis.marginPct)} tone="positive" />
-        <KpiCard label="Total Production CO2e" value={formatCompactNumber(kpis.totalEmissions / 1000, " t")} />
+        <KpiCard
+          label="Total Revenue"
+          value={formatCompactCurrency(kpis.totalRev)}
+          delta={`${finFiltered.length} monthly slices`}
+        />
+        <KpiCard
+          label="Net Operating Margin"
+          value={formatPct(kpis.marginPct)}
+          delta={`${formatCompactCurrency(kpis.totalProfit)} net profit`}
+          tone="positive"
+        />
+        <KpiCard
+          label="Total Production CO2e"
+          value={formatCompactNumber(kpis.totalEmissions / 1000, " t")}
+          delta={`Avg PCR ${kpis.avgRecycled.toFixed(1)}%`}
+        />
         <KpiCard
           label="Supplier On-Time Rate"
           value={formatPct(kpis.onTimePct, 1)}
-          delta={`Avg PCR ${kpis.avgRecycled.toFixed(1)}%`}
+          delta={`${supplyChain.length} tracked POs`}
+          tone="amber"
         />
       </div>
 
@@ -180,7 +226,7 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
             <CardTitle>Monthly Revenue vs Production Emissions</CardTitle>
           </CardHeader>
           <CardContent>
-            <EChart option={monthlyTrendOption} height={310} ariaLabel="Monthly revenue vs CO2e chart" />
+            <EChart option={monthlyTrendOption} height={320} ariaLabel="Monthly revenue vs CO2e chart" />
           </CardContent>
         </Card>
         <Card>
@@ -189,7 +235,7 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
             <CardDescription>Bubble size scaled by revenue</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={scatterOption} height={310} ariaLabel="Margin vs recycled content scatter chart" />
+            <EChart option={scatterOption} height={320} ariaLabel="Margin vs recycled content scatter chart" />
           </CardContent>
         </Card>
       </div>

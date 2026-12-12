@@ -18,6 +18,13 @@ interface SupplyChainViewProps {
   supplyChain: SupplyChainRow[];
 }
 
+const DELIVERY_STATUS_ORDER: Array<{ label: string; color: string }> = [
+  { label: "On Time", color: "#0F766E" },
+  { label: "Slightly Late", color: "#D97706" },
+  { label: "Late", color: "#B91C1C" },
+  { label: "Very Late", color: "#7F1D1D" },
+];
+
 export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
   const suppliers = useMemo(
     () => ["All", ...Array.from(new Set(supplyChain.map((r) => r.supplier))).sort()],
@@ -76,12 +83,16 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
   const deliveryOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 48, right: 48, top: 38, bottom: 32 },
-      xAxis: { type: "category", data: supplierSummary.map((s) => s.sup) },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 50, right: 50, top: 54, bottom: 38 },
+      xAxis: {
+        type: "category",
+        data: supplierSummary.map((s) => s.sup),
+        axisLabel: { fontSize: 11, interval: 0 },
+      },
       yAxis: [
-        { type: "value", name: "On-Time (%)", max: 100 },
-        { type: "value", name: "Defect (%)" },
+        { type: "value", name: "On-Time (%)", nameGap: 14, max: 100, nameTextStyle: { fontSize: 11 } },
+        { type: "value", name: "Defect (%)", nameGap: 14, nameTextStyle: { fontSize: 11 } },
       ],
       series: [
         {
@@ -107,17 +118,21 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
     for (const r of filtered) {
       counts.set(r.delivery_performance, (counts.get(r.delivery_performance) ?? 0) + 1);
     }
-    const entries = Array.from(counts.entries());
+    const ordered = DELIVERY_STATUS_ORDER.filter((s) => (counts.get(s.label) ?? 0) > 0).map(
+      (s) => ({ label: s.label, color: s.color, count: counts.get(s.label) ?? 0 })
+    );
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 100, right: 20, top: 20, bottom: 28 },
+      grid: { left: 100, right: 24, top: 20, bottom: 28 },
       xAxis: { type: "value" },
-      yAxis: { type: "category", data: entries.map((e) => e[0]) },
+      yAxis: { type: "category", inverse: true, data: ordered.map((e) => e.label) },
       series: [
         {
           type: "bar",
-          data: entries.map((e) => e[1]),
-          itemStyle: { color: "#1D4ED8" },
+          data: ordered.map((e) => ({
+            value: e.count,
+            itemStyle: { color: e.color, borderRadius: [0, 3, 3, 0] },
+          })),
         },
       ],
     };
@@ -127,7 +142,7 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Supply Chain & Quality</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Supply Chain &amp; Quality</h1>
           <p className="mt-1 text-xs text-slate-600">
             Supplier lead-time adherence, defect incidence, and sustainability ratings across PO receipts.
           </p>
@@ -138,20 +153,30 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Purchase Orders" value={formatCompactNumber(kpis.orders)} />
-        <KpiCard label="Total Order Value" value={formatCompactCurrency(kpis.spend)} />
-        <KpiCard label="On-Time Delivery" value={formatPct(kpis.onTimeRate, 1)} tone="positive" />
-        <KpiCard label="Average Defect Rate" value={formatPct(kpis.defectRate, 2)} tone="amber" />
+        <KpiCard label="Purchase Orders" value={formatCompactNumber(kpis.orders)} delta={`${supplierSummary.length} active suppliers`} />
+        <KpiCard label="Total Order Value" value={formatCompactCurrency(kpis.spend)} delta="Cumulative PO spend" />
+        <KpiCard
+          label="On-Time Delivery"
+          value={formatPct(kpis.onTimeRate, 1)}
+          delta="Against promised dock date"
+          tone={kpis.onTimeRate >= 85 ? "positive" : "amber"}
+        />
+        <KpiCard
+          label="Average Defect Rate"
+          value={formatPct(kpis.defectRate, 2)}
+          delta="Quality control rejection %"
+          tone={kpis.defectRate <= 1 ? "positive" : "amber"}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader><CardTitle>On-Time Rate vs Defect Rate by Supplier</CardTitle></CardHeader>
-          <CardContent><EChart option={deliveryOption} height={300} ariaLabel="Supplier on-time vs defect rate chart" /></CardContent>
+          <CardContent><EChart option={deliveryOption} height={310} ariaLabel="Supplier on-time vs defect rate chart" /></CardContent>
         </Card>
         <Card>
           <CardHeader><CardTitle>Delivery Timeliness Distribution</CardTitle></CardHeader>
-          <CardContent><EChart option={statusBreakdownOption} height={300} ariaLabel="Delivery status distribution chart" /></CardContent>
+          <CardContent><EChart option={statusBreakdownOption} height={310} ariaLabel="Delivery status distribution chart" /></CardContent>
         </Card>
       </div>
 

@@ -20,7 +20,6 @@ import {
   formatCompactCurrency,
   formatCompactNumber,
   formatPct,
-  formatSignedCurrency,
 } from "@/lib/format";
 import type { EprConfig, EsgRow, FinanceRow } from "@/lib/types";
 
@@ -29,6 +28,14 @@ interface EprExposureTabProps {
   esg: EsgRow[];
   eprConfig: EprConfig;
 }
+
+const SHORT_PRODUCT_LABELS: Record<string, string> = {
+  "Plastic Containers": "Plastics",
+  "Glass Bottles": "Glass",
+  "Aluminum Cans": "Aluminum",
+  "Paper Packaging": "Paper",
+  "Biodegradable Packaging": "Biodeg.",
+};
 
 export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps) {
   const scheduleKeys = Object.keys(eprConfig.schedules);
@@ -63,22 +70,25 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
     const ecoSavings = exposure.reduce((s, r) => s + r.eco_mod_savings_usd, 0);
     const preMargin = rev > 0 ? (preProfit / rev) * 100 : 0;
     const postMargin = rev > 0 ? (postProfit / rev) * 100 : 0;
-    return { rev, netEpr, postMargin, preMargin, ecoSavings };
+    const topLine = exposure[0];
+    const topSharePct = netEpr > 0 && topLine ? (topLine.net_epr_fee_usd / netEpr) * 100 : 0;
+    return { rev, netEpr, postMargin, preMargin, ecoSavings, topLine, topSharePct };
   }, [exposure]);
 
   const marginChartOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 48, right: 20, top: 36, bottom: 48 },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 54, right: 20, top: 56, bottom: 40 },
       xAxis: {
         type: "category",
-        data: exposure.map((r) => r.product_line),
-        axisLabel: { fontSize: 11, rotate: 12 },
+        data: exposure.map((r) => SHORT_PRODUCT_LABELS[r.product_line] ?? r.product_line),
+        axisLabel: { fontSize: 11, interval: 0 },
       },
       yAxis: {
         type: "value",
         name: "Margin (%)",
+        nameGap: 14,
         nameTextStyle: { fontSize: 11 },
         axisLabel: { formatter: "{value}%" },
       },
@@ -154,34 +164,51 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
         <KpiCard
           label="Annualized Statutory EPR Fee"
           value={formatCompactCurrency(totals.netEpr)}
-          delta={`${exposure.length} product lines covered`}
+          delta={`${exposure.length} product lines at ${coveredSharePct}% coverage`}
         />
         <KpiCard
           label="EPR Share of Revenue"
           value={formatPct(totals.rev > 0 ? (totals.netEpr / totals.rev) * 100 : 0)}
+          delta={`Base rev ${formatCompactCurrency(totals.rev)}`}
           tone="amber"
         />
         <KpiCard
           label="Post-EPR Net Margin"
           value={formatPct(totals.postMargin)}
-          delta={`${(totals.postMargin - totals.preMargin).toFixed(2)} pp vs pre-EPR`}
+          delta={`${(totals.postMargin - totals.preMargin).toFixed(2)} pp vs pre-EPR (${totals.preMargin.toFixed(2)}%)`}
           tone="negative"
         />
         <KpiCard
-          label="Net Eco-Modulation Impact"
-          value={formatSignedCurrency(totals.ecoSavings)}
-          delta={totals.ecoSavings >= 0 ? "Net PCR fee credit" : "Net recyclability malus"}
+          label="Net Eco-Modulation Credit"
+          value={formatCompactCurrency(Math.abs(totals.ecoSavings))}
+          delta={
+            totals.ecoSavings >= 0
+              ? "Fee reduction from PCR credits"
+              : "Net malus surcharge"
+          }
           tone={totals.ecoSavings >= 0 ? "positive" : "negative"}
         />
       </div>
 
+      {totals.topLine && (
+        <div className="rounded-md border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+          <span className="font-semibold">Key Exposure Concentration:</span>{" "}
+          <span className="font-medium">{totals.topLine.product_line}</span> absorbs{" "}
+          <span className="font-mono-tabular font-semibold">{totals.topSharePct.toFixed(1)}%</span>{" "}
+          of statutory dues ({formatCompactCurrency(totals.topLine.net_epr_fee_usd)}), compressing segment margin from{" "}
+          <span className="font-mono-tabular">{totals.topLine.pre_epr_margin_pct.toFixed(2)}%</span> to{" "}
+          <span className="font-mono-tabular font-semibold">{totals.topLine.post_epr_margin_pct.toFixed(2)}%</span>{" "}
+          (-{totals.topLine.margin_compression_bps.toFixed(0)} bps).
+        </div>
+      )}
+
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <CardTitle>Pre- vs Post-EPR Net Margin by Product Line</CardTitle>
             <CardDescription>{schedule.source_note}</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowRates((p) => !p)}>
+          <Button variant="outline" size="sm" className="self-start sm:self-auto" onClick={() => setShowRates((p) => !p)}>
             {showRates ? "Hide $/lb Rate Editor" : "Edit $/lb Base Rates"}
           </Button>
         </CardHeader>
@@ -190,7 +217,7 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
             <div className="mb-4 rounded-md border border-slate-200 bg-slate-50 p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-slate-800">
-                  Editable Base Rates ($/lb) — {schedule.label}
+                  Editable Base Rates ($/lb): {schedule.label}
                 </span>
                 <Button
                   variant="ghost"
@@ -213,7 +240,7 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
                       type="number"
                       min={0}
                       max={5}
-                      step={0.005}
+                      step="any"
                       value={currentOverrides[r.product_line] ?? r.base_rate_per_lb}
                       onChange={(e) => handleRateChange(r.product_line, e.target.value)}
                       className="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-right font-mono-tabular"
@@ -233,7 +260,7 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
 
       <Card>
         <CardHeader>
-          <CardTitle>Product Line EPR Fee & Margin Compression Breakdown</CardTitle>
+          <CardTitle>Product Line EPR Fee &amp; Margin Compression Breakdown</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>

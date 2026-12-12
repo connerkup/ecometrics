@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Download } from "lucide-react";
 import { EChart } from "@/components/charts/EChart";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -18,7 +18,6 @@ import { simulateMaterialMigration } from "@/lib/eprEconomics";
 import {
   formatCompactCurrency,
   formatCompactNumber,
-  formatNumber,
   formatPct,
   formatSignedCurrency,
   objectsToCsv,
@@ -30,6 +29,26 @@ interface MigrationTabProps {
   finance: FinanceRow[];
   esg: EsgRow[];
   eprConfig: EprConfig;
+}
+
+function formatSummaryMetric(metricName: string, val: number, isDelta = false): string {
+  if (metricName.includes("(%)")) {
+    const sign = isDelta && val > 0 ? "+" : isDelta && val < 0 ? "-" : "";
+    return `${sign}${Math.abs(val).toFixed(2)}${isDelta ? " pp" : "%"}`;
+  }
+  if (metricName.includes("Emissions")) {
+    const tons = val / 1000;
+    const sign = isDelta && tons > 0 ? "+" : "";
+    return `${sign}${formatCompactNumber(tons, " t")}`;
+  }
+  if (!isDelta) return formatCompactCurrency(val);
+  if (Math.abs(val) < 0.5) return "$0";
+  const sign = val > 0 ? "+" : "-";
+  const abs = Math.abs(val);
+  if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(2)}B`;
+  if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(0)}K`;
+  return `${sign}$${abs.toFixed(0)}`;
 }
 
 export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
@@ -100,6 +119,13 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
     const step1End = base + eprSave;
     const step2End = step1End + cogsDelta;
 
+    const allLevels = [base, step1End, step2End, post];
+    const minLevel = Math.min(...allLevels);
+    const maxLevel = Math.max(...allLevels);
+    const span = Math.max(1_000_000, maxLevel - minLevel);
+    const yMin = Math.max(0, Math.floor((minLevel - span * 0.65) / 1_000_000) * 1_000_000);
+    const yMax = Math.ceil((maxLevel + span * 0.45) / 1_000_000) * 1_000_000;
+
     const assist = [
       0,
       eprSave >= 0 ? base : step1End,
@@ -122,18 +148,27 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
       0,
     ];
 
+    const fmtDelta = (v: number) =>
+      `${v >= 0 ? "+" : "-"}$${(Math.abs(v) / 1_000_000).toFixed(2)}M`;
+    const fmtTotal = (v: number) => `$${(v / 1_000_000).toFixed(1)}M`;
+
+    const topLabels = [fmtTotal(base), eprSave >= 0 ? fmtDelta(eprSave) : "", cogsDelta >= 0 ? fmtDelta(cogsDelta) : "", opexSave >= 0 ? fmtDelta(opexSave) : "", fmtTotal(post)];
+    const botLabels = ["", eprSave < 0 ? fmtDelta(eprSave) : "", cogsDelta < 0 ? fmtDelta(cogsDelta) : "", opexSave < 0 ? fmtDelta(opexSave) : "", ""];
+
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 68, right: 20, top: 24, bottom: 44 },
+      grid: { left: 68, right: 20, top: 30, bottom: 44 },
       xAxis: {
         type: "category",
         data: ["Baseline Profit", "EPR Reduction", "BOM Delta", "Cube Savings", "Post-Migration"],
-        axisLabel: { fontSize: 11, rotate: 10 },
+        axisLabel: { fontSize: 11, interval: 0, rotate: 8 },
       },
       yAxis: {
         type: "value",
+        min: yMin,
+        max: yMax,
         axisLabel: {
-          formatter: (val: number) => `$${(val / 1_000_000).toFixed(1)}M`,
+          formatter: (val: number) => `$${(val / 1_000_000).toFixed(0)}M`,
         },
       },
       series: [
@@ -142,12 +177,20 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
           type: "bar",
           stack: "Total",
           itemStyle: { borderColor: "transparent", color: "transparent" },
+          emphasis: { itemStyle: { borderColor: "transparent", color: "transparent" } },
           data: assist,
         },
         {
           name: "Positive / Total",
           type: "bar",
           stack: "Total",
+          label: {
+            show: true,
+            position: "top",
+            fontSize: 10,
+            color: "#0F172A",
+            formatter: (p: { dataIndex: number }) => topLabels[p.dataIndex] ?? "",
+          },
           data: positive.map((v, i) => ({
             value: v,
             itemStyle: { color: i === 0 || i === 4 ? "#0F172A" : "#0F766E" },
@@ -157,6 +200,13 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
           name: "Cost Increase",
           type: "bar",
           stack: "Total",
+          label: {
+            show: true,
+            position: "bottom",
+            fontSize: 10,
+            color: "#B91C1C",
+            formatter: (p: { dataIndex: number }) => botLabels[p.dataIndex] ?? "",
+          },
           itemStyle: { color: "#B91C1C" },
           data: negative,
         },
@@ -262,22 +312,24 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
         <KpiCard
           label="Post-Migration EPR Fee"
           value={formatCompactCurrency(m.post_migration_epr_fee_usd)}
-          delta={formatSignedCurrency(m.epr_fee_delta_usd)}
+          delta={`${formatSignedCurrency(m.epr_fee_delta_usd)} vs baseline`}
           tone={m.epr_fee_delta_usd <= 0 ? "positive" : "negative"}
         />
         <KpiCard
           label="Net EBITDA Delta"
           value={formatSignedCurrency(m.net_ebitda_delta_usd)}
+          delta={`${migrationPct}% Plastics migrated`}
           tone={m.net_ebitda_delta_usd >= 0 ? "positive" : "negative"}
         />
         <KpiCard
           label="Post-EPR Portfolio Margin"
           value={formatPct(m.post_migration_margin_pct)}
-          delta={`${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct).toFixed(2)} pp`}
+          delta={`${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct) >= 0 ? "+" : ""}${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct).toFixed(2)} pp`}
         />
         <KpiCard
           label="CO2e Delta"
           value={`${formatCompactNumber(m.emissions_delta_kg_co2 / 1000, " t")}`}
+          delta={`Down from ${formatCompactNumber(m.baseline_emissions_kg_co2 / 1000, " t")}`}
           tone={m.emissions_delta_kg_co2 <= 0 ? "positive" : "negative"}
         />
       </div>
@@ -286,6 +338,7 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
         <Card>
           <CardHeader>
             <CardTitle>Portfolio Before vs After Summary</CardTitle>
+            <CardDescription>Compact financial and emissions rollup across selected slice</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -302,13 +355,13 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
                   <TableRow key={row.Metric}>
                     <TableCell className="font-medium text-slate-900">{row.Metric}</TableCell>
                     <TableCell className="text-right font-mono-tabular">
-                      {formatNumber(row.Baseline, row.Metric.includes("%") ? 2 : 0)}
+                      {formatSummaryMetric(row.Metric, row.Baseline, false)}
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular">
-                      {formatNumber(row["Post-Migration"], row.Metric.includes("%") ? 2 : 0)}
+                      {formatSummaryMetric(row.Metric, row["Post-Migration"], false)}
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold">
-                      {formatNumber(row.Delta, row.Metric.includes("%") ? 2 : 0)}
+                      {formatSummaryMetric(row.Metric, row.Delta, true)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -320,6 +373,7 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
         <Card>
           <CardHeader>
             <CardTitle>Annual Portfolio EBITDA Bridge ($)</CardTitle>
+            <CardDescription>Zoomed Y-axis to highlight EPR, BOM, and cube cost deltas</CardDescription>
           </CardHeader>
           <CardContent>
             <EChart option={waterfallOption} height={320} ariaLabel="Portfolio EBITDA bridge waterfall chart" />
