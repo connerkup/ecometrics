@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -52,11 +52,11 @@ export function DataBrowserView({ catalog }: DataBrowserViewProps) {
   const sampleKeys = table.sample_rows[0] ? Object.keys(table.sample_rows[0]).slice(0, 8) : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">dbt / DuckDB Catalog</h1>
-          <p className="mt-1 text-xs text-slate-600">
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">Data Catalog</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Schema inspection, column null rates, and sample records exported from {catalog.database}.
           </p>
         </div>
@@ -79,11 +79,13 @@ export function DataBrowserView({ catalog }: DataBrowserViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard label="Rows in Table" value={formatCompactNumber(table.row_count)} delta={`${catalog.table_count} total tables`} />
-        <KpiCard label="Columns" value={`${table.column_count}`} delta={`${filteredCols.length} shown`} />
-        <KpiCard label="Data Completeness" value={formatPct(completeness, 2)} delta="Non-null cell ratio" tone="positive" />
-      </div>
+      <MetricStrip
+        items={[
+          { label: "Rows in Table", value: formatCompactNumber(table.row_count), detail: `${catalog.table_count} total tables` },
+          { label: "Columns", value: `${table.column_count}`, detail: `${filteredCols.length} shown` },
+          { label: "Data Completeness", value: formatPct(completeness, 2), detail: "Non-null cell ratio", tone: "positive" },
+        ]}
+      />
 
       <Card>
         <CardHeader>

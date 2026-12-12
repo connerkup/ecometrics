@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { EChart } from "@/components/charts/EChart";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -157,11 +157,11 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
 
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 68, right: 20, top: 30, bottom: 44 },
+      grid: { left: 64, right: 16, top: 28, bottom: 44 },
       xAxis: {
         type: "category",
-        data: ["Baseline Profit", "EPR Reduction", "BOM Delta", "Cube Savings", "Post-Migration"],
-        axisLabel: { fontSize: 11, interval: 0, rotate: 8 },
+        data: ["Base\nEBITDA", "EPR\nSavings", "BOM\nDelta", "Cube\nSavings", "Post\nEBITDA"],
+        axisLabel: { fontSize: 10, interval: 0, rotate: 0, lineHeight: 13 },
       },
       yAxis: {
         type: "value",
@@ -204,10 +204,10 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
             show: true,
             position: "bottom",
             fontSize: 10,
-            color: "#B91C1C",
+            color: "#DC2626",
             formatter: (p: { dataIndex: number }) => botLabels[p.dataIndex] ?? "",
           },
-          itemStyle: { color: "#B91C1C" },
+          itemStyle: { color: "#DC2626" },
           data: negative,
         },
       ],
@@ -245,100 +245,100 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
   };
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="pt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="space-y-3">
-            <Select label="Region Filter" value={region} onValueChange={setRegion} options={regions.map((r) => ({ value: r, label: r }))} />
-            <Select label="Segment Filter" value={segment} onValueChange={setSegment} options={segments.map((s) => ({ value: s, label: s }))} />
-            <Select
-              label="Target Jurisdiction"
-              value={jurisdiction}
-              onValueChange={setJurisdiction}
-              options={Object.values(eprConfig.schedules).map((s) => ({ value: s.key, label: s.label }))}
-            />
+    <div className="space-y-5">
+      <div className="rounded-md border border-slate-200/80 bg-slate-50/60 p-4 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Select label="Region Filter" value={region} onValueChange={setRegion} options={regions.map((r) => ({ value: r, label: r }))} />
+          <Select label="Segment Filter" value={segment} onValueChange={setSegment} options={segments.map((s) => ({ value: s, label: s }))} />
+          <Select
+            label="Target Jurisdiction"
+            value={jurisdiction}
+            onValueChange={setJurisdiction}
+            options={Object.values(eprConfig.schedules).map((s) => ({ value: s.key, label: s.label }))}
+          />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div>
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>Plastics -&gt; Paper</span>
+              <span className="font-mono-tabular text-slate-900">{migrationPct}%</span>
+            </div>
+            <Slider min={0} max={100} step={5} value={[migrationPct]} onValueChange={([v]) => setMigrationPct(v)} />
           </div>
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Plastic Containers -&gt; Paper Migration</span>
-                <span className="font-mono-tabular text-slate-900">{migrationPct}%</span>
-              </div>
-              <Slider min={0} max={100} step={5} value={[migrationPct]} onValueChange={([v]) => setMigrationPct(v)} />
+          <div>
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>BOM Cost Delta</span>
+              <span className="font-mono-tabular text-slate-900">{bomDeltaPct >= 0 ? `+${bomDeltaPct}` : bomDeltaPct}%</span>
             </div>
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Migrated BOM Unit Cost Delta</span>
-                <span className="font-mono-tabular text-slate-900">{bomDeltaPct >= 0 ? `+${bomDeltaPct}` : bomDeltaPct}%</span>
-              </div>
-              <Slider min={-10} max={25} step={1} value={[bomDeltaPct]} onValueChange={([v]) => setBomDeltaPct(v)} />
-            </div>
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Target / Source Weight Ratio</span>
-                <span className="font-mono-tabular text-slate-900">{weightRatio.toFixed(2)}x</span>
-              </div>
-              <Slider min={0.7} max={1.4} step={0.05} value={[weightRatio]} onValueChange={([v]) => setWeightRatio(v)} />
-            </div>
+            <Slider min={-10} max={25} step={1} value={[bomDeltaPct]} onValueChange={([v]) => setBomDeltaPct(v)} />
           </div>
-          <div className="space-y-3">
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>Nesting / Cube OpEx Savings</span>
-                <span className="font-mono-tabular text-slate-900">{cubeSavingsPct}%</span>
-              </div>
-              <Slider min={0} max={20} step={1} value={[cubeSavingsPct]} onValueChange={([v]) => setCubeSavingsPct(v)} />
+          <div>
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>Weight Ratio</span>
+              <span className="font-mono-tabular text-slate-900">{weightRatio.toFixed(2)}x</span>
             </div>
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>CO2e Reduction on Migrated Share</span>
-                <span className="font-mono-tabular text-slate-900">{emissionsRedPct}%</span>
-              </div>
-              <Slider min={0} max={80} step={5} value={[emissionsRedPct]} onValueChange={([v]) => setEmissionsRedPct(v)} />
+            <Slider min={0.7} max={1.4} step={0.05} value={[weightRatio]} onValueChange={([v]) => setWeightRatio(v)} />
+          </div>
+          <div>
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>Cube OpEx Savings</span>
+              <span className="font-mono-tabular text-slate-900">{cubeSavingsPct}%</span>
             </div>
-            <div className="flex gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={handleCsvDownload} className="flex-1">
+            <Slider min={0} max={20} step={1} value={[cubeSavingsPct]} onValueChange={([v]) => setCubeSavingsPct(v)} />
+          </div>
+          <div>
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>CO2e Reduction</span>
+              <span className="font-mono-tabular text-slate-900">{emissionsRedPct}%</span>
+            </div>
+            <Slider min={0} max={80} step={5} value={[emissionsRedPct]} onValueChange={([v]) => setEmissionsRedPct(v)} />
+          </div>
+        </div>
+      </div>
+
+      <MetricStrip
+        items={[
+          {
+            label: "Post-Migration EPR Fee",
+            value: formatCompactCurrency(m.post_migration_epr_fee_usd),
+            detail: `${formatSignedCurrency(m.epr_fee_delta_usd)} vs baseline`,
+            tone: m.epr_fee_delta_usd <= 0 ? "positive" : "negative",
+          },
+          {
+            label: "Net EBITDA Delta",
+            value: formatSignedCurrency(m.net_ebitda_delta_usd),
+            detail: `${migrationPct}% Plastics migrated`,
+            tone: m.net_ebitda_delta_usd >= 0 ? "positive" : "negative",
+          },
+          {
+            label: "Post-EPR Portfolio Margin",
+            value: formatPct(m.post_migration_margin_pct),
+            detail: `${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct) >= 0 ? "+" : ""}${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct).toFixed(2)} pp`,
+          },
+          {
+            label: "CO2e Delta",
+            value: `${formatCompactNumber(m.emissions_delta_kg_co2 / 1000, " t")}`,
+            detail: `Down from ${formatCompactNumber(m.baseline_emissions_kg_co2 / 1000, " t")}`,
+            tone: m.emissions_delta_kg_co2 <= 0 ? "positive" : "negative",
+          },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between gap-2">
+            <div>
+              <CardTitle>Portfolio Before vs After Summary</CardTitle>
+              <CardDescription>Financial and emissions rollup across selected slice</CardDescription>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Button variant="outline" size="sm" onClick={handleCsvDownload}>
                 <Download className="h-3.5 w-3.5" /> CSV
               </Button>
-              <Button variant="outline" size="sm" onClick={handleJsonDownload} className="flex-1">
+              <Button variant="outline" size="sm" onClick={handleJsonDownload}>
                 <Download className="h-3.5 w-3.5" /> JSON
               </Button>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Post-Migration EPR Fee"
-          value={formatCompactCurrency(m.post_migration_epr_fee_usd)}
-          delta={`${formatSignedCurrency(m.epr_fee_delta_usd)} vs baseline`}
-          tone={m.epr_fee_delta_usd <= 0 ? "positive" : "negative"}
-        />
-        <KpiCard
-          label="Net EBITDA Delta"
-          value={formatSignedCurrency(m.net_ebitda_delta_usd)}
-          delta={`${migrationPct}% Plastics migrated`}
-          tone={m.net_ebitda_delta_usd >= 0 ? "positive" : "negative"}
-        />
-        <KpiCard
-          label="Post-EPR Portfolio Margin"
-          value={formatPct(m.post_migration_margin_pct)}
-          delta={`${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct) >= 0 ? "+" : ""}${(m.post_migration_margin_pct - m.baseline_post_epr_margin_pct).toFixed(2)} pp`}
-        />
-        <KpiCard
-          label="CO2e Delta"
-          value={`${formatCompactNumber(m.emissions_delta_kg_co2 / 1000, " t")}`}
-          delta={`Down from ${formatCompactNumber(m.baseline_emissions_kg_co2 / 1000, " t")}`}
-          tone={m.emissions_delta_kg_co2 <= 0 ? "positive" : "negative"}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Portfolio Before vs After Summary</CardTitle>
-            <CardDescription>Compact financial and emissions rollup across selected slice</CardDescription>
           </CardHeader>
           <CardContent>
             <Table>
@@ -353,7 +353,11 @@ export function MigrationTab({ finance, esg, eprConfig }: MigrationTabProps) {
               <TableBody>
                 {sim.summary_table.map((row) => (
                   <TableRow key={row.Metric}>
-                    <TableCell className="font-medium text-slate-900">{row.Metric}</TableCell>
+                    <TableCell className="font-medium text-slate-900">
+                      {row.Metric === "Production Emissions (kg CO2e)"
+                        ? "Production Emissions (t CO2e)"
+                        : row.Metric}
+                    </TableCell>
                     <TableCell className="text-right font-mono-tabular">
                       {formatSummaryMetric(row.Metric, row.Baseline, false)}
                     </TableCell>

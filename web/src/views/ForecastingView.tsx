@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { runTimeSeriesForecast, type ForecastModelType } from "@/lib/forecasting";
@@ -116,66 +116,66 @@ export function ForecastingView({ finance, esg }: ForecastingViewProps) {
       : formatCompactNumber(v, metric === "emissions" ? " t" : "");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">Time-Series Forecasting</h1>
-        <p className="mt-1 text-xs text-slate-600">
-          Deterministic browser-executed forecasting (Holt Exponential Smoothing, OLS Trend + Harmonic Seasonality, Moving Average) with 90% confidence bands.
+        <h1 className="text-lg font-semibold tracking-tight text-slate-900">Forecasting</h1>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Browser-executed time-series projections with 90% confidence intervals.
         </p>
       </div>
 
-      <Card>
-        <CardContent className="pt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-          <Select
-            label="Target Metric"
-            value={metric}
-            onValueChange={(v) => setMetric(v as "revenue" | "units" | "emissions")}
-            options={[
-              { value: "revenue", label: "Monthly Revenue ($)" },
-              { value: "units", label: "Units Sold" },
-              { value: "emissions", label: "Emissions (t CO2e)" },
-            ]}
-          />
-          <Select
-            label="Product Line"
-            value={productLine}
-            onValueChange={setProductLine}
-            options={productLines.map((p) => ({ value: p, label: p }))}
-          />
-          <Select
-            label="Model"
-            value={model}
-            onValueChange={(v) => setModel(v as ForecastModelType)}
-            options={[
-              { value: "trend_seasonality", label: "Trend + 12m Seasonality (OLS)" },
-              { value: "exponential_smoothing", label: "Holt Exponential Smoothing" },
-              { value: "moving_average", label: "3-Month Moving Average" },
-            ]}
-          />
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs text-slate-600">
-              <span>Horizon (months)</span>
-              <span className="font-mono-tabular text-slate-900">{horizon}m</span>
-            </div>
-            <Slider min={3} max={24} step={3} value={[horizon]} onValueChange={([v]) => setHorizon(v)} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end pb-4 border-b border-slate-200">
+        <Select
+          label="Target Metric"
+          value={metric}
+          onValueChange={(v) => setMetric(v as "revenue" | "units" | "emissions")}
+          options={[
+            { value: "revenue", label: "Monthly Revenue ($)" },
+            { value: "units", label: "Units Sold" },
+            { value: "emissions", label: "Emissions (t CO2e)" },
+          ]}
+        />
+        <Select
+          label="Product Line"
+          value={productLine}
+          onValueChange={setProductLine}
+          options={productLines.map((p) => ({ value: p, label: p }))}
+        />
+        <Select
+          label="Model"
+          value={model}
+          onValueChange={(v) => setModel(v as ForecastModelType)}
+          options={[
+            { value: "trend_seasonality", label: "Trend + 12m Seasonality (OLS)" },
+            { value: "exponential_smoothing", label: "Holt Exponential Smoothing" },
+            { value: "moving_average", label: "3-Month Moving Average" },
+          ]}
+        />
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs text-slate-600">
+            <span>Horizon (months)</span>
+            <span className="font-mono-tabular text-slate-900">{horizon}m</span>
           </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard label={`Projected ${horizon}m Total`} value={formatMetricVal(result.projectedTotal)} delta={`Across ${horizon}-month horizon`} />
-        <KpiCard
-          label="Implied Run-Rate Delta"
-          value={`${result.growthPct >= 0 ? "+" : ""}${result.growthPct.toFixed(1)}%`}
-          delta="Forecast vs trailing avg"
-          tone={result.growthPct >= 0 ? "positive" : "negative"}
-        />
-        <KpiCard
-          label="In-Sample Fit Error (MAPE)"
-          value={formatPct(result.mape, 2)}
-          delta={`RMSE ${formatMetricVal(result.rmse)}`}
-        />
+          <Slider min={3} max={24} step={3} value={[horizon]} onValueChange={([v]) => setHorizon(v)} />
+        </div>
       </div>
+
+      <MetricStrip
+        items={[
+          { label: `Projected ${horizon}m Total`, value: formatMetricVal(result.projectedTotal), detail: `Across ${horizon}-month horizon` },
+          {
+            label: "Implied Run-Rate Delta",
+            value: `${result.growthPct >= 0 ? "+" : ""}${result.growthPct.toFixed(1)}%`,
+            detail: "Forecast vs trailing avg",
+            tone: result.growthPct >= 0 ? "positive" : "negative",
+          },
+          {
+            label: "In-Sample Fit Error (MAPE)",
+            value: formatPct(result.mape, 2),
+            detail: `RMSE ${formatMetricVal(result.rmse)}`,
+          },
+        ]}
+      />
 
       <Card>
         <CardHeader>

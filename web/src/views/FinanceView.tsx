@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -69,7 +69,7 @@ export function FinanceView({ finance }: FinanceViewProps) {
           name: "Revenue",
           type: "bar",
           data: months.map((m) => Math.round(map.get(m)?.rev ?? 0)),
-          itemStyle: { color: "#1D4ED8" },
+          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
         },
         {
           name: "Net Margin %",
@@ -101,7 +101,7 @@ export function FinanceView({ finance }: FinanceViewProps) {
         {
           type: "bar",
           data: entries.map((e) => Math.round(e[1])),
-          itemStyle: { color: "#0F172A", borderRadius: [0, 3, 3, 0] },
+          itemStyle: { color: "#334155", borderRadius: [0, 2, 2, 0] },
         },
       ],
     };
@@ -126,12 +126,12 @@ export function FinanceView({ finance }: FinanceViewProps) {
   }, [filtered]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Financial Performance</h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Revenue velocity, COGS/OpEx ratios, and operating margin distribution across regions and packaging lines.
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">Financial Performance</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Revenue velocity, COGS ratios, and operating margins across regions and product lines.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 w-full sm:w-96">
@@ -140,18 +140,16 @@ export function FinanceView({ finance }: FinanceViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Total Revenue" value={formatCompactCurrency(kpis.rev)} delta={`${filtered.length} monthly slices`} />
-        <KpiCard label="Operating Profit" value={formatCompactCurrency(kpis.profit)} delta="After COGS & OpEx" tone="positive" />
-        <KpiCard label="Gross Margin" value={formatPct(kpis.grossMargin)} delta="Revenue minus COGS" />
-        <KpiCard
-          label="Net Operating Margin"
-          value={formatPct(kpis.netMargin)}
-          delta={`${formatCompactNumber(kpis.tx)} transactions`}
-        />
-      </div>
+      <MetricStrip
+        items={[
+          { label: "Total Revenue", value: formatCompactCurrency(kpis.rev), detail: `${filtered.length} monthly slices` },
+          { label: "Operating Profit", value: formatCompactCurrency(kpis.profit), detail: "After COGS & OpEx", tone: "positive" },
+          { label: "Gross Margin", value: formatPct(kpis.grossMargin), detail: "Revenue minus COGS" },
+          { label: "Net Operating Margin", value: formatPct(kpis.netMargin), detail: `${formatCompactNumber(kpis.tx)} transactions` },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader><CardTitle>Monthly Revenue & Margin Trend</CardTitle></CardHeader>
           <CardContent><EChart option={monthlyOption} height={310} ariaLabel="Monthly revenue and margin trend" /></CardContent>

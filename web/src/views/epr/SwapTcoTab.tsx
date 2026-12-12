@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -43,6 +44,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
   const [presetKey, setPresetKey] = useState(SWAP_PRESETS[0].key);
   const [jurisdiction, setJurisdiction] = useState("oregon_2026");
   const [applyEcoMod, setApplyEcoMod] = useState(true);
+  const [showSpecs, setShowSpecs] = useState(false);
 
   const initialPreset = SWAP_PRESETS[0];
   const [incSpec, setIncSpec] = useState<PackagingFormatSpec>(
@@ -100,9 +102,9 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 60, right: 20, top: 64, bottom: 28 },
+      grid: { left: 56, right: 20, top: 56, bottom: 26 },
       xAxis: { type: "category", data: ["Incumbent", "Alternative"] },
-      yAxis: { type: "value", name: "$ / 1k", nameGap: 14, nameTextStyle: { fontSize: 11 } },
+      yAxis: { type: "value", name: "$ / 1k", nameGap: 12, nameTextStyle: { fontSize: 11 } },
       series: [
         {
           name: "BOM",
@@ -116,21 +118,21 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
           type: "bar",
           stack: "tco",
           data: [Number(swap.incumbent.freight_per_1k.toFixed(2)), Number(swap.alternative.freight_per_1k.toFixed(2))],
-          itemStyle: { color: "#1D4ED8" },
+          itemStyle: { color: "#64748B" },
         },
         {
           name: "Warehousing",
           type: "bar",
           stack: "tco",
           data: [Number(swap.incumbent.warehouse_per_1k.toFixed(2)), Number(swap.alternative.warehouse_per_1k.toFixed(2))],
-          itemStyle: { color: "#64748B" },
+          itemStyle: { color: "#CBD5E1" },
         },
         {
           name: "Statutory EPR",
           type: "bar",
           stack: "tco",
           data: [Number(swap.incumbent.epr_per_1k.toFixed(2)), Number(swap.alternative.epr_per_1k.toFixed(2))],
-          itemStyle: { color: "#B45309" },
+          itemStyle: { color: "#D97706" },
         },
         {
           name: "Carbon",
@@ -176,25 +178,25 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
     return {
       tooltip: { trigger: "axis" },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 60, right: 24, top: 52, bottom: 48 },
+      grid: { left: 56, right: 20, top: 48, bottom: 44 },
       xAxis: {
         type: "value",
         min: 0,
         max: 1800,
         name: "One-Way Freight Distance (miles)",
         nameLocation: "middle",
-        nameGap: 30,
+        nameGap: 28,
         nameTextStyle: { fontSize: 11 },
       },
-      yAxis: { type: "value", name: "$ / 1k", nameGap: 14, nameTextStyle: { fontSize: 11 } },
+      yAxis: { type: "value", name: "$ / 1k", nameGap: 12, nameTextStyle: { fontSize: 11 } },
       series: [
         {
           name: "Incumbent TCO",
           type: "line",
           smooth: false,
           data: curve.map((p) => [p.distance_miles, Number(p.incumbent_tco_per_1k.toFixed(2))]),
-          itemStyle: { color: "#B91C1C" },
-          lineStyle: { width: 2.5 },
+          itemStyle: { color: "#94A3B8" },
+          lineStyle: { width: 2 },
           markLine: {
             symbol: "none",
             data: markLines,
@@ -251,7 +253,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
           })} / 1k`;
         },
       },
-      grid: { left: 86, right: 20, top: 18, bottom: 78 },
+      grid: { left: 84, right: 20, top: 16, bottom: 76 },
       xAxis: { type: "category", data: sensDistances.map((d) => `${d} mi`) },
       yAxis: {
         type: "category",
@@ -268,7 +270,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
         itemHeight: 180,
         text: ["Alt Wins ($)", "Inc Wins ($)"],
         textStyle: { fontSize: 10 },
-        inRange: { color: ["#B91C1C", "#F8FAFC", "#0F766E"] },
+        inRange: { color: ["#DC2626", "#F8FAFC", "#0F766E"] },
       },
       series: [
         {
@@ -293,15 +295,17 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
   }, [incSpec, altSpec, eprConfig, freightRate, jurisdiction, applyEcoMod, carbonPrice]);
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="pt-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pb-4 border-b border-slate-200">
+        <div className="md:col-span-4">
           <Select
             label="Packaging Swap Archetype Preset"
             value={presetKey}
             onValueChange={handlePresetChange}
             options={SWAP_PRESETS.map((p) => ({ value: p.key, label: p.label }))}
           />
+        </div>
+        <div className="md:col-span-3">
           <Select
             label="EPR Schedule"
             value={jurisdiction}
@@ -311,23 +315,44 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
               label: s.label,
             }))}
           />
-          <div className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2">
-            <span className="text-xs font-medium text-slate-800">Eco-Modulation</span>
+        </div>
+        <div className="md:col-span-2 space-y-1">
+          <div className="flex justify-between text-xs text-slate-600">
+            <span>Haul Distance</span>
+            <span className="font-mono-tabular text-slate-900">{haulMiles} mi</span>
+          </div>
+          <Slider
+            aria-label="Haul Distance Miles"
+            min={50}
+            max={2000}
+            step={50}
+            value={[haulMiles]}
+            onValueChange={([v]) => setHaulMiles(v)}
+          />
+        </div>
+        <div className="md:col-span-3 flex items-center justify-between gap-2 pb-0.5">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-slate-700">Eco-Mod</span>
             <Switch
               aria-label="Toggle Eco-Modulation on Swap"
               checked={applyEcoMod}
               onCheckedChange={setApplyEcoMod}
             />
           </div>
-        </CardContent>
-      </Card>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSpecs((prev) => !prev)}
+          >
+            {showSpecs ? "Hide Specs" : "Edit Specs"}
+          </Button>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Incumbent Format</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
+      {showSpecs && (
+        <div className="rounded-md border border-slate-200 bg-slate-50/60 grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+          <div className="p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-slate-900">Incumbent Format</div>
             <Select
               label="Material Category"
               value={incSpec.material_category}
@@ -380,14 +405,10 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 }
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Alternative Format</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
+          <div className="p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-slate-900">Alternative Format</div>
             <Select
               label="Material Category"
               value={altSpec.material_category}
@@ -440,28 +461,10 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
                 }
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Lane &amp; Demand</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <div className="flex justify-between text-xs text-slate-600">
-                <span>One-Way Haul Distance</span>
-                <span className="font-mono-tabular text-slate-900">{haulMiles} mi</span>
-              </div>
-              <Slider
-                aria-label="Haul Distance Miles"
-                min={50}
-                max={2000}
-                step={50}
-                value={[haulMiles]}
-                onValueChange={([v]) => setHaulMiles(v)}
-              />
-            </div>
+          <div className="p-4 space-y-2.5">
+            <div className="text-xs font-semibold text-slate-900">Lane &amp; Demand</div>
             <div className="grid grid-cols-2 gap-2">
               <Input
                 label="FTL Rate ($/mi)"
@@ -488,40 +491,46 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
               value={annualUnits}
               onChange={(e) => setAnnualUnits(Math.max(1000, Math.round(Number(e.target.value) || 1000000)))}
             />
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Landed TCO Delta / 1k Units"
-          value={formatSignedCurrency(swap.net_savings_per_1k, 2)}
-          delta={swap.net_savings_per_1k >= 0 ? "Alternative saves per 1k" : "Incumbent cheaper per 1k"}
-          tone={swap.net_savings_per_1k >= 0 ? "positive" : "negative"}
-        />
-        <KpiCard
-          label="Annual EBITDA Impact"
-          value={formatSignedCurrency(swap.annual_ebitda_impact_usd)}
-          delta={`At ${(annualUnits / 1_000_000).toFixed(2)}M units / yr`}
-          tone={swap.annual_ebitda_impact_usd >= 0 ? "positive" : "negative"}
-        />
-        <KpiCard label="Break-Even Freight Radius" value={beValue} delta={beSubtitle} />
-        <KpiCard
-          label="Annual CO2e Reduction"
-          value={`${formatCompactNumber(swap.annual_co2e_reduction_kg / 1000, " t")}`}
-          delta={`${swap.co2e_reduction_pct.toFixed(1)}% vs incumbent`}
-          tone={swap.co2e_reduction_pct >= 0 ? "positive" : "negative"}
-        />
-      </div>
+      <MetricStrip
+        items={[
+          {
+            label: "TCO Delta / 1k",
+            value: formatSignedCurrency(swap.net_savings_per_1k, 2),
+            detail: swap.net_savings_per_1k >= 0 ? "Alternative saves per 1k" : "Incumbent cheaper per 1k",
+            tone: swap.net_savings_per_1k >= 0 ? "positive" : "negative",
+          },
+          {
+            label: "Annual EBITDA Impact",
+            value: formatSignedCurrency(swap.annual_ebitda_impact_usd),
+            detail: `At ${(annualUnits / 1_000_000).toFixed(2)}M units / yr`,
+            tone: swap.annual_ebitda_impact_usd >= 0 ? "positive" : "negative",
+          },
+          {
+            label: "Break-Even Radius",
+            value: beValue,
+            detail: beSubtitle,
+          },
+          {
+            label: "Annual CO2e Reduction",
+            value: `${formatCompactNumber(swap.annual_co2e_reduction_kg / 1000, " t")}`,
+            detail: `${swap.co2e_reduction_pct.toFixed(1)}% vs incumbent`,
+            tone: swap.co2e_reduction_pct >= 0 ? "positive" : "negative",
+          },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
             <CardTitle>Landed TCO Cost Stack ($ per 1,000 Units)</CardTitle>
             <CardDescription>Evaluated at {haulMiles} miles</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={stackOption} height={330} ariaLabel="Stacked TCO breakdown chart" />
+            <EChart option={stackOption} height={320} ariaLabel="Stacked TCO breakdown chart" />
           </CardContent>
         </Card>
         <Card>
@@ -530,7 +539,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
             <CardDescription>Slope reflects pallet density advantage per mile</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={curveOption} height={330} ariaLabel="Logistics radius crossover line chart" />
+            <EChart option={curveOption} height={320} ariaLabel="Logistics radius crossover line chart" />
           </CardContent>
         </Card>
       </div>
@@ -541,7 +550,7 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
           <CardDescription>Teal cells indicate net landed TCO savings for alternative format</CardDescription>
         </CardHeader>
         <CardContent>
-          <EChart option={heatmapOption} height={340} ariaLabel="2D distance vs BOM sensitivity heatmap" />
+          <EChart option={heatmapOption} height={330} ariaLabel="2D distance vs BOM sensitivity heatmap" />
         </CardContent>
       </Card>
     </div>

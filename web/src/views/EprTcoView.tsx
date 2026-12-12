@@ -23,22 +23,22 @@ export function EprTcoView({
   onTabChange,
 }: EprTcoViewProps) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Statutory US EPR &amp; Landed-TCO Simulator
+        <h1 className="text-lg font-semibold tracking-tight text-slate-900">
+          EPR &amp; Landed-TCO
         </h1>
-        <p className="mt-1 text-xs text-slate-600">
-          Model state EPR fee liabilities, compare packaging swap unit economics across freight distances, and run browser-local BOM evaluations.
+        <p className="mt-0.5 text-xs text-slate-500">
+          Statutory fee exposure, packaging swap TCO, migration bridge, and browser-local BOM calculator.
         </p>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => onTabChange(v as EprTabId)}>
         <TabsList>
-          <TabsTrigger value="exposure">1. Portfolio EPR Exposure</TabsTrigger>
-          <TabsTrigger value="swap">2. Material Swap &amp; Freight Radius</TabsTrigger>
-          <TabsTrigger value="migration">3. Portfolio Migration &amp; Bridge</TabsTrigger>
-          <TabsTrigger value="custom-bom">4. Upload Your Own BOM (Local)</TabsTrigger>
+          <TabsTrigger value="exposure">Portfolio Exposure</TabsTrigger>
+          <TabsTrigger value="swap">Material Swap &amp; TCO</TabsTrigger>
+          <TabsTrigger value="migration">Migration Bridge</TabsTrigger>
+          <TabsTrigger value="custom-bom">Custom BOM</TabsTrigger>
         </TabsList>
 
         <TabsContent value="exposure">

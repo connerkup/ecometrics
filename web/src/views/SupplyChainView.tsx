@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -139,11 +139,11 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
   }, [filtered]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Supply Chain &amp; Quality</h1>
-          <p className="mt-1 text-xs text-slate-600">
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">Supply Chain &amp; Quality</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
             Supplier lead-time adherence, defect incidence, and sustainability ratings across PO receipts.
           </p>
         </div>
@@ -152,24 +152,26 @@ export function SupplyChainView({ supplyChain }: SupplyChainViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard label="Purchase Orders" value={formatCompactNumber(kpis.orders)} delta={`${supplierSummary.length} active suppliers`} />
-        <KpiCard label="Total Order Value" value={formatCompactCurrency(kpis.spend)} delta="Cumulative PO spend" />
-        <KpiCard
-          label="On-Time Delivery"
-          value={formatPct(kpis.onTimeRate, 1)}
-          delta="Against promised dock date"
-          tone={kpis.onTimeRate >= 85 ? "positive" : "amber"}
-        />
-        <KpiCard
-          label="Average Defect Rate"
-          value={formatPct(kpis.defectRate, 2)}
-          delta="Quality control rejection %"
-          tone={kpis.defectRate <= 1 ? "positive" : "amber"}
-        />
-      </div>
+      <MetricStrip
+        items={[
+          { label: "Purchase Orders", value: formatCompactNumber(kpis.orders), detail: `${supplierSummary.length} active suppliers` },
+          { label: "Total Order Value", value: formatCompactCurrency(kpis.spend), detail: "Cumulative PO spend" },
+          {
+            label: "On-Time Delivery",
+            value: formatPct(kpis.onTimeRate, 1),
+            detail: "Against promised dock date",
+            tone: kpis.onTimeRate >= 85 ? "positive" : "amber",
+          },
+          {
+            label: "Average Defect Rate",
+            value: formatPct(kpis.defectRate, 2),
+            detail: "Quality control rejection %",
+            tone: kpis.defectRate <= 1 ? "positive" : "amber",
+          },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader><CardTitle>On-Time Rate vs Defect Rate by Supplier</CardTitle></CardHeader>
           <CardContent><EChart option={deliveryOption} height={310} ariaLabel="Supplier on-time vs defect rate chart" /></CardContent>

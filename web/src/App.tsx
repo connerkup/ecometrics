@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { AppShell, NAV_ITEMS, type ViewId } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { useEcoMetricsData } from "@/hooks/useEcoMetricsData";
-import { CommandCenterView } from "@/views/CommandCenterView";
 import { CustomerView } from "@/views/CustomerView";
 import { DataBrowserView } from "@/views/DataBrowserView";
 import { EprTcoView, type EprTabId } from "@/views/EprTcoView";
@@ -16,9 +15,10 @@ const VALID_VIEWS = new Set<ViewId>(NAV_ITEMS.map((i) => i.id));
 const VALID_EPR_TABS = new Set<EprTabId>(["exposure", "swap", "migration", "custom-bom"]);
 
 function readInitialView(): ViewId {
-  if (typeof window === "undefined") return "home";
-  const raw = new URLSearchParams(window.location.search).get("view") as ViewId | null;
-  return raw && VALID_VIEWS.has(raw) ? raw : "home";
+  if (typeof window === "undefined") return "overview";
+  const raw = new URLSearchParams(window.location.search).get("view");
+  if (raw === "home") return "overview";
+  return raw && VALID_VIEWS.has(raw as ViewId) ? (raw as ViewId) : "overview";
 }
 
 function readInitialEprTab(): EprTabId {
@@ -66,19 +66,15 @@ export function App() {
   return (
     <AppShell activeView={activeView} onSelectView={(v) => navigate(v)}>
       {loading && (
-        <div role="status" aria-busy="true" className="space-y-4">
-          <div className="h-8 w-64 rounded bg-slate-200 animate-pulse" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <div key={idx} className="h-24 rounded-lg border border-slate-200 bg-white animate-pulse" />
-            ))}
-          </div>
-          <div className="h-80 rounded-lg border border-slate-200 bg-white animate-pulse" />
+        <div role="status" aria-busy="true" className="space-y-5">
+          <div className="h-7 w-48 rounded bg-slate-100 animate-pulse" />
+          <div className="h-20 border-y border-slate-200 bg-slate-50/70 animate-pulse" />
+          <div className="h-80 rounded-md border border-slate-200 bg-white animate-pulse" />
         </div>
       )}
 
       {!loading && error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-6 space-y-3">
+        <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-5 space-y-3">
           <div className="text-sm font-semibold text-red-900">Unable to load EcoMetrics warehouse data</div>
           <p className="text-xs text-red-700">{error}</p>
           <Button variant="outline" size="sm" onClick={reload}>
@@ -89,12 +85,12 @@ export function App() {
 
       {!loading && !error && data && (
         <>
-          {activeView === "home" && (
-            <CommandCenterView
+          {activeView === "overview" && (
+            <OverviewView
               finance={data.finance}
               esg={data.esg}
+              supplyChain={data.supplyChain}
               eprConfig={data.eprConfig}
-              catalog={data.catalog}
               onNavigate={navigate}
             />
           )}
@@ -106,9 +102,6 @@ export function App() {
               activeTab={activeEprTab}
               onTabChange={handleEprTabChange}
             />
-          )}
-          {activeView === "overview" && (
-            <OverviewView finance={data.finance} esg={data.esg} supplyChain={data.supplyChain} />
           )}
           {activeView === "esg" && <EsgView esg={data.esg} />}
           {activeView === "finance" && <FinanceView finance={data.finance} />}

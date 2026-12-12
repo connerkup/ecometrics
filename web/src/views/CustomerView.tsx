@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -73,13 +73,13 @@ export function CustomerView({ finance }: CustomerViewProps) {
           name: "Revenue ($)",
           type: "bar",
           data: bySegment.map((s) => Math.round(s.rev)),
-          itemStyle: { color: "#1D4ED8" },
+          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
         },
         {
           name: "Net Profit ($)",
           type: "bar",
           data: bySegment.map((s) => Math.round(s.profit)),
-          itemStyle: { color: "#0F766E" },
+          itemStyle: { color: "#0F766E", borderRadius: [2, 2, 0, 0] },
         },
       ],
     }),
@@ -87,12 +87,12 @@ export function CustomerView({ finance }: CustomerViewProps) {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Customer Segments</h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Segment contribution, margin realization, and sustainable SKU adoption across buyer tiers.
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">Customer Segments</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Segment contribution, margin realization, and sustainable SKU mix across buyer tiers.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 w-full sm:w-96">
@@ -101,16 +101,18 @@ export function CustomerView({ finance }: CustomerViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard label="Segment Revenue" value={formatCompactCurrency(totalRev)} delta={`${bySegment.length} active segments`} />
-        <KpiCard
-          label="Segment Net Margin"
-          value={formatPct(totalRev > 0 ? (totalProfit / totalRev) * 100 : 0)}
-          delta={`${formatCompactCurrency(totalProfit)} operating profit`}
-          tone="positive"
-        />
-        <KpiCard label="Transactions" value={formatCompactNumber(totalTx)} delta="Completed customer orders" />
-      </div>
+      <MetricStrip
+        items={[
+          { label: "Segment Revenue", value: formatCompactCurrency(totalRev), detail: `${bySegment.length} active segments` },
+          {
+            label: "Segment Net Margin",
+            value: formatPct(totalRev > 0 ? (totalProfit / totalRev) * 100 : 0),
+            detail: `${formatCompactCurrency(totalProfit)} operating profit`,
+            tone: "positive",
+          },
+          { label: "Transactions", value: formatCompactNumber(totalTx), detail: "Completed customer orders" },
+        ]}
+      />
 
       <Card>
         <CardHeader><CardTitle>Revenue &amp; Profit by Customer Segment</CardTitle></CardHeader>

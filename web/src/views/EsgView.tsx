@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -144,12 +144,12 @@ export function EsgView({ esg }: EsgViewProps) {
   }, [filtered]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">ESG &amp; Material Flow</h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Facility emissions, PCR vs virgin material balances, and water conservation across production batches.
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">ESG &amp; Material Flow</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Facility emissions, PCR balances, and closed-loop water recovery across production batches.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 w-full sm:w-96">
@@ -158,31 +158,33 @@ export function EsgView({ esg }: EsgViewProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Total Emissions"
-          value={formatCompactNumber(kpis.emissions / 1000, " t")}
-          delta={`${filtered.length} batch-month records`}
-        />
-        <KpiCard
-          label="Avg Recycled Content"
-          value={formatPct(kpis.avgPcr, 1)}
-          delta="Weighted PCR mean"
-          tone="positive"
-        />
-        <KpiCard
-          label="Water Recycling Rate"
-          value={formatPct(kpis.waterRate, 1)}
-          delta="Closed-loop recovery"
-        />
-        <KpiCard
-          label="Sustainability Score"
-          value={`${kpis.avgScore.toFixed(1)} / 100`}
-          delta={`Waste ${formatCompactNumber(kpis.waste / 1000, " t")}`}
-        />
-      </div>
+      <MetricStrip
+        items={[
+          {
+            label: "Total Emissions",
+            value: formatCompactNumber(kpis.emissions / 1000, " t"),
+            detail: `${filtered.length} batch-month records`,
+          },
+          {
+            label: "Avg Recycled Content",
+            value: formatPct(kpis.avgPcr, 1),
+            detail: "Weighted PCR mean",
+            tone: "positive",
+          },
+          {
+            label: "Water Recycling Rate",
+            value: formatPct(kpis.waterRate, 1),
+            detail: "Closed-loop recovery",
+          },
+          {
+            label: "Sustainability Score",
+            value: `${kpis.avgScore.toFixed(1)} / 100`,
+            detail: `Waste ${formatCompactNumber(kpis.waste / 1000, " t")}`,
+          },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader><CardTitle>Monthly Emissions by Product Line</CardTitle></CardHeader>
           <CardContent><EChart option={emissionsByMonthOption} height={320} ariaLabel="Monthly emissions by product line" /></CardContent>

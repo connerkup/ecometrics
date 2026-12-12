@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import type { ViewId } from "@/components/layout/AppShell";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import {
   Table,
@@ -11,56 +13,115 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { calculatePortfolioEprExposure } from "@/lib/eprEconomics";
 import { formatCompactCurrency, formatCompactNumber, formatPct } from "@/lib/format";
-import type { EsgRow, FinanceRow, SupplyChainRow } from "@/lib/types";
+import type { EprConfig, EsgRow, FinanceRow, SupplyChainRow } from "@/lib/types";
+import type { EprTabId } from "@/views/EprTcoView";
 
 interface OverviewViewProps {
   finance: FinanceRow[];
   esg: EsgRow[];
   supplyChain: SupplyChainRow[];
+  eprConfig: EprConfig;
+  onNavigate: (view: ViewId, eprTab?: EprTabId) => void;
 }
 
-export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
-  const productLines = useMemo(
-    () => ["All", ...Array.from(new Set(finance.map((r) => r.product_line))).sort()],
-    [finance]
-  );
-  const [selectedLine, setSelectedLine] = useState("All");
+const SHORT_NAMES: Record<string, string> = {
+  "Plastic Containers": "Plastics",
+  "Glass Bottles": "Glass",
+  "Aluminum Cans": "Aluminum",
+  "Paper Packaging": "Paper",
+  "Biodegradable Packaging": "Biodeg.",
+};
 
-  const finFiltered = useMemo(
-    () => finance.filter((r) => selectedLine === "All" || r.product_line === selectedLine),
-    [finance, selectedLine]
-  );
-  const esgFiltered = useMemo(
-    () => esg.filter((r) => selectedLine === "All" || r.product_line === selectedLine),
-    [esg, selectedLine]
+export function OverviewView({
+  finance,
+  esg,
+  supplyChain,
+  eprConfig,
+  onNavigate,
+}: OverviewViewProps) {
+  const [jurisdiction, setJurisdiction] = useState("oregon_2026");
+  const schedule = eprConfig.schedules[jurisdiction] ?? Object.values(eprConfig.schedules)[0];
+
+  const exposure = useMemo(
+    () => calculatePortfolioEprExposure(finance, esg, eprConfig, jurisdiction, true, undefined, 1.0),
+    [finance, esg, eprConfig, jurisdiction]
   );
 
-  const kpis = useMemo(() => {
-    const totalRev = finFiltered.reduce((a, r) => a + r.total_revenue, 0);
-    const totalProfit = finFiltered.reduce((a, r) => a + r.total_profit_margin, 0);
-    const totalEmissions = esgFiltered.reduce((a, r) => a + r.total_emissions_kg_co2, 0);
-    const avgRecycled =
-      esgFiltered.length > 0
-        ? esgFiltered.reduce((a, r) => a + r.avg_recycled_material_pct, 0) / esgFiltered.length
-        : 0;
+  const summary = useMemo(() => {
+    const rev = exposure.reduce((s, r) => s + r.total_revenue, 0);
+    const preProfit = exposure.reduce((s, r) => s + r.total_profit_margin, 0);
+    const eprFee = exposure.reduce((s, r) => s + r.net_epr_fee_usd, 0);
+    const postProfit = exposure.reduce((s, r) => s + r.post_epr_profit_usd, 0);
+    const preMarginPct = rev > 0 ? (preProfit / rev) * 100 : 0;
+    const postMarginPct = rev > 0 ? (postProfit / rev) * 100 : 0;
+    const eprBps = rev > 0 ? (eprFee / rev) * 10000 : 0;
+    const emissions = esg.reduce((s, r) => s + r.total_emissions_kg_co2, 0);
+    const avgPcr =
+      esg.length > 0 ? esg.reduce((s, r) => s + r.avg_recycled_material_pct, 0) / esg.length : 0;
     const onTimePct =
       supplyChain.length > 0
         ? (supplyChain.filter((r) => r.on_time_delivery).length / supplyChain.length) * 100
         : 0;
-    const marginPct = totalRev > 0 ? (totalProfit / totalRev) * 100 : 0;
-    return { totalRev, totalProfit, marginPct, totalEmissions, avgRecycled, onTimePct };
-  }, [finFiltered, esgFiltered, supplyChain]);
+    const topRisk = [...exposure].sort(
+      (a, b) => b.margin_compression_bps - a.margin_compression_bps
+    )[0];
+
+    return {
+      rev,
+      preMarginPct,
+      postMarginPct,
+      eprFee,
+      eprBps,
+      emissions,
+      avgPcr,
+      onTimePct,
+      topRisk,
+    };
+  }, [exposure, esg, supplyChain]);
+
+  const marginBarOption = useMemo(() => {
+    const ordered = [...exposure].sort(
+      (a, b) => b.margin_compression_bps - a.margin_compression_bps
+    );
+    return {
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 78, right: 20, top: 40, bottom: 26 },
+      xAxis: { type: "value", axisLabel: { formatter: "{value}%" } },
+      yAxis: {
+        type: "category",
+        inverse: true,
+        data: ordered.map((r) => SHORT_NAMES[r.product_line] ?? r.product_line),
+        axisLabel: { fontSize: 11 },
+      },
+      series: [
+        {
+          name: "Pre-EPR Margin %",
+          type: "bar",
+          data: ordered.map((r) => Number(r.pre_epr_margin_pct.toFixed(2))),
+          itemStyle: { color: "#CBD5E1", borderRadius: [0, 2, 2, 0] },
+        },
+        {
+          name: "Post-EPR Margin %",
+          type: "bar",
+          data: ordered.map((r) => Number(r.post_epr_margin_pct.toFixed(2))),
+          itemStyle: { color: "#0F766E", borderRadius: [0, 2, 2, 0] },
+        },
+      ],
+    };
+  }, [exposure]);
 
   const monthlyTrendOption = useMemo(() => {
     const map = new Map<string, { rev: number; co2: number }>();
-    for (const r of finFiltered) {
+    for (const r of finance) {
       const m = r.date.slice(0, 7);
       const cur = map.get(m) ?? { rev: 0, co2: 0 };
       cur.rev += r.total_revenue;
       map.set(m, cur);
     }
-    for (const r of esgFiltered) {
+    for (const r of esg) {
       const m = r.date.slice(0, 7);
       const cur = map.get(m) ?? { rev: 0, co2: 0 };
       cur.co2 += r.total_emissions_kg_co2;
@@ -70,20 +131,20 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
     return {
       tooltip: { trigger: "axis" },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 62, right: 62, top: 52, bottom: 30 },
+      grid: { left: 56, right: 56, top: 44, bottom: 26 },
       xAxis: { type: "category", data: months },
       yAxis: [
         {
           type: "value",
           name: "Revenue",
-          nameGap: 14,
+          nameGap: 12,
           nameTextStyle: { fontSize: 11 },
           axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(1)}M` },
         },
         {
           type: "value",
           name: "t CO2e",
-          nameGap: 14,
+          nameGap: 12,
           nameTextStyle: { fontSize: 11 },
           axisLabel: { formatter: (v: number) => `${v.toFixed(0)}t` },
         },
@@ -93,156 +154,121 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
           name: "Revenue ($)",
           type: "bar",
           data: months.map((m) => Math.round(map.get(m)?.rev ?? 0)),
-          itemStyle: { color: "#1D4ED8", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
         },
         {
           name: "Emissions (t CO2e)",
           type: "line",
           yAxisIndex: 1,
           data: months.map((m) => Number(((map.get(m)?.co2 ?? 0) / 1000).toFixed(1))),
-          itemStyle: { color: "#B45309" },
-          lineStyle: { width: 2.5 },
+          itemStyle: { color: "#0F766E" },
+          lineStyle: { width: 2 },
         },
       ],
     };
-  }, [finFiltered, esgFiltered]);
-
-  const lineScorecard = useMemo(() => {
-    const map = new Map<
-      string,
-      { rev: number; profit: number; co2: number; pcrSum: number; esgCnt: number }
-    >();
-    for (const r of finance) {
-      const cur = map.get(r.product_line) ?? { rev: 0, profit: 0, co2: 0, pcrSum: 0, esgCnt: 0 };
-      cur.rev += r.total_revenue;
-      cur.profit += r.total_profit_margin;
-      map.set(r.product_line, cur);
-    }
-    for (const r of esg) {
-      const cur = map.get(r.product_line) ?? { rev: 0, profit: 0, co2: 0, pcrSum: 0, esgCnt: 0 };
-      cur.co2 += r.total_emissions_kg_co2;
-      cur.pcrSum += r.avg_recycled_material_pct;
-      cur.esgCnt += 1;
-      map.set(r.product_line, cur);
-    }
-    return Array.from(map.entries()).map(([line, v]) => ({
-      line,
-      rev: v.rev,
-      marginPct: v.rev > 0 ? (v.profit / v.rev) * 100 : 0,
-      co2: v.co2,
-      avgPcr: v.esgCnt > 0 ? v.pcrSum / v.esgCnt : 0,
-    }));
   }, [finance, esg]);
 
-  const scatterOption = useMemo(
-    () => ({
-      tooltip: {
-        trigger: "item",
-        formatter: (p: { name: string; value: [number, number, number] }) =>
-          `${p.name}<br/>Margin: ${p.value[1]}%<br/>Avg PCR: ${p.value[0]}%`,
-      },
-      grid: { left: 54, right: 24, top: 34, bottom: 48 },
-      xAxis: {
-        type: "value",
-        name: "Avg Recycled Content (%)",
-        nameLocation: "middle",
-        nameGap: 28,
-        nameTextStyle: { fontSize: 11 },
-        min: 0,
-        max: 100,
-      },
-      yAxis: {
-        type: "value",
-        name: "Net Margin (%)",
-        nameGap: 14,
-        nameTextStyle: { fontSize: 11 },
-        min: 0,
-        max: 30,
-      },
-      series: [
-        {
-          type: "scatter",
-          symbolSize: (val: number[]) => Math.max(14, Math.min(44, val[2] / 1_500_000)),
-          data: lineScorecard.map((r) => ({
-            name: r.line,
-            value: [Number(r.avgPcr.toFixed(1)), Number(r.marginPct.toFixed(2)), r.rev],
-          })),
-          label: { show: true, position: "top", formatter: "{b}", fontSize: 10 },
-          labelLayout: { moveOverlap: "shiftY" },
-          itemStyle: { color: "#0F766E", opacity: 0.85 },
-        },
-      ],
-    }),
-    [lineScorecard]
-  );
+  const pcrByLine = useMemo(() => {
+    const map = new Map<string, { sum: number; count: number }>();
+    for (const r of esg) {
+      const cur = map.get(r.product_line) ?? { sum: 0, count: 0 };
+      cur.sum += r.avg_recycled_material_pct;
+      cur.count += 1;
+      map.set(r.product_line, cur);
+    }
+    return map;
+  }, [esg]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Executive Overview</h1>
-          <p className="mt-1 text-xs text-slate-600">
-            Cross-functional snapshot tying revenue, margins, plant emissions, and supplier delivery across PackagingCo.
+          <h1 className="text-lg font-semibold tracking-tight text-slate-900">Overview</h1>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Synthetic PackagingCo dbt/DuckDB warehouse with US statutory EPR schedules.
           </p>
         </div>
-        <div className="w-full sm:w-64">
-          <Select
-            label="Filter Product Line"
-            value={selectedLine}
-            onValueChange={setSelectedLine}
-            options={productLines.map((p) => ({ value: p, label: p }))}
-          />
+        <div className="flex items-center gap-2">
+          <div className="w-full sm:w-56">
+            <Select
+              aria-label="EPR schedule"
+              value={jurisdiction}
+              onValueChange={setJurisdiction}
+              options={Object.values(eprConfig.schedules).map((s) => ({
+                value: s.key,
+                label: s.label,
+              }))}
+            />
+          </div>
+          <Button variant="outline" size="sm" onClick={() => onNavigate("epr", "exposure")}>
+            EPR Simulator
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Total Revenue"
-          value={formatCompactCurrency(kpis.totalRev)}
-          delta={`${finFiltered.length} monthly slices`}
-        />
-        <KpiCard
-          label="Net Operating Margin"
-          value={formatPct(kpis.marginPct)}
-          delta={`${formatCompactCurrency(kpis.totalProfit)} net profit`}
-          tone="positive"
-        />
-        <KpiCard
-          label="Total Production CO2e"
-          value={formatCompactNumber(kpis.totalEmissions / 1000, " t")}
-          delta={`Avg PCR ${kpis.avgRecycled.toFixed(1)}%`}
-        />
-        <KpiCard
-          label="Supplier On-Time Rate"
-          value={formatPct(kpis.onTimePct, 1)}
-          delta={`${supplyChain.length} tracked POs`}
-          tone="amber"
-        />
-      </div>
+      <MetricStrip
+        items={[
+          {
+            label: "Revenue",
+            value: formatCompactCurrency(summary.rev),
+            detail: `${formatPct(summary.preMarginPct)} pre-EPR margin`,
+          },
+          {
+            label: "Statutory EPR Exposure",
+            value: formatCompactCurrency(summary.eprFee),
+            detail: `-${summary.eprBps.toFixed(0)} bps (${schedule.label.split(" ")[0]})`,
+            tone: "amber",
+          },
+          {
+            label: "Post-EPR Net Margin",
+            value: formatPct(summary.postMarginPct),
+            detail: summary.topRisk
+              ? `Worst line: ${summary.topRisk.product_line} (-${summary.topRisk.margin_compression_bps.toFixed(0)} bps)`
+              : "No exposure rows",
+            tone: "negative",
+          },
+          {
+            label: "Production CO2e",
+            value: formatCompactNumber(summary.emissions / 1000, " t"),
+            detail: `${formatPct(summary.avgPcr, 1)} avg PCR · ${formatPct(summary.onTimePct, 1)} on-time`,
+          },
+        ]}
+      />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Revenue vs Production Emissions</CardTitle>
+            <CardTitle>Pre- vs Post-EPR Net Margin</CardTitle>
+            <CardDescription>
+              Ranked by margin compression: {schedule.label}
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={monthlyTrendOption} height={320} ariaLabel="Monthly revenue vs CO2e chart" />
+            <EChart
+              option={marginBarOption}
+              height={310}
+              ariaLabel="Pre vs Post EPR net margin horizontal bar chart"
+            />
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Margin vs Recycled Content by Product Line</CardTitle>
-            <CardDescription>Bubble size scaled by revenue</CardDescription>
+            <CardTitle>Monthly Revenue &amp; Emissions</CardTitle>
+            <CardDescription>PackagingCo warehouse time series</CardDescription>
           </CardHeader>
           <CardContent>
-            <EChart option={scatterOption} height={320} ariaLabel="Margin vs recycled content scatter chart" />
+            <EChart
+              option={monthlyTrendOption}
+              height={310}
+              ariaLabel="Monthly revenue vs CO2e chart"
+            />
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Cross-Functional Product Line Scorecard</CardTitle>
+          <CardTitle>Product Line Summary</CardTitle>
         </CardHeader>
         <CardContent>
           <Table>
@@ -250,21 +276,40 @@ export function OverviewView({ finance, esg, supplyChain }: OverviewViewProps) {
               <TableRow>
                 <TableHead>Product Line</TableHead>
                 <TableHead className="text-right">Revenue</TableHead>
-                <TableHead className="text-right">Net Margin</TableHead>
+                <TableHead className="text-right">Pre-EPR Margin</TableHead>
+                <TableHead className="text-right">Net EPR Fee</TableHead>
+                <TableHead className="text-right">Post-EPR Margin</TableHead>
                 <TableHead className="text-right">Avg PCR %</TableHead>
-                <TableHead className="text-right">Emissions (t CO2e)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {lineScorecard.map((row) => (
-                <TableRow key={row.line}>
-                  <TableCell className="font-medium">{row.line}</TableCell>
-                  <TableCell className="text-right font-mono-tabular">{formatCompactCurrency(row.rev)}</TableCell>
-                  <TableCell className="text-right font-mono-tabular">{formatPct(row.marginPct)}</TableCell>
-                  <TableCell className="text-right font-mono-tabular">{formatPct(row.avgPcr, 1)}</TableCell>
-                  <TableCell className="text-right font-mono-tabular">{formatCompactNumber(row.co2 / 1000, " t")}</TableCell>
-                </TableRow>
-              ))}
+              {exposure.map((row) => {
+                const pcrEntry = pcrByLine.get(row.product_line);
+                const avgPcr =
+                  pcrEntry && pcrEntry.count > 0 ? pcrEntry.sum / pcrEntry.count : 0;
+                return (
+                  <TableRow key={row.product_line}>
+                    <TableCell className="font-medium text-slate-900">
+                      {row.product_line}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatCompactCurrency(row.total_revenue)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatPct(row.pre_epr_margin_pct)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatCompactCurrency(row.net_epr_fee_usd)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular font-semibold">
+                      {formatPct(row.post_epr_margin_pct)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatPct(avgPcr, 1)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>

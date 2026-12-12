@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { KpiCard } from "@/components/ui/kpi-card";
+import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -13,7 +14,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
 import { calculatePortfolioEprExposure } from "@/lib/eprEconomics";
 import {
   formatBps,
@@ -70,16 +70,14 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
     const ecoSavings = exposure.reduce((s, r) => s + r.eco_mod_savings_usd, 0);
     const preMargin = rev > 0 ? (preProfit / rev) * 100 : 0;
     const postMargin = rev > 0 ? (postProfit / rev) * 100 : 0;
-    const topLine = exposure[0];
-    const topSharePct = netEpr > 0 && topLine ? (topLine.net_epr_fee_usd / netEpr) * 100 : 0;
-    return { rev, netEpr, postMargin, preMargin, ecoSavings, topLine, topSharePct };
+    return { rev, netEpr, postMargin, preMargin, ecoSavings };
   }, [exposure]);
 
   const marginChartOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 54, right: 20, top: 56, bottom: 40 },
+      grid: { left: 54, right: 20, top: 52, bottom: 36 },
       xAxis: {
         type: "category",
         data: exposure.map((r) => SHORT_PRODUCT_LABELS[r.product_line] ?? r.product_line),
@@ -97,13 +95,13 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
           name: "Pre-EPR Net Margin",
           type: "bar",
           data: exposure.map((r) => Number(r.pre_epr_margin_pct.toFixed(2))),
-          itemStyle: { color: "#1D4ED8", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
         },
         {
           name: "Post-EPR Net Margin",
           type: "bar",
           data: exposure.map((r) => Number(r.post_epr_margin_pct.toFixed(2))),
-          itemStyle: { color: "#0F766E", borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: "#0F766E", borderRadius: [2, 2, 0, 0] },
         },
       ],
     }),
@@ -120,139 +118,125 @@ export function EprExposureTab({ finance, esg, eprConfig }: EprExposureTabProps)
   };
 
   return (
-    <div className="space-y-4">
-      <Card>
-        <CardContent className="pt-5 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-          <Select
-            label="Statutory Jurisdiction Schedule"
-            value={jurisdiction}
-            onValueChange={setJurisdiction}
-            options={scheduleKeys.map((k) => ({
-              value: k,
-              label: eprConfig.schedules[k].label,
-            }))}
+    <div className="space-y-5">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end pb-4 border-b border-slate-200">
+        <Select
+          label="Statutory Jurisdiction Schedule"
+          value={jurisdiction}
+          onValueChange={setJurisdiction}
+          options={scheduleKeys.map((k) => ({
+            value: k,
+            label: eprConfig.schedules[k].label,
+          }))}
+        />
+        <div className="space-y-1">
+          <div className="flex justify-between text-xs font-medium text-slate-600">
+            <span>Covered EPR Sales Share</span>
+            <span className="font-mono-tabular text-slate-900">{coveredSharePct}%</span>
+          </div>
+          <Slider
+            aria-label="Covered EPR Sales Share Percentage"
+            min={10}
+            max={100}
+            step={5}
+            value={[coveredSharePct]}
+            onValueChange={([v]) => setCoveredSharePct(v)}
           />
-          <div className="space-y-1">
-            <div className="flex justify-between text-xs font-medium text-slate-600">
-              <span>Covered EPR Sales Share</span>
-              <span className="font-mono-tabular text-slate-900">{coveredSharePct}%</span>
-            </div>
-            <Slider
-              aria-label="Covered EPR Sales Share Percentage"
-              min={10}
-              max={100}
-              step={5}
-              value={[coveredSharePct]}
-              onValueChange={([v]) => setCoveredSharePct(v)}
-            />
-          </div>
-          <div className="flex items-center justify-between rounded-md border border-slate-200 px-3 py-2">
-            <div>
-              <div className="text-xs font-medium text-slate-800">Eco-Modulation Adjustments</div>
-              <div className="text-[11px] text-slate-500">PCR bonus / low-recyclability malus</div>
-            </div>
-            <Switch
-              aria-label="Toggle Eco-Modulation Adjustments"
-              checked={applyEcoMod}
-              onCheckedChange={setApplyEcoMod}
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Annualized Statutory EPR Fee"
-          value={formatCompactCurrency(totals.netEpr)}
-          delta={`${exposure.length} product lines at ${coveredSharePct}% coverage`}
-        />
-        <KpiCard
-          label="EPR Share of Revenue"
-          value={formatPct(totals.rev > 0 ? (totals.netEpr / totals.rev) * 100 : 0)}
-          delta={`Base rev ${formatCompactCurrency(totals.rev)}`}
-          tone="amber"
-        />
-        <KpiCard
-          label="Post-EPR Net Margin"
-          value={formatPct(totals.postMargin)}
-          delta={`${(totals.postMargin - totals.preMargin).toFixed(2)} pp vs pre-EPR (${totals.preMargin.toFixed(2)}%)`}
-          tone="negative"
-        />
-        <KpiCard
-          label="Net Eco-Modulation Credit"
-          value={formatCompactCurrency(Math.abs(totals.ecoSavings))}
-          delta={
-            totals.ecoSavings >= 0
-              ? "Fee reduction from PCR credits"
-              : "Net malus surcharge"
-          }
-          tone={totals.ecoSavings >= 0 ? "positive" : "negative"}
-        />
+        </div>
+        <div className="flex items-center justify-between gap-2 pb-1">
+          <span className="text-xs font-medium text-slate-700">Eco-Modulation</span>
+          <Switch
+            aria-label="Toggle Eco-Modulation Adjustments"
+            checked={applyEcoMod}
+            onCheckedChange={setApplyEcoMod}
+          />
+        </div>
+        <div className="flex md:justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowRates((p) => !p)}
+          >
+            {showRates ? "Hide $/lb Rates" : "Edit $/lb Rates"}
+          </Button>
+        </div>
       </div>
 
-      {totals.topLine && (
-        <div className="rounded-md border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
-          <span className="font-semibold">Key Exposure Concentration:</span>{" "}
-          <span className="font-medium">{totals.topLine.product_line}</span> absorbs{" "}
-          <span className="font-mono-tabular font-semibold">{totals.topSharePct.toFixed(1)}%</span>{" "}
-          of statutory dues ({formatCompactCurrency(totals.topLine.net_epr_fee_usd)}), compressing segment margin from{" "}
-          <span className="font-mono-tabular">{totals.topLine.pre_epr_margin_pct.toFixed(2)}%</span> to{" "}
-          <span className="font-mono-tabular font-semibold">{totals.topLine.post_epr_margin_pct.toFixed(2)}%</span>{" "}
-          (-{totals.topLine.margin_compression_bps.toFixed(0)} bps).
+      {showRates && (
+        <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-slate-800">
+              Editable Base Rates ($/lb): {schedule.label}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                setRateOverrides((prev) => ({ ...prev, [jurisdiction]: {} }))
+              }
+            >
+              Reset Defaults
+            </Button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {exposure.map((r) => (
+              <label
+                key={r.product_line}
+                className="flex items-center justify-between gap-2 rounded bg-white border border-slate-200 px-2.5 py-1.5 text-xs"
+              >
+                <span className="text-slate-700 truncate">{r.product_line}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={5}
+                  step="any"
+                  value={currentOverrides[r.product_line] ?? r.base_rate_per_lb}
+                  onChange={(e) => handleRateChange(r.product_line, e.target.value)}
+                  className="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-right font-mono-tabular"
+                />
+              </label>
+            ))}
+          </div>
         </div>
       )}
 
+      <MetricStrip
+        items={[
+          {
+            label: "Annualized Statutory EPR Fee",
+            value: formatCompactCurrency(totals.netEpr),
+            detail: `${exposure.length} product lines at ${coveredSharePct}% coverage`,
+          },
+          {
+            label: "EPR Share of Revenue",
+            value: formatPct(totals.rev > 0 ? (totals.netEpr / totals.rev) * 100 : 0),
+            detail: `Base rev ${formatCompactCurrency(totals.rev)}`,
+            tone: "amber",
+          },
+          {
+            label: "Post-EPR Net Margin",
+            value: formatPct(totals.postMargin),
+            detail: `${(totals.postMargin - totals.preMargin).toFixed(2)} pp vs pre-EPR (${totals.preMargin.toFixed(2)}%)`,
+            tone: "negative",
+          },
+          {
+            label: "Net Eco-Modulation Credit",
+            value: formatCompactCurrency(Math.abs(totals.ecoSavings)),
+            detail: totals.ecoSavings >= 0 ? "PCR bonus reduction" : "Net malus surcharge",
+            tone: totals.ecoSavings >= 0 ? "positive" : "negative",
+          },
+        ]}
+      />
+
       <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <CardTitle>Pre- vs Post-EPR Net Margin by Product Line</CardTitle>
-            <CardDescription>{schedule.source_note}</CardDescription>
-          </div>
-          <Button variant="outline" size="sm" className="self-start sm:self-auto" onClick={() => setShowRates((p) => !p)}>
-            {showRates ? "Hide $/lb Rate Editor" : "Edit $/lb Base Rates"}
-          </Button>
+        <CardHeader>
+          <CardTitle>Pre- vs Post-EPR Net Margin by Product Line</CardTitle>
+          <CardDescription>{schedule.source_note}</CardDescription>
         </CardHeader>
         <CardContent>
-          {showRates && (
-            <div className="mb-4 rounded-md border border-slate-200 bg-slate-50 p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-800">
-                  Editable Base Rates ($/lb): {schedule.label}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() =>
-                    setRateOverrides((prev) => ({ ...prev, [jurisdiction]: {} }))
-                  }
-                >
-                  Reset Defaults
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                {exposure.map((r) => (
-                  <label
-                    key={r.product_line}
-                    className="flex items-center justify-between gap-2 rounded bg-white border border-slate-200 px-2.5 py-1.5 text-xs"
-                  >
-                    <span className="text-slate-700 truncate">{r.product_line}</span>
-                    <input
-                      type="number"
-                      min={0}
-                      max={5}
-                      step="any"
-                      value={currentOverrides[r.product_line] ?? r.base_rate_per_lb}
-                      onChange={(e) => handleRateChange(r.product_line, e.target.value)}
-                      className="w-20 rounded border border-slate-200 px-1.5 py-0.5 text-right font-mono-tabular"
-                    />
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
           <EChart
             option={marginChartOption}
-            height={320}
+            height={310}
             ariaLabel="Pre vs Post EPR Margin grouped bar chart"
           />
         </CardContent>
