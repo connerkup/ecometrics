@@ -1,16 +1,18 @@
 {
-  "generated_at_utc": "2026-12-13T04:25:40Z",
+  "generated_at_utc": "2026-12-13T16:10:23Z",
   "us_population_2024": 340110988,
   "epa_sc_ghg_2023": {
     "acquisition_method": "published_official_table",
-    "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 1.5%/2.0%/2.5% Discount Rates (2020 USD & BLS CPI-U 2025 USD)",
+    "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 1.5%/2.0%/2.5% Discount Rates (2020 USD & BEA/WDI GDP Deflator 2025 USD)",
     "source_url": "https://www.epa.gov/environmental-economics/scghg",
     "discount_rate_pct": 2.0,
     "dollar_year": 2020,
     "inflated_dollar_year": 2025,
+    "deflator_method": "World Bank / BEA US GDP Implicit Price Deflator (NY.GDP.DEFL.ZS)",
+    "gdp_deflator_2020_to_2025_factor": 1.22362,
     "cpi_u_2020_to_2025_factor": 1.243931,
     "ghgrp_ch4_gwp100": 25.0,
-    "methodology_note": "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). Gas-specific SC-CH4 multiplies physical CH4 tonnes (ch4_co2e / 25) by SC-CH4 rather than multiplying CO2e by SC-CO2. 2020 USD values are inflated to 2025 USD using BLS CPI-U (CUUR0000SA0).",
+    "methodology_note": "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). At EPA's low 2.0% discount rate, CO2 multi-century persistence places SC-CH4/SC-CO2 (~9.52x) well below GWP-100 (25x); higher discount rates increase near-term methane's relative weight. Primary 2025-USD values follow EPA's standard GDP implicit price deflator practice (NY.GDP.DEFL.ZS, 1.2236x); BLS CPI-U (1.2439x) is retained as sensitivity.",
     "sc_co2_usd_per_mt": {
       "2020": 190,
       "2025": 210,
@@ -24,29 +26,35 @@
     "sc_co2_2025_usd_per_mt_by_discount_rate": {
       "1.5%": {
         "usd_2020": 360,
-        "usd_2025": 447.8
+        "usd_2025": 440.5,
+        "usd_2025_cpiu": 447.8
       },
       "2.0%": {
         "usd_2020": 210,
-        "usd_2025": 261.2
+        "usd_2025": 257.0,
+        "usd_2025_cpiu": 261.2
       },
       "2.5%": {
         "usd_2020": 130,
-        "usd_2025": 161.7
+        "usd_2025": 159.1,
+        "usd_2025_cpiu": 161.7
       }
     },
     "sc_ch4_2025_usd_per_mt_by_discount_rate": {
       "1.5%": {
         "usd_2020": 2700,
-        "usd_2025": 3358.6
+        "usd_2025": 3303.8,
+        "usd_2025_cpiu": 3358.6
       },
       "2.0%": {
         "usd_2020": 2000,
-        "usd_2025": 2487.9
+        "usd_2025": 2447.2,
+        "usd_2025_cpiu": 2487.9
       },
       "2.5%": {
         "usd_2020": 1600,
-        "usd_2025": 1990.3
+        "usd_2025": 1957.8,
+        "usd_2025_cpiu": 1990.3
       }
     }
   },
@@ -58,6 +66,15 @@
       "on_deposit_avg_recycling_pct": 64.0,
       "non_deposit_avg_recycling_pct": 26.0,
       "deposit_capture_multiple": 2.46
+    },
+    "mi_real_deposit_erosion": {
+      "enacted_year": 1978,
+      "nominal_deposit_usd": 0.1,
+      "bls_cpiu_1978": 65.2,
+      "bls_cpiu_2025": 321.943,
+      "real_value_in_1978_usd": 0.0203,
+      "equivalent_2025_usd": 0.49,
+      "real_erosion_pct": -79.7
     },
     "total_population_millions": 91.26,
     "us_population_share_pct": 26.8,

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T04:18:42Z",
+  "generated_at_utc": "2026-12-13T16:09:34Z",
   "source_name": "Circular Action Alliance (CAA) Official 2027 Producer Fee & Dues Schedules (CA, CO, OR, WA)",
   "source_url": "https://circularactionalliance.org/",
   "total_published_line_items": 226,
@@ -212,8 +212,8 @@
       "wa_2027_early": 0.011
     },
     {
-      "format": "Compostable Plastic (PLA / ASTM D6400)",
-      "archetype_note": "Bio-polymer rigid/film",
+      "format": "Compostable Plastic (PLA Rigid, ASTM D6400)",
+      "archetype_note": "Bio-polymer rigid (25_P44P)",
       "ca_2027_base": 0.08,
       "ca_2027_all_in": 0.37,
       "co_2027_final": 0.27,
@@ -294,6 +294,30 @@
       "or_2027_base": 1.13,
       "or_2027_final": 0.74,
       "us_epr_pop_weighted_usd_per_lb": 0.689
+    },
+    {
+      "polymer": "PLA Rigid",
+      "reference_category": "Compostable PLA/PHA Rigid Items (ASTM D6400)",
+      "ca_code": "25_P44P",
+      "ca_category": "Plastics and Polymers Designed for Compostability - Rigid Items",
+      "ca_2027_base": 0.08,
+      "ca_2027_all_in": 0.37,
+      "co_2027_final": 0.27,
+      "or_2027_base": 0.81,
+      "or_2027_final": 0.44,
+      "us_epr_pop_weighted_usd_per_lb": 0.396
+    },
+    {
+      "polymer": "PLA Film",
+      "reference_category": "Compostable PLA/PHA Flexible & Film (ASTM D6400)",
+      "ca_code": "25_P45P",
+      "ca_category": "Plastics and Polymers Designed for Compostability - Flexible and Film Items",
+      "ca_2027_base": 0.24,
+      "ca_2027_all_in": 0.53,
+      "co_2027_final": 0.27,
+      "or_2027_base": 0.97,
+      "or_2027_final": 0.56,
+      "us_epr_pop_weighted_usd_per_lb": 0.537
     }
   ],
   "california_incentives_2027": {

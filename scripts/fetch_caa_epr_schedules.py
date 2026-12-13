@@ -325,7 +325,7 @@ def build_cross_state_canonical_formats(
         ("PE Flexible Film (#2/#4)", "Film / bag / wrap", "25_P16P", "HDPE (#2)/LDPE (#4) Flexible and Film Items", "HDPE (#2)/LDPE (#4) Flexible and Film Items", "Flexible Plastic"),
         ("Multi-Layer Laminate Pouches", "Barrier stand-up pouch", "25_P46P", "Plastic Laminates and Other Flexible Plastic Packaging", "Plastic Laminates and Other Flexible Plastic Packaging", "Flexible Plastic"),
         ("EPS Foam Packaging (#6)", "Foamed container / tray", "25_P23P", "PS (#6) - Expanded/Foamed Hinged Containers", "PS (#6) Expanded/Foamed Hinged Containers, Plates, Cups, Tubs, Trays, and Other Foamed Containers", "Rigid Plastic"),
-        ("Compostable Plastic (PLA / ASTM D6400)", "Bio-polymer rigid/film", "25_P44P", "Rigid Plastic - Certified to ASTM D6400-23", "PLA, PHA, PHB - Rigid Items", "Compostable Materials"),
+        ("Compostable Plastic (PLA Rigid, ASTM D6400)", "Bio-polymer rigid (25_P44P)", "25_P44P", "Rigid Plastic - Certified to ASTM D6400-23", "PLA, PHA, PHB - Rigid Items", "Compostable Materials"),
     ]
     out: List[Dict[str, Any]] = []
     for label, note, ca_code, co_name, or_name, wa_name in specs:
@@ -618,6 +618,8 @@ def build_polymer_reference_rates(
         ("LDPE/LLDPE", "PE (#2/#4) Flexible & Film Items", "25_P16P", "HDPE (#2)/LDPE (#4) Flexible and Film Items", "HDPE (#2)/LDPE (#4) Flexible and Film Items"),
         ("PP", "PP (#5) Rigid Containers", "25_P41P", "PP (#5) - Containers, Cups, Lids, Plates, Trays, Tubs", "PP (#5) - Bottles, Jugs and Jars"),
         ("PS", "PS (#6) Expanded/Foamed Containers", "25_P23P", "PS (#6) - Expanded/Foamed Hinged Containers", "PS (#6) Expanded/Foamed Hinged Containers, Plates, Cups, Tubs, Trays, and Other Foamed Containers"),
+        ("PLA Rigid", "Compostable PLA/PHA Rigid Items (ASTM D6400)", "25_P44P", "Rigid Plastic - Certified to ASTM D6400-23", "PLA, PHA, PHB - Rigid Items"),
+        ("PLA Film", "Compostable PLA/PHA Flexible & Film (ASTM D6400)", "25_P45P", "Flexible Plastic - Certified to ASTM D6400- 23", "PLA, PHA, PHB - Flexible and Film Items"),
     ]
     rows: List[Dict[str, Any]] = []
     for polymer, desc, ca_code, co_cat, or_cat in specs:

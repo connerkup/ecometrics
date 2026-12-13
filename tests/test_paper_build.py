@@ -37,10 +37,14 @@ def test_working_paper_artifacts_exist_and_are_clean() -> None:
 
     for expected_anchor in (
         "Conner Kupferberg",
+        "Working Paper 2.0",
+        "Tinbergen",
+        "Calcott",
+        "ROIC",
         "305",
         "81",
-        "$261.2",
-        "$2487.9",
+        "$257.0",
+        "$2447.2",
         "$0.12",
         "78.5%",
         "226",

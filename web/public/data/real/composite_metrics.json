@@ -182,6 +182,7 @@
     },
     "windows": {
       "1960-2018": {
+        "obs_count": 10,
         "real_gdp_growth_pct": 472.7,
         "us_co2_intensity_chg_pct": -68.0,
         "world_co2_intensity_chg_pct": -47.8,
@@ -190,47 +191,97 @@
             "material": "total_cp",
             "e_gen_gdp": 0.63,
             "e_lf_gdp": 0.125,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 0.568,
+            "e_gen_gdp_ols_se": 0.049,
+            "e_gen_gdp_ols_r2": 0.945,
+            "e_lf_gdp_ols": 0.0,
+            "e_lf_gdp_ols_se": 0.101,
+            "e_lf_gdp_ols_r2": 0.0,
+            "e_lf_gdp_ols_p": 0.9976
           },
           {
             "material": "paper_paperboard",
             "e_gen_gdp": 0.624,
             "e_lf_gdp": -0.326,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 0.576,
+            "e_gen_gdp_ols_se": 0.047,
+            "e_gen_gdp_ols_r2": 0.949,
+            "e_lf_gdp_ols": -0.395,
+            "e_lf_gdp_ols_se": 0.183,
+            "e_lf_gdp_ols_r2": 0.369,
+            "e_lf_gdp_ols_p": 0.0624
           },
           {
             "material": "plastic",
             "e_gen_gdp": 2.748,
             "e_lf_gdp": 2.539,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 2.312,
+            "e_gen_gdp_ols_se": 0.319,
+            "e_gen_gdp_ols_r2": 0.868,
+            "e_lf_gdp_ols": 2.06,
+            "e_lf_gdp_ols_se": 0.335,
+            "e_lf_gdp_ols_r2": 0.825,
+            "e_lf_gdp_ols_p": 0.0003
           },
           {
             "material": "glass",
             "e_gen_gdp": 0.263,
             "e_lf_gdp": -0.067,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 0.06,
+            "e_gen_gdp_ols_se": 0.124,
+            "e_gen_gdp_ols_r2": 0.028,
+            "e_lf_gdp_ols": -0.344,
+            "e_lf_gdp_ols_se": 0.156,
+            "e_lf_gdp_ols_r2": 0.379,
+            "e_lf_gdp_ols_p": 0.0583
           },
           {
             "material": "aluminum",
             "e_gen_gdp": 1.389,
             "e_lf_gdp": 1.015,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 1.174,
+            "e_gen_gdp_ols_se": 0.212,
+            "e_gen_gdp_ols_r2": 0.794,
+            "e_lf_gdp_ols": 0.763,
+            "e_lf_gdp_ols_se": 0.174,
+            "e_lf_gdp_ols_r2": 0.707,
+            "e_lf_gdp_ols_p": 0.0023
           },
           {
             "material": "wood",
             "e_gen_gdp": 1.004,
             "e_lf_gdp": 0.7,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": 1.082,
+            "e_gen_gdp_ols_se": 0.1,
+            "e_gen_gdp_ols_r2": 0.936,
+            "e_lf_gdp_ols": 0.722,
+            "e_lf_gdp_ols_se": 0.109,
+            "e_lf_gdp_ols_r2": 0.846,
+            "e_lf_gdp_ols_p": 0.0002
           },
           {
             "material": "steel",
             "e_gen_gdp": -0.427,
             "e_lf_gdp": -1.311,
-            "e_gen_household_cons": null
+            "e_gen_household_cons": null,
+            "e_gen_gdp_ols": -0.508,
+            "e_gen_gdp_ols_se": 0.064,
+            "e_gen_gdp_ols_r2": 0.888,
+            "e_lf_gdp_ols": -1.548,
+            "e_lf_gdp_ols_se": 0.14,
+            "e_lf_gdp_ols_r2": 0.939,
+            "e_lf_gdp_ols_p": 0.0
           }
         ]
       },
       "1980-2018": {
+        "obs_count": 8,
         "real_gdp_growth_pct": 178.3,
         "us_co2_intensity_chg_pct": -58.9,
         "world_co2_intensity_chg_pct": -38.9,
@@ -239,47 +290,97 @@
             "material": "total_cp",
             "e_gen_gdp": 0.435,
             "e_lf_gdp": -0.343,
-            "e_gen_household_cons": 0.401
+            "e_gen_household_cons": 0.401,
+            "e_gen_gdp_ols": 0.403,
+            "e_gen_gdp_ols_se": 0.037,
+            "e_gen_gdp_ols_r2": 0.952,
+            "e_lf_gdp_ols": -0.344,
+            "e_lf_gdp_ols_se": 0.066,
+            "e_lf_gdp_ols_r2": 0.817,
+            "e_lf_gdp_ols_p": 0.0021
           },
           {
             "material": "paper_paperboard",
             "e_gen_gdp": 0.453,
             "e_lf_gdp": -1.045,
-            "e_gen_household_cons": 0.418
+            "e_gen_household_cons": 0.418,
+            "e_gen_gdp_ols": 0.416,
+            "e_gen_gdp_ols_se": 0.053,
+            "e_gen_gdp_ols_r2": 0.911,
+            "e_lf_gdp_ols": -1.003,
+            "e_lf_gdp_ols_se": 0.226,
+            "e_lf_gdp_ols_r2": 0.766,
+            "e_lf_gdp_ols_p": 0.0044
           },
           {
             "material": "plastic",
             "e_gen_gdp": 1.419,
             "e_lf_gdp": 1.086,
-            "e_gen_household_cons": 1.308
+            "e_gen_household_cons": 1.308,
+            "e_gen_gdp_ols": 1.402,
+            "e_gen_gdp_ols_se": 0.118,
+            "e_gen_gdp_ols_r2": 0.959,
+            "e_lf_gdp_ols": 1.09,
+            "e_lf_gdp_ols_se": 0.087,
+            "e_lf_gdp_ols_r2": 0.963,
+            "e_lf_gdp_ols_p": 0.0
           },
           {
             "material": "glass",
             "e_gen_gdp": -0.347,
             "e_lf_gdp": -0.851,
-            "e_gen_household_cons": -0.32
+            "e_gen_household_cons": -0.32,
+            "e_gen_gdp_ols": -0.372,
+            "e_gen_gdp_ols_se": 0.05,
+            "e_gen_gdp_ols_r2": 0.902,
+            "e_lf_gdp_ols": -0.839,
+            "e_lf_gdp_ols_se": 0.118,
+            "e_lf_gdp_ols_r2": 0.895,
+            "e_lf_gdp_ols_p": 0.0004
           },
           {
             "material": "aluminum",
             "e_gen_gdp": 0.404,
             "e_lf_gdp": 0.071,
-            "e_gen_household_cons": 0.372
+            "e_gen_household_cons": 0.372,
+            "e_gen_gdp_ols": 0.3,
+            "e_gen_gdp_ols_se": 0.107,
+            "e_gen_gdp_ols_r2": 0.567,
+            "e_lf_gdp_ols": 0.175,
+            "e_lf_gdp_ols_se": 0.101,
+            "e_lf_gdp_ols_r2": 0.333,
+            "e_lf_gdp_ols_p": 0.1345
           },
           {
             "material": "wood",
             "e_gen_gdp": 1.049,
             "e_lf_gdp": 0.55,
-            "e_gen_household_cons": 0.967
+            "e_gen_household_cons": 0.967,
+            "e_gen_gdp_ols": 0.88,
+            "e_gen_gdp_ols_se": 0.145,
+            "e_gen_gdp_ols_r2": 0.86,
+            "e_lf_gdp_ols": 0.373,
+            "e_lf_gdp_ols_se": 0.144,
+            "e_lf_gdp_ols_r2": 0.528,
+            "e_lf_gdp_ols_p": 0.0413
           },
           {
             "material": "steel",
             "e_gen_gdp": -0.48,
             "e_lf_gdp": -1.919,
-            "e_gen_household_cons": -0.442
+            "e_gen_household_cons": -0.442,
+            "e_gen_gdp_ols": -0.484,
+            "e_gen_gdp_ols_se": 0.088,
+            "e_gen_gdp_ols_r2": 0.834,
+            "e_lf_gdp_ols": -1.995,
+            "e_lf_gdp_ols_se": 0.063,
+            "e_lf_gdp_ols_r2": 0.994,
+            "e_lf_gdp_ols_p": 0.0
           }
         ]
       },
       "2000-2018": {
+        "obs_count": 6,
         "real_gdp_growth_pct": 43.3,
         "us_co2_intensity_chg_pct": -37.9,
         "world_co2_intensity_chg_pct": -15.8,
@@ -288,43 +389,92 @@
             "material": "total_cp",
             "e_gen_gdp": 0.225,
             "e_lf_gdp": -0.604,
-            "e_gen_household_cons": 0.203
+            "e_gen_household_cons": 0.203,
+            "e_gen_gdp_ols": 0.226,
+            "e_gen_gdp_ols_se": 0.07,
+            "e_gen_gdp_ols_r2": 0.72,
+            "e_lf_gdp_ols": -0.607,
+            "e_lf_gdp_ols_se": 0.21,
+            "e_lf_gdp_ols_r2": 0.677,
+            "e_lf_gdp_ols_p": 0.0443
           },
           {
             "material": "paper_paperboard",
             "e_gen_gdp": 0.133,
             "e_lf_gdp": -2.394,
-            "e_gen_household_cons": 0.12
+            "e_gen_household_cons": 0.12,
+            "e_gen_gdp_ols": 0.138,
+            "e_gen_gdp_ols_se": 0.111,
+            "e_gen_gdp_ols_r2": 0.277,
+            "e_lf_gdp_ols": -2.253,
+            "e_lf_gdp_ols_se": 0.502,
+            "e_lf_gdp_ols_r2": 0.834,
+            "e_lf_gdp_ols_p": 0.0109
           },
           {
             "material": "plastic",
             "e_gen_gdp": 0.727,
             "e_lf_gdp": 0.577,
-            "e_gen_household_cons": 0.655
+            "e_gen_household_cons": 0.655,
+            "e_gen_gdp_ols": 0.757,
+            "e_gen_gdp_ols_se": 0.115,
+            "e_gen_gdp_ols_r2": 0.915,
+            "e_lf_gdp_ols": 0.574,
+            "e_lf_gdp_ols_se": 0.098,
+            "e_lf_gdp_ols_r2": 0.896,
+            "e_lf_gdp_ols_p": 0.0042
           },
           {
             "material": "glass",
             "e_gen_gdp": -0.334,
             "e_lf_gdp": -0.535,
-            "e_gen_household_cons": -0.302
+            "e_gen_household_cons": -0.302,
+            "e_gen_gdp_ols": -0.36,
+            "e_gen_gdp_ols_se": 0.182,
+            "e_gen_gdp_ols_r2": 0.494,
+            "e_lf_gdp_ols": -0.661,
+            "e_lf_gdp_ols_se": 0.323,
+            "e_lf_gdp_ols_r2": 0.512,
+            "e_lf_gdp_ols_p": 0.1101
           },
           {
             "material": "aluminum",
             "e_gen_gdp": -0.043,
             "e_lf_gdp": 0.356,
-            "e_gen_household_cons": -0.039
+            "e_gen_household_cons": -0.039,
+            "e_gen_gdp_ols": -0.095,
+            "e_gen_gdp_ols_se": 0.059,
+            "e_gen_gdp_ols_r2": 0.395,
+            "e_lf_gdp_ols": 0.252,
+            "e_lf_gdp_ols_se": 0.183,
+            "e_lf_gdp_ols_r2": 0.321,
+            "e_lf_gdp_ols_p": 0.2411
           },
           {
             "material": "wood",
             "e_gen_gdp": 0.812,
             "e_lf_gdp": 0.415,
-            "e_gen_household_cons": 0.733
+            "e_gen_household_cons": 0.733,
+            "e_gen_gdp_ols": 0.797,
+            "e_gen_gdp_ols_se": 0.168,
+            "e_gen_gdp_ols_r2": 0.849,
+            "e_lf_gdp_ols": 0.357,
+            "e_lf_gdp_ols_se": 0.209,
+            "e_lf_gdp_ols_r2": 0.421,
+            "e_lf_gdp_ols_p": 0.1631
           },
           {
             "material": "steel",
             "e_gen_gdp": -0.727,
             "e_lf_gdp": -1.958,
-            "e_gen_household_cons": -0.656
+            "e_gen_household_cons": -0.656,
+            "e_gen_gdp_ols": -0.848,
+            "e_gen_gdp_ols_se": 0.258,
+            "e_gen_gdp_ols_r2": 0.73,
+            "e_lf_gdp_ols": -2.189,
+            "e_lf_gdp_ols_se": 0.213,
+            "e_lf_gdp_ols_r2": 0.964,
+            "e_lf_gdp_ols_p": 0.0005
           }
         ]
       }
@@ -769,9 +919,13 @@
         "ca_2027_rate_per_lb": 0.41,
         "co_2027_rate_per_lb": 0.18,
         "or_2027_rate_per_lb": 0.19,
+        "sector_cpi_series_id": "CUUR0000SAF11",
+        "sector_cpi_label": "Food at Home",
+        "sector_cpi_window_chg_pct": 29.6,
         "nominal_rev_chg_pct": 28.65,
         "real_cpiu_rev_chg_pct": 2.16,
         "real_food_rev_chg_pct": -0.71,
+        "real_sector_rev_chg_pct": -0.71,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": 13.9,
@@ -780,10 +934,12 @@
         "nominal_kg_per_1k_chg_pct": -11.46,
         "real_cpiu_kg_per_1k_chg_pct": 11.49,
         "real_food_kg_per_1k_chg_pct": 14.72,
+        "real_sector_kg_per_1k_chg_pct": 14.72,
         "real_cpiu_virgin_per_1k_chg_pct": -1.22,
         "latest_virgin_t_per_1m_op_inc": 197.4,
         "decoupling_sign_flipped_by_cpiu": true,
-        "decoupling_sign_flipped_by_food_cpi": true
+        "decoupling_sign_flipped_by_food_cpi": true,
+        "decoupling_sign_flipped_by_sector_cpi": true
       },
       {
         "ticker": "PEP",
@@ -795,9 +951,13 @@
         "ca_2027_rate_per_lb": 0.438,
         "co_2027_rate_per_lb": 0.302,
         "or_2027_rate_per_lb": 0.233,
+        "sector_cpi_series_id": "CUUR0000SAF11",
+        "sector_cpi_label": "Food at Home",
+        "sector_cpi_window_chg_pct": 29.6,
         "nominal_rev_chg_pct": 39.85,
         "real_cpiu_rev_chg_pct": 11.06,
         "real_food_rev_chg_pct": 7.93,
+        "real_sector_rev_chg_pct": 7.93,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": -12.78,
@@ -806,10 +966,12 @@
         "nominal_kg_per_1k_chg_pct": -37.64,
         "real_cpiu_kg_per_1k_chg_pct": -21.47,
         "real_food_kg_per_1k_chg_pct": -19.2,
+        "real_sector_kg_per_1k_chg_pct": -19.2,
         "real_cpiu_virgin_per_1k_chg_pct": -32.92,
         "latest_virgin_t_per_1m_op_inc": 143.1,
         "decoupling_sign_flipped_by_cpiu": false,
-        "decoupling_sign_flipped_by_food_cpi": false
+        "decoupling_sign_flipped_by_food_cpi": false,
+        "decoupling_sign_flipped_by_sector_cpi": false
       },
       {
         "ticker": "CL",
@@ -821,9 +983,13 @@
         "ca_2027_rate_per_lb": 0.434,
         "co_2027_rate_per_lb": 0.304,
         "or_2027_rate_per_lb": 0.195,
+        "sector_cpi_series_id": "CUUR0000SEGB",
+        "sector_cpi_label": "Personal Care",
+        "sector_cpi_window_chg_pct": 12.0,
         "nominal_rev_chg_pct": 29.88,
         "real_cpiu_rev_chg_pct": 3.14,
         "real_food_rev_chg_pct": 0.24,
+        "real_sector_rev_chg_pct": 15.93,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": -13.24,
@@ -832,10 +998,12 @@
         "nominal_kg_per_1k_chg_pct": -33.2,
         "real_cpiu_kg_per_1k_chg_pct": -15.88,
         "real_food_kg_per_1k_chg_pct": -13.44,
+        "real_sector_kg_per_1k_chg_pct": -25.16,
         "real_cpiu_virgin_per_1k_chg_pct": -34.52,
         "latest_virgin_t_per_1m_op_inc": 53.6,
         "decoupling_sign_flipped_by_cpiu": false,
-        "decoupling_sign_flipped_by_food_cpi": false
+        "decoupling_sign_flipped_by_food_cpi": false,
+        "decoupling_sign_flipped_by_sector_cpi": false
       },
       {
         "ticker": "WMT",
@@ -847,9 +1015,13 @@
         "ca_2027_rate_per_lb": 0.47,
         "co_2027_rate_per_lb": 0.466,
         "or_2027_rate_per_lb": 0.301,
+        "sector_cpi_series_id": "CUUR0000SA0",
+        "sector_cpi_label": "CPI-U All Items",
+        "sector_cpi_window_chg_pct": 14.5,
         "nominal_rev_chg_pct": 16.53,
         "real_cpiu_rev_chg_pct": 1.8,
         "real_food_rev_chg_pct": -2.33,
+        "real_sector_rev_chg_pct": 1.8,
         "cpi_u_window_chg_pct": 14.5,
         "food_cpi_window_chg_pct": 19.3,
         "plastic_wt_chg_pct": -6.14,
@@ -858,10 +1030,12 @@
         "nominal_kg_per_1k_chg_pct": -19.45,
         "real_cpiu_kg_per_1k_chg_pct": -7.8,
         "real_food_kg_per_1k_chg_pct": -3.9,
+        "real_sector_kg_per_1k_chg_pct": -7.8,
         "real_cpiu_virgin_per_1k_chg_pct": -5.87,
         "latest_virgin_t_per_1m_op_inc": 51.8,
         "decoupling_sign_flipped_by_cpiu": false,
-        "decoupling_sign_flipped_by_food_cpi": false
+        "decoupling_sign_flipped_by_food_cpi": false,
+        "decoupling_sign_flipped_by_sector_cpi": false
       },
       {
         "ticker": "SBUX",
@@ -873,9 +1047,13 @@
         "ca_2027_rate_per_lb": 0.46,
         "co_2027_rate_per_lb": 0.37,
         "or_2027_rate_per_lb": 0.29,
+        "sector_cpi_series_id": "CUUR0000SEFV",
+        "sector_cpi_label": "Food Away From Home",
+        "sector_cpi_window_chg_pct": 34.4,
         "nominal_rev_chg_pct": 40.27,
         "real_cpiu_rev_chg_pct": 11.39,
         "real_food_rev_chg_pct": 8.26,
+        "real_sector_rev_chg_pct": 4.33,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": 15.04,
@@ -884,10 +1062,12 @@
         "nominal_kg_per_1k_chg_pct": -17.99,
         "real_cpiu_kg_per_1k_chg_pct": 3.27,
         "real_food_kg_per_1k_chg_pct": 6.26,
+        "real_sector_kg_per_1k_chg_pct": 10.26,
         "real_cpiu_virgin_per_1k_chg_pct": 3.38,
         "latest_virgin_t_per_1m_op_inc": 50.4,
         "decoupling_sign_flipped_by_cpiu": true,
-        "decoupling_sign_flipped_by_food_cpi": true
+        "decoupling_sign_flipped_by_food_cpi": true,
+        "decoupling_sign_flipped_by_sector_cpi": true
       },
       {
         "ticker": "MDLZ",
@@ -899,9 +1079,13 @@
         "ca_2027_rate_per_lb": 0.46,
         "co_2027_rate_per_lb": 0.37,
         "or_2027_rate_per_lb": 0.29,
+        "sector_cpi_series_id": "CUUR0000SAF11",
+        "sector_cpi_label": "Food at Home",
+        "sector_cpi_window_chg_pct": 29.6,
         "nominal_rev_chg_pct": 48.98,
         "real_cpiu_rev_chg_pct": 18.3,
         "real_food_rev_chg_pct": 14.98,
+        "real_sector_rev_chg_pct": 14.98,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": -4.58,
@@ -910,10 +1094,12 @@
         "nominal_kg_per_1k_chg_pct": -35.95,
         "real_cpiu_kg_per_1k_chg_pct": -19.34,
         "real_food_kg_per_1k_chg_pct": -17.01,
+        "real_sector_kg_per_1k_chg_pct": -17.01,
         "real_cpiu_virgin_per_1k_chg_pct": -22.32,
         "latest_virgin_t_per_1m_op_inc": 49.5,
         "decoupling_sign_flipped_by_cpiu": false,
-        "decoupling_sign_flipped_by_food_cpi": false
+        "decoupling_sign_flipped_by_food_cpi": false,
+        "decoupling_sign_flipped_by_sector_cpi": false
       },
       {
         "ticker": "KDP",
@@ -925,9 +1111,13 @@
         "ca_2027_rate_per_lb": 0.46,
         "co_2027_rate_per_lb": 0.37,
         "or_2027_rate_per_lb": 0.29,
+        "sector_cpi_series_id": "CUUR0000SAF11",
+        "sector_cpi_label": "Food at Home",
+        "sector_cpi_window_chg_pct": 25.2,
         "nominal_rev_chg_pct": 42.91,
         "real_cpiu_rev_chg_pct": 14.88,
         "real_food_rev_chg_pct": 14.15,
+        "real_sector_rev_chg_pct": 14.15,
         "cpi_u_window_chg_pct": 24.4,
         "food_cpi_window_chg_pct": 25.2,
         "plastic_wt_chg_pct": -6.64,
@@ -936,10 +1126,12 @@
         "nominal_kg_per_1k_chg_pct": -34.67,
         "real_cpiu_kg_per_1k_chg_pct": -18.73,
         "real_food_kg_per_1k_chg_pct": -18.21,
+        "real_sector_kg_per_1k_chg_pct": -18.21,
         "real_cpiu_virgin_per_1k_chg_pct": -32.67,
         "latest_virgin_t_per_1m_op_inc": 48.8,
         "decoupling_sign_flipped_by_cpiu": false,
-        "decoupling_sign_flipped_by_food_cpi": false
+        "decoupling_sign_flipped_by_food_cpi": false,
+        "decoupling_sign_flipped_by_sector_cpi": false
       },
       {
         "ticker": "MKC",
@@ -951,9 +1143,13 @@
         "ca_2027_rate_per_lb": 0.439,
         "co_2027_rate_per_lb": 0.32,
         "or_2027_rate_per_lb": 0.204,
+        "sector_cpi_series_id": "CUUR0000SAF11",
+        "sector_cpi_label": "Food at Home",
+        "sector_cpi_window_chg_pct": 29.6,
         "nominal_rev_chg_pct": 27.92,
         "real_cpiu_rev_chg_pct": 1.58,
         "real_food_rev_chg_pct": -1.27,
+        "real_sector_rev_chg_pct": -1.27,
         "cpi_u_window_chg_pct": 25.9,
         "food_cpi_window_chg_pct": 29.6,
         "plastic_wt_chg_pct": 15.37,
@@ -962,10 +1158,12 @@
         "nominal_kg_per_1k_chg_pct": -9.81,
         "real_cpiu_kg_per_1k_chg_pct": 13.57,
         "real_food_kg_per_1k_chg_pct": 16.85,
+        "real_sector_kg_per_1k_chg_pct": 16.85,
         "real_cpiu_virgin_per_1k_chg_pct": 5.73,
         "latest_virgin_t_per_1m_op_inc": 34.6,
         "decoupling_sign_flipped_by_cpiu": true,
-        "decoupling_sign_flipped_by_food_cpi": true
+        "decoupling_sign_flipped_by_food_cpi": true,
+        "decoupling_sign_flipped_by_sector_cpi": true
       },
       {
         "ticker": "TGT",
@@ -977,9 +1175,13 @@
         "ca_2027_rate_per_lb": 0.479,
         "co_2027_rate_per_lb": 0.612,
         "or_2027_rate_per_lb": 0.367,
+        "sector_cpi_series_id": "CUUR0000SACL1E",
+        "sector_cpi_label": "Core Goods",
+        "sector_cpi_window_chg_pct": 15.0,
         "nominal_rev_chg_pct": 11.99,
         "real_cpiu_rev_chg_pct": -9.97,
         "real_food_rev_chg_pct": -10.54,
+        "real_sector_rev_chg_pct": -2.65,
         "cpi_u_window_chg_pct": 24.4,
         "food_cpi_window_chg_pct": 25.2,
         "plastic_wt_chg_pct": -7.62,
@@ -988,20 +1190,26 @@
         "nominal_kg_per_1k_chg_pct": -17.51,
         "real_cpiu_kg_per_1k_chg_pct": 2.61,
         "real_food_kg_per_1k_chg_pct": 3.27,
+        "real_sector_kg_per_1k_chg_pct": -5.1,
         "real_cpiu_virgin_per_1k_chg_pct": 2.27,
         "latest_virgin_t_per_1m_op_inc": 10.7,
         "decoupling_sign_flipped_by_cpiu": true,
-        "decoupling_sign_flipped_by_food_cpi": true
+        "decoupling_sign_flipped_by_food_cpi": true,
+        "decoupling_sign_flipped_by_sector_cpi": false
       }
     ]
   },
   "externality_ledger": {
-    "pricing_basis": "EPA Nov 2023 SC-GHG (2.0% discount rate), 2025 emission year inflated to 2025 USD via BLS CPI-U ($261.2/t CO2, $2,487.9/t physical CH4; 2020 USD: $210/t CO2, $2,000/t CH4); GHGRP AR4 CH4 GWP-100 = 25",
+    "pricing_basis": "EPA Nov 2023 SC-GHG (2.0% discount rate), 2025 emission year updated to 2025 USD via BEA/WDI GDP Implicit Price Deflator ($257.0/t CO2, $2,447.2/t physical CH4; CPI-U sensitivity: $261.2/t CO2, $2,487.9/t CH4; 2020 USD: $210/t CO2, $2,000/t CH4); GHGRP AR4 CH4 GWP-100 = 25",
     "sc_ghg_2025_usd_basis": {
-      "sc_co2_2025_usd_per_mt": 261.2,
-      "sc_ch4_2025_usd_per_mt": 2487.9,
+      "deflator_method": "BEA/World Bank US GDP Implicit Price Deflator (NY.GDP.DEFL.ZS)",
+      "sc_co2_2025_usd_per_mt": 257.0,
+      "sc_ch4_2025_usd_per_mt": 2447.2,
+      "sc_co2_2025_usd_cpiu": 261.2,
+      "sc_ch4_2025_usd_cpiu": 2487.9,
       "sc_co2_2020_usd_per_mt": 210.0,
       "sc_ch4_2020_usd_per_mt": 2000.0,
+      "gdp_deflator_factor": 1.2236,
       "cpi_u_factor": 1.2439
     },
     "value_chain_margins": [
@@ -1011,23 +1219,25 @@
         "revenue_usd_b": 51.26,
         "operating_income_usd_b": 9.32,
         "median_op_margin_pct": 18.06,
-        "weighted_op_margin_pct": 18.18
+        "weighted_op_margin_pct": 18.18,
+        "median_ebitda_margin_pct": 30.84,
+        "median_da_pct_rev": 11.36,
+        "median_capex_pct_rev": 12.46,
+        "median_roic_pct": 10.42,
+        "median_roa_ebit_pct": 9.4
       },
       {
-        "layer": "Northeast MRF & Collection Operator (CWST)",
-        "company_count": 1,
-        "revenue_usd_b": 1.84,
-        "operating_income_usd_b": 0.06,
-        "median_op_margin_pct": 3.47,
-        "weighted_op_margin_pct": 3.47
-      },
-      {
-        "layer": "Brand CPGs & Retailers",
-        "company_count": 10,
-        "revenue_usd_b": 1078.5,
-        "operating_income_usd_b": 74.88,
-        "median_op_margin_pct": 10.73,
-        "weighted_op_margin_pct": 6.94
+        "layer": "Branded CPGs (ex-Retail)",
+        "company_count": 8,
+        "revenue_usd_b": 267.31,
+        "operating_income_usd_b": 39.94,
+        "median_op_margin_pct": 13.95,
+        "weighted_op_margin_pct": 14.94,
+        "median_ebitda_margin_pct": 17.48,
+        "median_da_pct_rev": 3.45,
+        "median_capex_pct_rev": 3.48,
+        "median_roic_pct": 12.25,
+        "median_roa_ebit_pct": 8.64
       },
       {
         "layer": "Packaging Converters",
@@ -1035,41 +1245,75 @@
         "revenue_usd_b": 141.06,
         "operating_income_usd_b": 7.39,
         "median_op_margin_pct": 9.29,
-        "weighted_op_margin_pct": 5.24
+        "weighted_op_margin_pct": 5.24,
+        "median_ebitda_margin_pct": 14.6,
+        "median_da_pct_rev": 6.58,
+        "median_capex_pct_rev": 5.73,
+        "median_roic_pct": 7.31,
+        "median_roa_ebit_pct": 6.6
+      },
+      {
+        "layer": "General Retailers (WMT, TGT)",
+        "company_count": 2,
+        "revenue_usd_b": 811.19,
+        "operating_income_usd_b": 34.94,
+        "median_op_margin_pct": 4.55,
+        "weighted_op_margin_pct": 4.31,
+        "median_ebitda_margin_pct": 7.05,
+        "median_da_pct_rev": 2.5,
+        "median_capex_pct_rev": 3.67,
+        "median_roic_pct": 16.2,
+        "median_roa_ebit_pct": 9.54
+      },
+      {
+        "layer": "Northeast MRF-Exposed Roll-Up (CWST, n=1)",
+        "company_count": 1,
+        "revenue_usd_b": 1.84,
+        "operating_income_usd_b": 0.06,
+        "median_op_margin_pct": 3.47,
+        "weighted_op_margin_pct": 3.47,
+        "median_ebitda_margin_pct": 20.17,
+        "median_da_pct_rev": 16.7,
+        "median_capex_pct_rev": 13.34,
+        "median_roic_pct": 1.59,
+        "median_roa_ebit_pct": 1.93
       }
     ],
     "upstream_plants": {
       "active_facility_count": 305,
       "fossil_co2e_mmt": 52.19,
-      "climate_externality_2025_usd_b": 13.63,
+      "climate_externality_2025_usd_b": 13.41,
+      "climate_externality_2025_cpiu_usd_b": 13.63,
       "climate_externality_sensitivity_usd_b": {
-        "1.5%": 23.37,
-        "2.0%": 13.63,
-        "2.5%": 8.44
+        "1.5%": 22.99,
+        "2.0%": 13.41,
+        "2.5%": 8.3
       },
       "matched_converter_facility_count": 81,
       "matched_converter_fossil_mmt": 12.97,
-      "matched_converter_externality_2025_usd_b": 3.39,
+      "matched_converter_externality_2025_usd_b": 3.33,
       "converter_op_income_usd_b": 7.39,
-      "matched_converter_externality_to_profit_pct": 45.8,
+      "matched_converter_externality_to_profit_pct": 45.1,
       "resin_plant_count": 71,
       "resin_plants_fossil_mmt": 20.25,
-      "resin_externality_2025_usd_b": 5.29,
+      "resin_externality_2025_usd_b": 5.21,
       "plastic_pkg_mfg_fossil_mmt": 0.51,
-      "resin_to_plastic_mfg_multiple": 39.4
+      "resin_to_plastic_mfg_multiple": 39.4,
+      "scope_note": "EPA GHGRP captures Scope 1 direct combustion/process emissions only; purchased electricity (Scope 2) in downstream thermoforming and extrusion is excluded."
     },
     "downstream_landfills": {
       "ch4_co2e_mmt": 80.91,
       "physical_ch4_mmt": 3.237,
       "fossil_co2_mmt": 1.46,
-      "gas_specific_externality_2025_usd_b": 8.43,
+      "gas_specific_externality_2025_usd_b": 8.3,
+      "gas_specific_externality_2025_cpiu_usd_b": 8.43,
       "gas_specific_externality_2020_usd_basis_b": 6.78,
       "gas_specific_sensitivity_usd_b": {
-        "1.5%": 11.53,
-        "2.0%": 8.43,
-        "2.5%": 6.68
+        "1.5%": 11.34,
+        "2.0%": 8.3,
+        "2.5%": 6.57
       },
-      "naive_gwp100_co2e_externality_usd_b": 21.52,
+      "naive_gwp100_co2e_externality_usd_b": 21.17,
       "naive_overstatement_multiple": 2.55,
       "big3_waste_op_income_usd_b": 9.32,
       "entity_boundary_note": "EPA GHGRP covers all 1,333 public and private US MSW landfills; Big-3 SEC operating income covers WM, RSG, and WCN only and is shown as sector context rather than a matched firm denominator."
@@ -1100,10 +1344,10 @@
         "epr_to_bale_value_ratio": 3.07,
         "warm_mfg_carbon_mtco2e_per_st": 2.1729,
         "warm_rec_avoided_mtco2e_per_st": 1.056,
-        "carbon_value_2025_usd_per_st": 567.6,
+        "carbon_value_2025_usd_per_st": 558.4,
         "implied_carbon_price_sr_usd": 377.4,
         "implied_carbon_price_rec_usd": 776.5,
-        "epr_to_carbon_value_ratio": 1.44,
+        "epr_to_carbon_value_ratio": 1.47,
         "epr_to_mrf_processing_ratio": 9.14
       },
       {
@@ -1116,10 +1360,10 @@
         "epr_to_bale_value_ratio": 2.07,
         "warm_mfg_carbon_mtco2e_per_st": 1.4193,
         "warm_rec_avoided_mtco2e_per_st": 0.7788,
-        "carbon_value_2025_usd_per_st": 370.7,
+        "carbon_value_2025_usd_per_st": 364.8,
         "implied_carbon_price_sr_usd": 549.6,
         "implied_carbon_price_rec_usd": 1001.5,
-        "epr_to_carbon_value_ratio": 2.1,
+        "epr_to_carbon_value_ratio": 2.14,
         "epr_to_mrf_processing_ratio": 8.69
       },
       {
@@ -1148,10 +1392,10 @@
         "epr_to_bale_value_ratio": 14.61,
         "warm_mfg_carbon_mtco2e_per_st": 1.7955,
         "warm_rec_avoided_mtco2e_per_st": null,
-        "carbon_value_2025_usd_per_st": 469.0,
+        "carbon_value_2025_usd_per_st": 461.4,
         "implied_carbon_price_sr_usd": 590.4,
         "implied_carbon_price_rec_usd": null,
-        "epr_to_carbon_value_ratio": 2.26,
+        "epr_to_carbon_value_ratio": 2.3,
         "epr_to_mrf_processing_ratio": 11.81
       },
       {
@@ -1164,10 +1408,10 @@
         "epr_to_bale_value_ratio": 3.7,
         "warm_mfg_carbon_mtco2e_per_st": 1.5248,
         "warm_rec_avoided_mtco2e_per_st": 0.814,
-        "carbon_value_2025_usd_per_st": 398.3,
+        "carbon_value_2025_usd_per_st": 391.9,
         "implied_carbon_price_sr_usd": 537.8,
         "implied_carbon_price_rec_usd": 1007.4,
-        "epr_to_carbon_value_ratio": 2.06,
+        "epr_to_carbon_value_ratio": 2.09,
         "epr_to_mrf_processing_ratio": 9.14
       },
       {
@@ -1180,27 +1424,43 @@
         "epr_to_bale_value_ratio": 21.55,
         "warm_mfg_carbon_mtco2e_per_st": 2.4996,
         "warm_rec_avoided_mtco2e_per_st": null,
-        "carbon_value_2025_usd_per_st": 652.9,
+        "carbon_value_2025_usd_per_st": 642.4,
         "implied_carbon_price_sr_usd": 344.1,
         "implied_carbon_price_rec_usd": null,
-        "epr_to_carbon_value_ratio": 1.32,
+        "epr_to_carbon_value_ratio": 1.34,
         "epr_to_mrf_processing_ratio": 9.58
       },
       {
-        "polymer": "Compostable PLA",
-        "rate_usd_per_lb": 0.45,
-        "usd_per_short_ton": 900.0,
-        "usd_per_metric_tonne": 992.1,
+        "polymer": "Compostable PLA (Rigid)",
+        "rate_usd_per_lb": 0.37,
+        "usd_per_short_ton": 740.0,
+        "usd_per_metric_tonne": 815.7,
         "nrel_landfilled_kt": null,
         "nrel_bale_midpoint_usd_per_mt": null,
         "epr_to_bale_value_ratio": null,
         "warm_mfg_carbon_mtco2e_per_st": 2.4529,
         "warm_rec_avoided_mtco2e_per_st": null,
-        "carbon_value_2025_usd_per_st": 640.7,
-        "implied_carbon_price_sr_usd": 366.9,
+        "carbon_value_2025_usd_per_st": 630.4,
+        "implied_carbon_price_sr_usd": 301.7,
         "implied_carbon_price_rec_usd": null,
-        "epr_to_carbon_value_ratio": 1.4,
-        "epr_to_mrf_processing_ratio": 10.03
+        "epr_to_carbon_value_ratio": 1.17,
+        "epr_to_mrf_processing_ratio": 8.25
+      },
+      {
+        "polymer": "Compostable PLA (Film)",
+        "rate_usd_per_lb": 0.53,
+        "usd_per_short_ton": 1060.0,
+        "usd_per_metric_tonne": 1168.4,
+        "nrel_landfilled_kt": null,
+        "nrel_bale_midpoint_usd_per_mt": null,
+        "epr_to_bale_value_ratio": null,
+        "warm_mfg_carbon_mtco2e_per_st": 2.4529,
+        "warm_rec_avoided_mtco2e_per_st": null,
+        "carbon_value_2025_usd_per_st": 630.4,
+        "implied_carbon_price_sr_usd": 432.1,
+        "implied_carbon_price_rec_usd": null,
+        "epr_to_carbon_value_ratio": 1.68,
+        "epr_to_mrf_processing_ratio": 11.81
       }
     ],
     "polymer_pigouvian_by_schedule": {
@@ -1215,10 +1475,10 @@
           "epr_to_bale_value_ratio": 3.07,
           "warm_mfg_carbon_mtco2e_per_st": 2.1729,
           "warm_rec_avoided_mtco2e_per_st": 1.056,
-          "carbon_value_2025_usd_per_st": 567.6,
+          "carbon_value_2025_usd_per_st": 558.4,
           "implied_carbon_price_sr_usd": 377.4,
           "implied_carbon_price_rec_usd": 776.5,
-          "epr_to_carbon_value_ratio": 1.44,
+          "epr_to_carbon_value_ratio": 1.47,
           "epr_to_mrf_processing_ratio": 9.14
         },
         {
@@ -1231,10 +1491,10 @@
           "epr_to_bale_value_ratio": 2.07,
           "warm_mfg_carbon_mtco2e_per_st": 1.4193,
           "warm_rec_avoided_mtco2e_per_st": 0.7788,
-          "carbon_value_2025_usd_per_st": 370.7,
+          "carbon_value_2025_usd_per_st": 364.8,
           "implied_carbon_price_sr_usd": 549.6,
           "implied_carbon_price_rec_usd": 1001.5,
-          "epr_to_carbon_value_ratio": 2.1,
+          "epr_to_carbon_value_ratio": 2.14,
           "epr_to_mrf_processing_ratio": 8.69
         },
         {
@@ -1263,10 +1523,10 @@
           "epr_to_bale_value_ratio": 14.61,
           "warm_mfg_carbon_mtco2e_per_st": 1.7955,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 469.0,
+          "carbon_value_2025_usd_per_st": 461.4,
           "implied_carbon_price_sr_usd": 590.4,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 2.26,
+          "epr_to_carbon_value_ratio": 2.3,
           "epr_to_mrf_processing_ratio": 11.81
         },
         {
@@ -1279,10 +1539,10 @@
           "epr_to_bale_value_ratio": 3.7,
           "warm_mfg_carbon_mtco2e_per_st": 1.5248,
           "warm_rec_avoided_mtco2e_per_st": 0.814,
-          "carbon_value_2025_usd_per_st": 398.3,
+          "carbon_value_2025_usd_per_st": 391.9,
           "implied_carbon_price_sr_usd": 537.8,
           "implied_carbon_price_rec_usd": 1007.4,
-          "epr_to_carbon_value_ratio": 2.06,
+          "epr_to_carbon_value_ratio": 2.09,
           "epr_to_mrf_processing_ratio": 9.14
         },
         {
@@ -1295,27 +1555,43 @@
           "epr_to_bale_value_ratio": 21.55,
           "warm_mfg_carbon_mtco2e_per_st": 2.4996,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 652.9,
+          "carbon_value_2025_usd_per_st": 642.4,
           "implied_carbon_price_sr_usd": 344.1,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 1.32,
+          "epr_to_carbon_value_ratio": 1.34,
           "epr_to_mrf_processing_ratio": 9.58
         },
         {
-          "polymer": "Compostable PLA",
-          "rate_usd_per_lb": 0.45,
-          "usd_per_short_ton": 900.0,
-          "usd_per_metric_tonne": 992.1,
+          "polymer": "Compostable PLA (Rigid)",
+          "rate_usd_per_lb": 0.37,
+          "usd_per_short_ton": 740.0,
+          "usd_per_metric_tonne": 815.7,
           "nrel_landfilled_kt": null,
           "nrel_bale_midpoint_usd_per_mt": null,
           "epr_to_bale_value_ratio": null,
           "warm_mfg_carbon_mtco2e_per_st": 2.4529,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 640.7,
-          "implied_carbon_price_sr_usd": 366.9,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 301.7,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 1.4,
-          "epr_to_mrf_processing_ratio": 10.03
+          "epr_to_carbon_value_ratio": 1.17,
+          "epr_to_mrf_processing_ratio": 8.25
+        },
+        {
+          "polymer": "Compostable PLA (Film)",
+          "rate_usd_per_lb": 0.53,
+          "usd_per_short_ton": 1060.0,
+          "usd_per_metric_tonne": 1168.4,
+          "nrel_landfilled_kt": null,
+          "nrel_bale_midpoint_usd_per_mt": null,
+          "epr_to_bale_value_ratio": null,
+          "warm_mfg_carbon_mtco2e_per_st": 2.4529,
+          "warm_rec_avoided_mtco2e_per_st": null,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 432.1,
+          "implied_carbon_price_rec_usd": null,
+          "epr_to_carbon_value_ratio": 1.68,
+          "epr_to_mrf_processing_ratio": 11.81
         }
       ],
       "colorado_2027": [
@@ -1329,10 +1605,10 @@
           "epr_to_bale_value_ratio": 1.35,
           "warm_mfg_carbon_mtco2e_per_st": 2.1729,
           "warm_rec_avoided_mtco2e_per_st": 1.056,
-          "carbon_value_2025_usd_per_st": 567.6,
+          "carbon_value_2025_usd_per_st": 558.4,
           "implied_carbon_price_sr_usd": 165.7,
           "implied_carbon_price_rec_usd": 340.9,
-          "epr_to_carbon_value_ratio": 0.63,
+          "epr_to_carbon_value_ratio": 0.64,
           "epr_to_mrf_processing_ratio": 4.01
         },
         {
@@ -1345,10 +1621,10 @@
           "epr_to_bale_value_ratio": 1.17,
           "warm_mfg_carbon_mtco2e_per_st": 1.4193,
           "warm_rec_avoided_mtco2e_per_st": 0.7788,
-          "carbon_value_2025_usd_per_st": 370.7,
+          "carbon_value_2025_usd_per_st": 364.8,
           "implied_carbon_price_sr_usd": 310.0,
           "implied_carbon_price_rec_usd": 565.0,
-          "epr_to_carbon_value_ratio": 1.19,
+          "epr_to_carbon_value_ratio": 1.21,
           "epr_to_mrf_processing_ratio": 4.9
         },
         {
@@ -1377,10 +1653,10 @@
           "epr_to_bale_value_ratio": 17.09,
           "warm_mfg_carbon_mtco2e_per_st": 1.7955,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 469.0,
+          "carbon_value_2025_usd_per_st": 461.4,
           "implied_carbon_price_sr_usd": 690.6,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 2.64,
+          "epr_to_carbon_value_ratio": 2.69,
           "epr_to_mrf_processing_ratio": 13.82
         },
         {
@@ -1393,10 +1669,10 @@
           "epr_to_bale_value_ratio": 1.9,
           "warm_mfg_carbon_mtco2e_per_st": 1.5248,
           "warm_rec_avoided_mtco2e_per_st": 0.814,
-          "carbon_value_2025_usd_per_st": 398.3,
+          "carbon_value_2025_usd_per_st": 391.9,
           "implied_carbon_price_sr_usd": 275.4,
           "implied_carbon_price_rec_usd": 516.0,
-          "epr_to_carbon_value_ratio": 1.05,
+          "epr_to_carbon_value_ratio": 1.07,
           "epr_to_mrf_processing_ratio": 4.68
         },
         {
@@ -1409,14 +1685,14 @@
           "epr_to_bale_value_ratio": 104.72,
           "warm_mfg_carbon_mtco2e_per_st": 2.4996,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 652.9,
+          "carbon_value_2025_usd_per_st": 642.4,
           "implied_carbon_price_sr_usd": 1672.3,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 6.4,
+          "epr_to_carbon_value_ratio": 6.51,
           "epr_to_mrf_processing_ratio": 46.58
         },
         {
-          "polymer": "Compostable PLA",
+          "polymer": "Compostable PLA (Rigid)",
           "rate_usd_per_lb": 0.27,
           "usd_per_short_ton": 540.0,
           "usd_per_metric_tonne": 595.2,
@@ -1425,10 +1701,26 @@
           "epr_to_bale_value_ratio": null,
           "warm_mfg_carbon_mtco2e_per_st": 2.4529,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 640.7,
+          "carbon_value_2025_usd_per_st": 630.4,
           "implied_carbon_price_sr_usd": 220.1,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 0.84,
+          "epr_to_carbon_value_ratio": 0.86,
+          "epr_to_mrf_processing_ratio": 6.02
+        },
+        {
+          "polymer": "Compostable PLA (Film)",
+          "rate_usd_per_lb": 0.27,
+          "usd_per_short_ton": 540.0,
+          "usd_per_metric_tonne": 595.2,
+          "nrel_landfilled_kt": null,
+          "nrel_bale_midpoint_usd_per_mt": null,
+          "epr_to_bale_value_ratio": null,
+          "warm_mfg_carbon_mtco2e_per_st": 2.4529,
+          "warm_rec_avoided_mtco2e_per_st": null,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 220.1,
+          "implied_carbon_price_rec_usd": null,
+          "epr_to_carbon_value_ratio": 0.86,
           "epr_to_mrf_processing_ratio": 6.02
         }
       ],
@@ -1443,10 +1735,10 @@
           "epr_to_bale_value_ratio": 1.42,
           "warm_mfg_carbon_mtco2e_per_st": 2.1729,
           "warm_rec_avoided_mtco2e_per_st": 1.056,
-          "carbon_value_2025_usd_per_st": 567.6,
+          "carbon_value_2025_usd_per_st": 558.4,
           "implied_carbon_price_sr_usd": 174.9,
           "implied_carbon_price_rec_usd": 359.8,
-          "epr_to_carbon_value_ratio": 0.67,
+          "epr_to_carbon_value_ratio": 0.68,
           "epr_to_mrf_processing_ratio": 4.23
         },
         {
@@ -1459,7 +1751,7 @@
           "epr_to_bale_value_ratio": -0.21,
           "warm_mfg_carbon_mtco2e_per_st": 1.4193,
           "warm_rec_avoided_mtco2e_per_st": 0.7788,
-          "carbon_value_2025_usd_per_st": 370.7,
+          "carbon_value_2025_usd_per_st": 364.8,
           "implied_carbon_price_sr_usd": -56.4,
           "implied_carbon_price_rec_usd": -102.7,
           "epr_to_carbon_value_ratio": -0.22,
@@ -1491,10 +1783,10 @@
           "epr_to_bale_value_ratio": 3.31,
           "warm_mfg_carbon_mtco2e_per_st": 1.7955,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 469.0,
+          "carbon_value_2025_usd_per_st": 461.4,
           "implied_carbon_price_sr_usd": 133.7,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 0.51,
+          "epr_to_carbon_value_ratio": 0.52,
           "epr_to_mrf_processing_ratio": 2.67
         },
         {
@@ -1507,10 +1799,10 @@
           "epr_to_bale_value_ratio": 1.9,
           "warm_mfg_carbon_mtco2e_per_st": 1.5248,
           "warm_rec_avoided_mtco2e_per_st": 0.814,
-          "carbon_value_2025_usd_per_st": 398.3,
+          "carbon_value_2025_usd_per_st": 391.9,
           "implied_carbon_price_sr_usd": 275.4,
           "implied_carbon_price_rec_usd": 516.0,
-          "epr_to_carbon_value_ratio": 1.05,
+          "epr_to_carbon_value_ratio": 1.07,
           "epr_to_mrf_processing_ratio": 4.68
         },
         {
@@ -1523,27 +1815,43 @@
           "epr_to_bale_value_ratio": 37.08,
           "warm_mfg_carbon_mtco2e_per_st": 2.4996,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 652.9,
+          "carbon_value_2025_usd_per_st": 642.4,
           "implied_carbon_price_sr_usd": 592.1,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 2.27,
+          "epr_to_carbon_value_ratio": 2.3,
           "epr_to_mrf_processing_ratio": 16.49
         },
         {
-          "polymer": "Compostable PLA",
-          "rate_usd_per_lb": 0.5,
-          "usd_per_short_ton": 1000.0,
-          "usd_per_metric_tonne": 1102.3,
+          "polymer": "Compostable PLA (Rigid)",
+          "rate_usd_per_lb": 0.44,
+          "usd_per_short_ton": 880.0,
+          "usd_per_metric_tonne": 970.0,
           "nrel_landfilled_kt": null,
           "nrel_bale_midpoint_usd_per_mt": null,
           "epr_to_bale_value_ratio": null,
           "warm_mfg_carbon_mtco2e_per_st": 2.4529,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 640.7,
-          "implied_carbon_price_sr_usd": 407.7,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 358.8,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 1.56,
-          "epr_to_mrf_processing_ratio": 11.14
+          "epr_to_carbon_value_ratio": 1.4,
+          "epr_to_mrf_processing_ratio": 9.81
+        },
+        {
+          "polymer": "Compostable PLA (Film)",
+          "rate_usd_per_lb": 0.56,
+          "usd_per_short_ton": 1120.0,
+          "usd_per_metric_tonne": 1234.6,
+          "nrel_landfilled_kt": null,
+          "nrel_bale_midpoint_usd_per_mt": null,
+          "epr_to_bale_value_ratio": null,
+          "warm_mfg_carbon_mtco2e_per_st": 2.4529,
+          "warm_rec_avoided_mtco2e_per_st": null,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 456.6,
+          "implied_carbon_price_rec_usd": null,
+          "epr_to_carbon_value_ratio": 1.78,
+          "epr_to_mrf_processing_ratio": 12.48
         }
       ],
       "oregon_2027_base": [
@@ -1557,10 +1865,10 @@
           "epr_to_bale_value_ratio": 2.1,
           "warm_mfg_carbon_mtco2e_per_st": 2.1729,
           "warm_rec_avoided_mtco2e_per_st": 1.056,
-          "carbon_value_2025_usd_per_st": 567.6,
+          "carbon_value_2025_usd_per_st": 558.4,
           "implied_carbon_price_sr_usd": 257.7,
           "implied_carbon_price_rec_usd": 530.3,
-          "epr_to_carbon_value_ratio": 0.99,
+          "epr_to_carbon_value_ratio": 1.0,
           "epr_to_mrf_processing_ratio": 6.24
         },
         {
@@ -1573,10 +1881,10 @@
           "epr_to_bale_value_ratio": 0.58,
           "warm_mfg_carbon_mtco2e_per_st": 1.4193,
           "warm_rec_avoided_mtco2e_per_st": 0.7788,
-          "carbon_value_2025_usd_per_st": 370.7,
+          "carbon_value_2025_usd_per_st": 364.8,
           "implied_carbon_price_sr_usd": 155.0,
           "implied_carbon_price_rec_usd": 282.5,
-          "epr_to_carbon_value_ratio": 0.59,
+          "epr_to_carbon_value_ratio": 0.6,
           "epr_to_mrf_processing_ratio": 2.45
         },
         {
@@ -1605,10 +1913,10 @@
           "epr_to_bale_value_ratio": 7.99,
           "warm_mfg_carbon_mtco2e_per_st": 1.7955,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 469.0,
+          "carbon_value_2025_usd_per_st": 461.4,
           "implied_carbon_price_sr_usd": 323.0,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 1.24,
+          "epr_to_carbon_value_ratio": 1.26,
           "epr_to_mrf_processing_ratio": 6.46
         },
         {
@@ -1621,10 +1929,10 @@
           "epr_to_bale_value_ratio": 2.89,
           "warm_mfg_carbon_mtco2e_per_st": 1.5248,
           "warm_rec_avoided_mtco2e_per_st": 0.814,
-          "carbon_value_2025_usd_per_st": 398.3,
+          "carbon_value_2025_usd_per_st": 391.9,
           "implied_carbon_price_sr_usd": 419.7,
           "implied_carbon_price_rec_usd": 786.2,
-          "epr_to_carbon_value_ratio": 1.61,
+          "epr_to_carbon_value_ratio": 1.63,
           "epr_to_mrf_processing_ratio": 7.13
         },
         {
@@ -1637,27 +1945,43 @@
           "epr_to_bale_value_ratio": 56.62,
           "warm_mfg_carbon_mtco2e_per_st": 2.4996,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 652.9,
+          "carbon_value_2025_usd_per_st": 642.4,
           "implied_carbon_price_sr_usd": 904.1,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 3.46,
+          "epr_to_carbon_value_ratio": 3.52,
           "epr_to_mrf_processing_ratio": 25.19
         },
         {
-          "polymer": "Compostable PLA",
-          "rate_usd_per_lb": 0.89,
-          "usd_per_short_ton": 1780.0,
-          "usd_per_metric_tonne": 1962.1,
+          "polymer": "Compostable PLA (Rigid)",
+          "rate_usd_per_lb": 0.81,
+          "usd_per_short_ton": 1620.0,
+          "usd_per_metric_tonne": 1785.7,
           "nrel_landfilled_kt": null,
           "nrel_bale_midpoint_usd_per_mt": null,
           "epr_to_bale_value_ratio": null,
           "warm_mfg_carbon_mtco2e_per_st": 2.4529,
           "warm_rec_avoided_mtco2e_per_st": null,
-          "carbon_value_2025_usd_per_st": 640.7,
-          "implied_carbon_price_sr_usd": 725.7,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 660.4,
           "implied_carbon_price_rec_usd": null,
-          "epr_to_carbon_value_ratio": 2.78,
-          "epr_to_mrf_processing_ratio": 19.84
+          "epr_to_carbon_value_ratio": 2.57,
+          "epr_to_mrf_processing_ratio": 18.05
+        },
+        {
+          "polymer": "Compostable PLA (Film)",
+          "rate_usd_per_lb": 0.97,
+          "usd_per_short_ton": 1940.0,
+          "usd_per_metric_tonne": 2138.5,
+          "nrel_landfilled_kt": null,
+          "nrel_bale_midpoint_usd_per_mt": null,
+          "epr_to_bale_value_ratio": null,
+          "warm_mfg_carbon_mtco2e_per_st": 2.4529,
+          "warm_rec_avoided_mtco2e_per_st": null,
+          "carbon_value_2025_usd_per_st": 630.4,
+          "implied_carbon_price_sr_usd": 790.9,
+          "implied_carbon_price_rec_usd": null,
+          "epr_to_carbon_value_ratio": 3.08,
+          "epr_to_mrf_processing_ratio": 21.62
         }
       ]
     },
@@ -1766,15 +2090,21 @@
     "processing_cost_benchmark_usd_per_ton": 89.73,
     "correlations": {
       "quarter_count": 12,
-      "sample_note": "n = 12 published NERC quarters (2023 omitted, not interpolated); interpret levels alongside first differences.",
+      "diff_pair_count_ex_2023_gap": 10,
+      "diff_pair_count_strictly_adjacent": 6,
+      "sample_note": "n = 12 published NERC quarters (2023 omitted, not interpolated); primary first-difference correlations exclude the missing-2023 jump (2022-Q3->2024-Q1, leaving n = 10 pairs) and are also verified across strictly adjacent 1-quarter pairs (n = 6).",
       "r_mrf_net_vs_wastepaper_wpu0912": 0.9083,
       "p_mrf_net_vs_wastepaper_wpu0912": 0.0,
-      "r_diff_mrf_net_vs_wastepaper_wpu0912": 0.6848,
-      "p_diff_mrf_net_vs_wastepaper_wpu0912": 0.0201,
+      "r_diff_mrf_net_vs_wastepaper_wpu0912": 0.7237,
+      "p_diff_mrf_net_vs_wastepaper_wpu0912": 0.018,
+      "r_diff_adj_mrf_net_vs_wastepaper_wpu0912": 0.8075,
+      "p_diff_adj_mrf_net_vs_wastepaper_wpu0912": 0.052,
       "r_mrf_net_vs_plastic_resin_wpu066": 0.8621,
       "p_mrf_net_vs_plastic_resin_wpu066": 0.0003,
-      "r_diff_mrf_net_vs_plastic_resin_wpu066": 0.5777,
-      "p_diff_mrf_net_vs_plastic_resin_wpu066": 0.0627,
+      "r_diff_mrf_net_vs_plastic_resin_wpu066": 0.7294,
+      "p_diff_mrf_net_vs_plastic_resin_wpu066": 0.0167,
+      "r_diff_adj_mrf_net_vs_plastic_resin_wpu066": 0.736,
+      "p_diff_adj_mrf_net_vs_plastic_resin_wpu066": 0.0954,
       "r_mrf_net_vs_corrugated_wpu091503": -0.1078,
       "p_mrf_net_vs_corrugated_wpu091503": 0.7388,
       "r_mrf_net_vs_crude_oil_wpu0561": 0.5865,

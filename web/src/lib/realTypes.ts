@@ -64,6 +64,11 @@ export interface SecAnnualRow {
   net_income_usd: number | null;
   gross_margin_pct: number | null;
   operating_margin_pct: number | null;
+  ebitda_margin_pct?: number | null;
+  da_pct_rev?: number | null;
+  capex_pct_rev?: number | null;
+  roic_pct?: number | null;
+  roa_ebit_pct?: number | null;
   net_margin_pct: number | null;
 }
 
@@ -574,9 +579,13 @@ export interface CpgRealDecouplingRow {
   ca_2027_rate_per_lb: number;
   co_2027_rate_per_lb: number;
   or_2027_rate_per_lb: number;
+  sector_cpi_series_id?: string;
+  sector_cpi_label?: string;
+  sector_cpi_window_chg_pct?: number;
   nominal_rev_chg_pct: number;
   real_cpiu_rev_chg_pct: number;
   real_food_rev_chg_pct: number;
+  real_sector_rev_chg_pct?: number;
   cpi_u_window_chg_pct?: number;
   food_cpi_window_chg_pct?: number;
   plastic_wt_chg_pct: number;
@@ -585,10 +594,12 @@ export interface CpgRealDecouplingRow {
   nominal_kg_per_1k_chg_pct: number;
   real_cpiu_kg_per_1k_chg_pct: number;
   real_food_kg_per_1k_chg_pct: number;
+  real_sector_kg_per_1k_chg_pct?: number;
   real_cpiu_virgin_per_1k_chg_pct: number | null;
   latest_virgin_t_per_1m_op_inc: number | null;
   decoupling_sign_flipped_by_cpiu: boolean;
   decoupling_sign_flipped_by_food_cpi: boolean;
+  decoupling_sign_flipped_by_sector_cpi?: boolean;
 }
 
 export interface PolymerPigouvianRow {
@@ -682,10 +693,14 @@ export interface CompositeMetricsDataset {
   externality_ledger: {
     pricing_basis: string;
     sc_ghg_2025_usd_basis?: {
+      deflator_method?: string;
       sc_co2_2025_usd_per_mt: number;
       sc_ch4_2025_usd_per_mt: number;
+      sc_co2_2025_usd_cpiu?: number;
+      sc_ch4_2025_usd_cpiu?: number;
       sc_co2_2020_usd_per_mt: number;
       sc_ch4_2020_usd_per_mt: number;
+      gdp_deflator_factor?: number;
       cpi_u_factor: number;
     };
     value_chain_margins: Array<{
@@ -695,6 +710,11 @@ export interface CompositeMetricsDataset {
       operating_income_usd_b: number;
       median_op_margin_pct: number;
       weighted_op_margin_pct: number;
+      median_ebitda_margin_pct?: number | null;
+      median_da_pct_rev?: number | null;
+      median_capex_pct_rev?: number | null;
+      median_roic_pct?: number | null;
+      median_roa_ebit_pct?: number | null;
     }>;
     upstream_plants: {
       active_facility_count: number;
@@ -760,11 +780,15 @@ export interface CompositeMetricsDataset {
     processing_cost_benchmark_usd_per_ton: number;
     correlations: {
       quarter_count: number;
+      diff_pair_count_ex_2023_gap?: number;
+      diff_pair_count_strictly_adjacent?: number;
       sample_note?: string;
       r_mrf_net_vs_wastepaper_wpu0912: number | null;
       p_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
       p_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      r_diff_adj_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      p_diff_adj_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_mrf_net_vs_plastic_resin_wpu066: number | null;
       p_mrf_net_vs_plastic_resin_wpu066?: number | null;
       r_diff_mrf_net_vs_plastic_resin_wpu066?: number | null;

@@ -45,6 +45,24 @@ def _log_elasticity(y0: float, y1: float, x0: float, x1: float) -> Optional[floa
     return round(math.log(y1 / y0) / math.log(x1 / x0), 3)
 
 
+def _ols_log_elasticity(
+    ys: Sequence[float],
+    xs: Sequence[float],
+) -> Tuple[Optional[float], Optional[float], Optional[float], Optional[float]]:
+    pairs = [(x, y) for x, y in zip(xs, ys) if x > 0 and y > 0]
+    if len(pairs) < 3:
+        return (None, None, None, None)
+    lx = [math.log(p[0]) for p in pairs]
+    ly = [math.log(p[1]) for p in pairs]
+    reg = stats.linregress(lx, ly)
+    return (
+        round(float(reg.slope), 3),
+        round(float(reg.stderr), 3),
+        round(float(reg.rvalue ** 2), 3),
+        round(float(reg.pvalue), 4),
+    )
+
+
 def compute_macro_decoupling_panel(
     epa_fate: Mapping[str, Any],
     macro_context: Mapping[str, Any],
@@ -107,6 +125,8 @@ def compute_macro_decoupling_panel(
         for k in ("total_cp", "paper_paperboard", "plastic", "glass", "aluminum", "wood", "steel"):
             gen_v = [mats[k][y]["generated_kt"] for y in yset]
             lf_v = [mats[k][y]["landfilled_kt"] for y in yset]
+            g_ols, g_se, g_r2, _ = _ols_log_elasticity(gen_v, g_vec)
+            l_ols, l_se, l_r2, l_p = _ols_log_elasticity(lf_v, g_vec)
             mat_rows.append(
                 {
                     "material": k,
@@ -115,9 +135,17 @@ def compute_macro_decoupling_panel(
                     "e_gen_household_cons": (
                         _log_elasticity(gen_v[0], gen_v[-1], c_vec[0], c_vec[-1]) if c_vec else None
                     ),
+                    "e_gen_gdp_ols": g_ols,
+                    "e_gen_gdp_ols_se": g_se,
+                    "e_gen_gdp_ols_r2": g_r2,
+                    "e_lf_gdp_ols": l_ols,
+                    "e_lf_gdp_ols_se": l_se,
+                    "e_lf_gdp_ols_r2": l_r2,
+                    "e_lf_gdp_ols_p": l_p,
                 }
             )
         windows[wname] = {
+            "obs_count": len(yset),
             "real_gdp_growth_pct": round(((g_vec[-1] / g_vec[0]) - 1.0) * 100.0, 1),
             "us_co2_intensity_chg_pct": round(((uci_vec[-1] / uci_vec[0]) - 1.0) * 100.0, 1),
             "world_co2_intensity_chg_pct": round(((wci_vec[-1] / wci_vec[0]) - 1.0) * 100.0, 1),
@@ -242,8 +270,25 @@ def compute_cpg_real_decoupling_panel(
         )
     brand_virgin_movers.sort(key=lambda r: r["virgin_chg_mt"])
 
-    cpi_u = {int(k): float(v) for k, v in macro_context["bls_series"]["CUUR0000SA0"]["annual"].items()}
-    cpi_food = {int(k): float(v) for k, v in macro_context["bls_series"]["CUUR0000SAF11"]["annual"].items()}
+    bls_series = macro_context["bls_series"]
+    cpi_u = {int(k): float(v) for k, v in bls_series["CUUR0000SA0"]["annual"].items()}
+    cpi_food = {int(k): float(v) for k, v in bls_series["CUUR0000SAF11"]["annual"].items()}
+    sector_cpi_map: Dict[str, Tuple[str, str]] = {
+        "KO": ("CUUR0000SAF11", "Food at Home"),
+        "PEP": ("CUUR0000SAF11", "Food at Home"),
+        "MDLZ": ("CUUR0000SAF11", "Food at Home"),
+        "KDP": ("CUUR0000SAF11", "Food at Home"),
+        "MKC": ("CUUR0000SAF11", "Food at Home"),
+        "SBUX": ("CUUR0000SEFV", "Food Away From Home"),
+        "CL": ("CUUR0000SEGB", "Personal Care"),
+        "TGT": ("CUUR0000SACL1E", "Core Goods"),
+        "WMT": ("CUUR0000SA0", "CPI-U All Items"),
+    }
+    cpi_series_by_id: Dict[str, Dict[int, float]] = {
+        sid: {int(k): float(v) for k, v in bls_series[sid]["annual"].items()}
+        for sid in ("CUUR0000SA0", "CUUR0000SAF11", "CUUR0000SEFV", "CUUR0000SACL1E", "CUUR0000SEGB")
+        if sid in bls_series
+    }
     sec_by_t = {
         str(c["ticker"]): {int(a["fiscal_year"]): a for a in c["annuals"]}
         for c in sec_financials["companies"]
@@ -270,8 +315,18 @@ def compute_cpg_real_decoupling_panel(
         if not t or str(t) not in sec_by_t:
             continue
         t_str = str(t)
+        sect_sid, sect_lbl = sector_cpi_map.get(t_str, ("CUUR0000SA0", "CPI-U All Items"))
+        cpi_sect = cpi_series_by_id.get(sect_sid, cpi_u)
         hist = {int(r["year"]): r for r in c.get("history", []) if r.get("weight_mt") is not None}
-        common = sorted(y for y in hist if y in sec_by_t[t_str] and sec_by_t[t_str][y].get("revenue_usd") and y in cpi_u and y in cpi_food)
+        common = sorted(
+            y
+            for y in hist
+            if y in sec_by_t[t_str]
+            and sec_by_t[t_str][y].get("revenue_usd")
+            and y in cpi_u
+            and y in cpi_food
+            and y in cpi_sect
+        )
         if len(common) < 2:
             continue
         y0, y1 = common[0], common[-1]
@@ -282,12 +337,14 @@ def compute_cpg_real_decoupling_panel(
         op1 = float(sec_by_t[t_str][y1]["operating_income_usd"]) / 1e6
         r1_real_u = r1 * (cpi_u[y0] / cpi_u[y1])
         r1_real_f = r1 * (cpi_food[y0] / cpi_food[y1])
+        r1_real_s = r1 * (cpi_sect[y0] / cpi_sect[y1])
 
         nom0, nom1 = w0 / r0, w1 / r1
-        real1_u, real1_f = w1 / r1_real_u, w1 / r1_real_f
+        real1_u, real1_f, real1_s = w1 / r1_real_u, w1 / r1_real_f, w1 / r1_real_s
         nom_int_chg = ((nom1 / nom0) - 1.0) * 100.0
         real_u_chg = ((real1_u / nom0) - 1.0) * 100.0
         real_f_chg = ((real1_f / nom0) - 1.0) * 100.0
+        real_s_chg = ((real1_s / nom0) - 1.0) * 100.0
 
         v0 = w0 * (1.0 - float(p0) / 100.0) if p0 is not None else None
         v1 = w1 * (1.0 - float(p1) / 100.0) if p1 is not None else None
@@ -305,9 +362,13 @@ def compute_cpg_real_decoupling_panel(
                 "ca_2027_rate_per_lb": _weighted_sched_rate(c, ca_rates),
                 "co_2027_rate_per_lb": _weighted_sched_rate(c, co_rates),
                 "or_2027_rate_per_lb": _weighted_sched_rate(c, or_rates),
+                "sector_cpi_series_id": sect_sid,
+                "sector_cpi_label": sect_lbl,
+                "sector_cpi_window_chg_pct": round(((cpi_sect[y1] / cpi_sect[y0]) - 1.0) * 100.0, 1),
                 "nominal_rev_chg_pct": round(((r1 / r0) - 1.0) * 100.0, 2),
                 "real_cpiu_rev_chg_pct": round(((r1_real_u / r0) - 1.0) * 100.0, 2),
                 "real_food_rev_chg_pct": round(((r1_real_f / r0) - 1.0) * 100.0, 2),
+                "real_sector_rev_chg_pct": round(((r1_real_s / r0) - 1.0) * 100.0, 2),
                 "cpi_u_window_chg_pct": round(((cpi_u[y1] / cpi_u[y0]) - 1.0) * 100.0, 1),
                 "food_cpi_window_chg_pct": round(((cpi_food[y1] / cpi_food[y0]) - 1.0) * 100.0, 1),
                 "plastic_wt_chg_pct": round(((w1 / w0) - 1.0) * 100.0, 2),
@@ -316,10 +377,12 @@ def compute_cpg_real_decoupling_panel(
                 "nominal_kg_per_1k_chg_pct": round(nom_int_chg, 2),
                 "real_cpiu_kg_per_1k_chg_pct": round(real_u_chg, 2),
                 "real_food_kg_per_1k_chg_pct": round(real_f_chg, 2),
+                "real_sector_kg_per_1k_chg_pct": round(real_s_chg, 2),
                 "real_cpiu_virgin_per_1k_chg_pct": round(real_v_chg, 2) if real_v_chg is not None else None,
                 "latest_virgin_t_per_1m_op_inc": round(virgin_per_opinc, 1) if virgin_per_opinc is not None else None,
                 "decoupling_sign_flipped_by_cpiu": bool(nom_int_chg < 0.0 and real_u_chg > 0.0),
                 "decoupling_sign_flipped_by_food_cpi": bool(nom_int_chg < 0.0 and real_f_chg > 0.0),
+                "decoupling_sign_flipped_by_sector_cpi": bool(nom_int_chg < 0.0 and real_s_chg > 0.0),
             }
         )
 
@@ -342,36 +405,60 @@ def compute_externality_ledger(
     political_economy: Mapping[str, Any],
     macro_context: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Compare SEC FY2025 captured profits against CPI-adjusted 2025-USD EPA SC-GHG damages."""
+    """Compare SEC FY2025 capital-adjusted returns against 2025-USD EPA SC-GHG damages."""
     sc = political_economy["epa_sc_ghg_2023"]
+    gdp_defl_factor = float(sc.get("gdp_deflator_2020_to_2025_factor", 1.223616))
     cpi_factor = float(sc.get("cpi_u_2020_to_2025_factor", 1.243931))
     sc_co2_rates = sc.get("sc_co2_2025_usd_per_mt_by_discount_rate") or {
-        "1.5%": {"usd_2020": 360.0, "usd_2025": round(360.0 * cpi_factor, 1)},
-        "2.0%": {"usd_2020": 210.0, "usd_2025": round(210.0 * cpi_factor, 1)},
-        "2.5%": {"usd_2020": 130.0, "usd_2025": round(130.0 * cpi_factor, 1)},
+        "1.5%": {"usd_2020": 360.0, "usd_2025": round(360.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(360.0 * cpi_factor, 1)},
+        "2.0%": {"usd_2020": 210.0, "usd_2025": round(210.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(210.0 * cpi_factor, 1)},
+        "2.5%": {"usd_2020": 130.0, "usd_2025": round(130.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(130.0 * cpi_factor, 1)},
     }
     sc_ch4_rates = sc.get("sc_ch4_2025_usd_per_mt_by_discount_rate") or {
-        "1.5%": {"usd_2020": 2700.0, "usd_2025": round(2700.0 * cpi_factor, 1)},
-        "2.0%": {"usd_2020": 2000.0, "usd_2025": round(2000.0 * cpi_factor, 1)},
-        "2.5%": {"usd_2020": 1600.0, "usd_2025": round(1600.0 * cpi_factor, 1)},
+        "1.5%": {"usd_2020": 2700.0, "usd_2025": round(2700.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(2700.0 * cpi_factor, 1)},
+        "2.0%": {"usd_2020": 2000.0, "usd_2025": round(2000.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(2000.0 * cpi_factor, 1)},
+        "2.5%": {"usd_2020": 1600.0, "usd_2025": round(1600.0 * gdp_defl_factor, 1), "usd_2025_cpiu": round(1600.0 * cpi_factor, 1)},
     }
     sc_co2_25_usd25 = float(sc_co2_rates["2.0%"]["usd_2025"])
     sc_ch4_25_usd25 = float(sc_ch4_rates["2.0%"]["usd_2025"])
+    sc_co2_25_cpiu = float(sc_co2_rates["2.0%"].get("usd_2025_cpiu", round(210.0 * cpi_factor, 1)))
+    sc_ch4_25_cpiu = float(sc_ch4_rates["2.0%"].get("usd_2025_cpiu", round(2000.0 * cpi_factor, 1)))
     sc_co2_25_usd20 = float(sc_co2_rates["2.0%"]["usd_2020"])
     sc_ch4_25_usd20 = float(sc_ch4_rates["2.0%"]["usd_2020"])
     gwp = float(sc["ghgrp_ch4_gwp100"])
 
     convs = [c for c in sec_financials["companies"] if c["cohort"] == "converter"]
     cpgs = [c for c in sec_financials["companies"] if c["cohort"] == "cpg"]
+    branded_cpgs = [c for c in cpgs if c["ticker"] not in ("WMT", "TGT")]
+    retailers = [c for c in cpgs if c["ticker"] in ("WMT", "TGT")]
     wastes = downstream_economics["sec_waste_operators"]["companies"]
     waste3 = [w for w in wastes if w["ticker"] in ("WM", "RSG", "WCN")]
+    cwst = [w for w in wastes if w["ticker"] == "CWST"]
 
-    conv_rev_b = sum(float(c["annuals"][-1]["revenue_usd"]) for c in convs) / 1e9
+    def _med_metric(group: Sequence[Mapping[str, Any]], key: str) -> Optional[float]:
+        vals = [float(c["annuals"][-1][key]) for c in group if c["annuals"][-1].get(key) is not None]
+        return round(statistics.median(vals), 2) if vals else None
+
+    def _tier_row(layer: str, group: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+        rev_b = sum(float(c["annuals"][-1]["revenue_usd"]) for c in group) / 1e9
+        op_b = sum(float(c["annuals"][-1]["operating_income_usd"]) for c in group) / 1e9
+        return {
+            "layer": layer,
+            "company_count": len(group),
+            "revenue_usd_b": round(rev_b, 2),
+            "operating_income_usd_b": round(op_b, 2),
+            "median_op_margin_pct": _med_metric(group, "operating_margin_pct"),
+            "weighted_op_margin_pct": round((op_b / rev_b) * 100.0, 2) if rev_b > 0 else None,
+            "median_ebitda_margin_pct": _med_metric(group, "ebitda_margin_pct"),
+            "median_da_pct_rev": _med_metric(group, "da_pct_rev"),
+            "median_capex_pct_rev": _med_metric(group, "capex_pct_rev"),
+            "median_roic_pct": _med_metric(group, "roic_pct"),
+            "median_roa_ebit_pct": _med_metric(group, "roa_ebit_pct"),
+        }
+
     conv_op_b = sum(float(c["annuals"][-1]["operating_income_usd"]) for c in convs) / 1e9
     cpg_op_b = sum(float(c["annuals"][-1]["operating_income_usd"]) for c in cpgs) / 1e9
-    waste3_rev_b = sum(float(c["annuals"][-1]["revenue_usd"]) for c in waste3) / 1e9
     waste3_op_b = sum(float(c["annuals"][-1]["operating_income_usd"]) for c in waste3) / 1e9
-    cwst_op_b = next(float(c["annuals"][-1]["operating_income_usd"]) for c in wastes if c["ticker"] == "CWST") / 1e9
 
     active_facs = [
         f
@@ -403,6 +490,7 @@ def compute_externality_ledger(
     }
 
     lf_ext_25_b = (lf_phys_ch4_mt * sc_ch4_25_usd25 + lf_co2_mt * sc_co2_25_usd25) / 1e9
+    lf_ext_25_cpiu_b = (lf_phys_ch4_mt * sc_ch4_25_cpiu + lf_co2_mt * sc_co2_25_cpiu) / 1e9
     lf_ext_usd20_b = (lf_phys_ch4_mt * sc_ch4_25_usd20 + lf_co2_mt * sc_co2_25_usd20) / 1e9
     lf_sensitivity = {
         rate: round(
@@ -430,55 +518,33 @@ def compute_externality_ledger(
 
     return {
         "pricing_basis": (
-            f"EPA Nov 2023 SC-GHG (2.0% discount rate), 2025 emission year inflated to 2025 USD via BLS CPI-U "
-            f"(${sc_co2_25_usd25:.1f}/t CO2, ${sc_ch4_25_usd25:,.1f}/t physical CH4; 2020 USD: "
-            f"${sc_co2_25_usd20:.0f}/t CO2, ${sc_ch4_25_usd20:,.0f}/t CH4); GHGRP AR4 CH4 GWP-100 = {gwp:.0f}"
+            f"EPA Nov 2023 SC-GHG (2.0% discount rate), 2025 emission year updated to 2025 USD via BEA/WDI GDP Implicit Price Deflator "
+            f"(${sc_co2_25_usd25:.1f}/t CO2, ${sc_ch4_25_usd25:,.1f}/t physical CH4; CPI-U sensitivity: ${sc_co2_25_cpiu:.1f}/t CO2, ${sc_ch4_25_cpiu:,.1f}/t CH4; "
+            f"2020 USD: ${sc_co2_25_usd20:.0f}/t CO2, ${sc_ch4_25_usd20:,.0f}/t CH4); GHGRP AR4 CH4 GWP-100 = {gwp:.0f}"
         ),
         "sc_ghg_2025_usd_basis": {
+            "deflator_method": "BEA/World Bank US GDP Implicit Price Deflator (NY.GDP.DEFL.ZS)",
             "sc_co2_2025_usd_per_mt": sc_co2_25_usd25,
             "sc_ch4_2025_usd_per_mt": sc_ch4_25_usd25,
+            "sc_co2_2025_usd_cpiu": sc_co2_25_cpiu,
+            "sc_ch4_2025_usd_cpiu": sc_ch4_25_cpiu,
             "sc_co2_2020_usd_per_mt": sc_co2_25_usd20,
             "sc_ch4_2020_usd_per_mt": sc_ch4_25_usd20,
+            "gdp_deflator_factor": round(gdp_defl_factor, 4),
             "cpi_u_factor": round(cpi_factor, 4),
         },
         "value_chain_margins": [
-            {
-                "layer": "National Waste & Landfill Giants (WM, RSG, WCN)",
-                "company_count": 3,
-                "revenue_usd_b": round(waste3_rev_b, 2),
-                "operating_income_usd_b": round(waste3_op_b, 2),
-                "median_op_margin_pct": round(statistics.median(c["annuals"][-1]["operating_margin_pct"] for c in waste3), 2),
-                "weighted_op_margin_pct": round((waste3_op_b / waste3_rev_b) * 100.0, 2),
-            },
-            {
-                "layer": "Northeast MRF & Collection Operator (CWST)",
-                "company_count": 1,
-                "revenue_usd_b": round(float(next(c["annuals"][-1]["revenue_usd"] for c in wastes if c["ticker"] == "CWST")) / 1e9, 2),
-                "operating_income_usd_b": round(cwst_op_b, 2),
-                "median_op_margin_pct": float(next(c["annuals"][-1]["operating_margin_pct"] for c in wastes if c["ticker"] == "CWST")),
-                "weighted_op_margin_pct": float(next(c["annuals"][-1]["operating_margin_pct"] for c in wastes if c["ticker"] == "CWST")),
-            },
-            {
-                "layer": "Brand CPGs & Retailers",
-                "company_count": len(cpgs),
-                "revenue_usd_b": round(sum(float(c["annuals"][-1]["revenue_usd"]) for c in cpgs) / 1e9, 2),
-                "operating_income_usd_b": round(cpg_op_b, 2),
-                "median_op_margin_pct": round(statistics.median(c["annuals"][-1]["operating_margin_pct"] for c in cpgs), 2),
-                "weighted_op_margin_pct": round((cpg_op_b / (sum(float(c["annuals"][-1]["revenue_usd"]) for c in cpgs) / 1e9)) * 100.0, 2),
-            },
-            {
-                "layer": "Packaging Converters",
-                "company_count": len(convs),
-                "revenue_usd_b": round(conv_rev_b, 2),
-                "operating_income_usd_b": round(conv_op_b, 2),
-                "median_op_margin_pct": round(statistics.median(c["annuals"][-1]["operating_margin_pct"] for c in convs), 2),
-                "weighted_op_margin_pct": round((conv_op_b / conv_rev_b) * 100.0, 2),
-            },
+            _tier_row("National Waste & Landfill Giants (WM, RSG, WCN)", waste3),
+            _tier_row("Branded CPGs (ex-Retail)", branded_cpgs),
+            _tier_row("Packaging Converters", convs),
+            _tier_row("General Retailers (WMT, TGT)", retailers),
+            _tier_row("Northeast MRF-Exposed Roll-Up (CWST, n=1)", cwst),
         ],
         "upstream_plants": {
             "active_facility_count": len(active_facs),
             "fossil_co2e_mmt": round(fac_fossil_mt / 1e6, 2),
             "climate_externality_2025_usd_b": round(plants_ext_25_b, 2),
+            "climate_externality_2025_cpiu_usd_b": round((fac_fossil_mt * sc_co2_25_cpiu) / 1e9, 2),
             "climate_externality_sensitivity_usd_b": plants_sensitivity,
             "matched_converter_facility_count": len(matched_conv_facs),
             "matched_converter_fossil_mmt": round(matched_conv_fossil_mt / 1e6, 2),
@@ -490,12 +556,14 @@ def compute_externality_ledger(
             "resin_externality_2025_usd_b": round(resin_ext_25_b, 2),
             "plastic_pkg_mfg_fossil_mmt": round(plastic_pkg_fossil_mt / 1e6, 2),
             "resin_to_plastic_mfg_multiple": round(resin_fossil_mt / plastic_pkg_fossil_mt, 1) if plastic_pkg_fossil_mt > 0 else None,
+            "scope_note": "EPA GHGRP captures Scope 1 direct combustion/process emissions only; purchased electricity (Scope 2) in downstream thermoforming and extrusion is excluded.",
         },
         "downstream_landfills": {
             "ch4_co2e_mmt": round(lf_ch4_co2e_mt / 1e6, 2),
             "physical_ch4_mmt": round(lf_phys_ch4_mt / 1e6, 3),
             "fossil_co2_mmt": round(lf_co2_mt / 1e6, 2),
             "gas_specific_externality_2025_usd_b": round(lf_ext_25_b, 2),
+            "gas_specific_externality_2025_cpiu_usd_b": round(lf_ext_25_cpiu_b, 2),
             "gas_specific_externality_2020_usd_basis_b": round(lf_ext_usd20_b, 2),
             "gas_specific_sensitivity_usd_b": lf_sensitivity,
             "naive_gwp100_co2e_externality_usd_b": round(lf_naive_co2e_b, 2),
@@ -525,10 +593,10 @@ def compute_pigouvian_and_bale_ratios(
 ) -> Dict[str, Any]:
     """Compute EPR-to-Bale value ratios, 2025-USD WARM manufacturing carbon multiples, and carbon leverage."""
     sc = political_economy["epa_sc_ghg_2023"]
-    cpi_factor = float(sc.get("cpi_u_2020_to_2025_factor", 1.243931))
+    gdp_defl_factor = float(sc.get("gdp_deflator_2020_to_2025_factor", 1.223616))
     sc_co2_25_usd25 = float(
         (sc.get("sc_co2_2025_usd_per_mt_by_discount_rate") or {}).get("2.0%", {}).get(
-            "usd_2025", float(sc["sc_co2_usd_per_mt"]["2025"]) * cpi_factor
+            "usd_2025", float(sc["sc_co2_usd_per_mt"]["2025"]) * gdp_defl_factor
         )
     )
     warm = {r["material"]: r for r in downstream_economics["epa_warm_v16"]["materials"]}
@@ -553,7 +621,8 @@ def compute_pigouvian_and_bale_ratios(
         ("LDPE / LLDPE Film", "LDPE/LLDPE", "flexible_film", "LDPE", "LDPE / LLDPE"),
         ("PP", "PP", "rigid_hdpe_pp", "PP", "PP"),
         ("PS / EPS", "PS", "ps_eps_pvc_other", "PS", "PS / EPS"),
-        ("Compostable PLA", None, "compostable", "PLA", None),
+        ("Compostable PLA (Rigid)", "PLA Rigid", "compostable", "PLA", None),
+        ("Compostable PLA (Film)", "PLA Film", "compostable", "PLA", None),
     ]
 
     schedule_keys = ("california_2027", "colorado_2027", "oregon_2027", "oregon_2027_base")
@@ -729,14 +798,35 @@ def compute_mrf_macro_correlations(
 
     valid = [r for r in joined if r["ppi_wastepaper_wpu0912"] is not None]
     net_v = [r["with_residuals_usd_per_ton"] for r in valid]
-    d_net = [net_v[i] - net_v[i - 1] for i in range(1, len(net_v))]
+
+    def _q_num(qstr: str) -> int:
+        yr_s, q_s = qstr.split("-Q")
+        return int(yr_s) * 4 + int(q_s)
+
+    q_gaps = [_q_num(valid[i]["quarter"]) - _q_num(valid[i - 1]["quarter"]) for i in range(1, len(valid))]
+    ex23_idx = [i for i, g in enumerate(q_gaps) if g < 5]
+    adj_idx = [i for i, g in enumerate(q_gaps) if g == 1]
+
+    d_net_all = [net_v[i] - net_v[i - 1] for i in range(1, len(net_v))]
+    d_net_ex23 = [d_net_all[i] for i in ex23_idx]
+    d_net_adj = [d_net_all[i] for i in adj_idx]
 
     def _stats_pair(key: str) -> Dict[str, Optional[float]]:
         ys = [float(r[key]) for r in valid]
-        d_ys = [ys[i] - ys[i - 1] for i in range(1, len(ys))]
+        d_ys_all = [ys[i] - ys[i - 1] for i in range(1, len(ys))]
+        d_ys_ex23 = [d_ys_all[i] for i in ex23_idx]
+        d_ys_adj = [d_ys_all[i] for i in adj_idx]
         r_lvl, p_lvl = _pearson_with_p(net_v, ys)
-        r_diff, p_diff = _pearson_with_p(d_net, d_ys)
-        return {"r": r_lvl, "p_value": p_lvl, "r_diff": r_diff, "p_diff": p_diff}
+        r_diff, p_diff = _pearson_with_p(d_net_ex23, d_ys_ex23)
+        r_adj, p_adj = _pearson_with_p(d_net_adj, d_ys_adj)
+        return {
+            "r": r_lvl,
+            "p_value": p_lvl,
+            "r_diff": r_diff,
+            "p_diff": p_diff,
+            "r_diff_adj": r_adj,
+            "p_diff_adj": p_adj,
+        }
 
     st_occ = _stats_pair("ppi_wastepaper_wpu0912")
     st_res = _stats_pair("ppi_plastic_resin_wpu066")
@@ -745,15 +835,25 @@ def compute_mrf_macro_correlations(
 
     corrs = {
         "quarter_count": len(valid),
-        "sample_note": "n = 12 published NERC quarters (2023 omitted, not interpolated); interpret levels alongside first differences.",
+        "diff_pair_count_ex_2023_gap": len(ex23_idx),
+        "diff_pair_count_strictly_adjacent": len(adj_idx),
+        "sample_note": (
+            f"n = {len(valid)} published NERC quarters (2023 omitted, not interpolated); primary first-difference "
+            f"correlations exclude the missing-2023 jump (2022-Q3->2024-Q1, leaving n = {len(ex23_idx)} pairs) and "
+            f"are also verified across strictly adjacent 1-quarter pairs (n = {len(adj_idx)})."
+        ),
         "r_mrf_net_vs_wastepaper_wpu0912": st_occ["r"],
         "p_mrf_net_vs_wastepaper_wpu0912": st_occ["p_value"],
         "r_diff_mrf_net_vs_wastepaper_wpu0912": st_occ["r_diff"],
         "p_diff_mrf_net_vs_wastepaper_wpu0912": st_occ["p_diff"],
+        "r_diff_adj_mrf_net_vs_wastepaper_wpu0912": st_occ["r_diff_adj"],
+        "p_diff_adj_mrf_net_vs_wastepaper_wpu0912": st_occ["p_diff_adj"],
         "r_mrf_net_vs_plastic_resin_wpu066": st_res["r"],
         "p_mrf_net_vs_plastic_resin_wpu066": st_res["p_value"],
         "r_diff_mrf_net_vs_plastic_resin_wpu066": st_res["r_diff"],
         "p_diff_mrf_net_vs_plastic_resin_wpu066": st_res["p_diff"],
+        "r_diff_adj_mrf_net_vs_plastic_resin_wpu066": st_res["r_diff_adj"],
+        "p_diff_adj_mrf_net_vs_plastic_resin_wpu066": st_res["p_diff_adj"],
         "r_mrf_net_vs_corrugated_wpu091503": st_box["r"],
         "p_mrf_net_vs_corrugated_wpu091503": st_box["p_value"],
         "r_mrf_net_vs_crude_oil_wpu0561": st_oil["r"],

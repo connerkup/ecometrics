@@ -437,9 +437,9 @@ export function CpgEprView({
       {composite && (
         <Card>
           <CardHeader>
-            <CardTitle>Inflation-Adjusted Plastic Intensity Audit (BLS CPI-U &amp; Grocery CPI)</CardTitle>
+            <CardTitle>Inflation-Adjusted Plastic Intensity Audit (BLS Sector CPI &amp; CPI-U)</CardTitle>
             <CardDescription>
-              Deflating SEC 10-K revenues from nominal dollars exposes where price hikes masked plastic volume growth
+              Deflating SEC 10-K revenues from nominal dollars using matched BLS category indices exposes where price hikes masked plastic growth
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -448,55 +448,64 @@ export function CpgEprView({
                 <TableRow>
                   <TableHead>Ticker</TableHead>
                   <TableHead>Window</TableHead>
+                  <TableHead>Matched Index</TableHead>
                   <TableHead className="text-right">Nom. Rev Chg</TableHead>
-                  <TableHead className="text-right">Real Grocery Rev</TableHead>
+                  <TableHead className="text-right">Real Sect. Rev</TableHead>
                   <TableHead className="text-right">Plastic Wt Chg</TableHead>
                   <TableHead className="text-right">Nom. kg/$1k</TableHead>
-                  <TableHead className="text-right">Real Food kg/$1k</TableHead>
+                  <TableHead className="text-right">Real Sect. kg/$1k</TableHead>
                   <TableHead className="text-right">Virgin t / $1M EBIT</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {composite.cpg_real_decoupling.cpi_deflated_cpg_panel.map((r) => (
-                  <TableRow key={r.ticker}>
-                    <TableCell className="font-mono-tabular font-semibold text-slate-900">
-                      {r.ticker}
-                    </TableCell>
-                    <TableCell className="font-mono-tabular text-xs text-slate-600">
-                      {r.start_year}-{r.end_year}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {r.nominal_rev_chg_pct >= 0 ? "+" : ""}
-                      {r.nominal_rev_chg_pct.toFixed(1)}%
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {r.real_food_rev_chg_pct >= 0 ? "+" : ""}
-                      {r.real_food_rev_chg_pct.toFixed(1)}%
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {r.plastic_wt_chg_pct >= 0 ? "+" : ""}
-                      {r.plastic_wt_chg_pct.toFixed(1)}%
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular text-slate-600">
-                      {r.nominal_kg_per_1k_chg_pct >= 0 ? "+" : ""}
-                      {r.nominal_kg_per_1k_chg_pct.toFixed(1)}%
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-mono-tabular font-semibold ${
-                        r.real_food_kg_per_1k_chg_pct > 0 ? "text-amber-700" : "text-teal-700"
-                      }`}
-                    >
-                      {r.real_food_kg_per_1k_chg_pct >= 0 ? "+" : ""}
-                      {r.real_food_kg_per_1k_chg_pct.toFixed(1)}%
-                      {r.decoupling_sign_flipped_by_food_cpi ? " (flipped)" : ""}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {r.latest_virgin_t_per_1m_op_inc !== null
-                        ? r.latest_virgin_t_per_1m_op_inc.toFixed(1)
-                        : "-"}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {composite.cpg_real_decoupling.cpi_deflated_cpg_panel.map((r) => {
+                  const realRev = r.real_sector_rev_chg_pct ?? r.real_food_rev_chg_pct;
+                  const realKg = r.real_sector_kg_per_1k_chg_pct ?? r.real_food_kg_per_1k_chg_pct;
+                  const flipped = r.decoupling_sign_flipped_by_sector_cpi ?? r.decoupling_sign_flipped_by_food_cpi;
+                  return (
+                    <TableRow key={r.ticker}>
+                      <TableCell className="font-mono-tabular font-semibold text-slate-900">
+                        {r.ticker}
+                      </TableCell>
+                      <TableCell className="font-mono-tabular text-xs text-slate-600">
+                        {r.start_year}-{r.end_year}
+                      </TableCell>
+                      <TableCell className="text-xs text-slate-600">
+                        {r.sector_cpi_label ?? "Food at Home"}
+                      </TableCell>
+                      <TableCell className="text-right font-mono-tabular">
+                        {r.nominal_rev_chg_pct >= 0 ? "+" : ""}
+                        {r.nominal_rev_chg_pct.toFixed(1)}%
+                      </TableCell>
+                      <TableCell className="text-right font-mono-tabular">
+                        {realRev >= 0 ? "+" : ""}
+                        {realRev.toFixed(1)}%
+                      </TableCell>
+                      <TableCell className="text-right font-mono-tabular">
+                        {r.plastic_wt_chg_pct >= 0 ? "+" : ""}
+                        {r.plastic_wt_chg_pct.toFixed(1)}%
+                      </TableCell>
+                      <TableCell className="text-right font-mono-tabular text-slate-600">
+                        {r.nominal_kg_per_1k_chg_pct >= 0 ? "+" : ""}
+                        {r.nominal_kg_per_1k_chg_pct.toFixed(1)}%
+                      </TableCell>
+                      <TableCell
+                        className={`text-right font-mono-tabular font-semibold ${
+                          realKg > 0 ? "text-amber-700" : "text-teal-700"
+                        }`}
+                      >
+                        {realKg >= 0 ? "+" : ""}
+                        {realKg.toFixed(1)}%
+                        {flipped ? " (flipped)" : ""}
+                      </TableCell>
+                      <TableCell className="text-right font-mono-tabular">
+                        {r.latest_virgin_t_per_1m_op_inc !== null
+                          ? r.latest_virgin_t_per_1m_op_inc.toFixed(1)
+                          : "-"}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>

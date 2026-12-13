@@ -446,6 +446,59 @@ NET_INC_TAGS = [
     ("ifrs-full", "ProfitLoss"),
 ]
 
+DA_TAGS = [
+    ("us-gaap", "DepreciationDepletionAndAmortization"),
+    ("us-gaap", "DepreciationAndAmortization"),
+    ("us-gaap", "DepreciationAmortizationAndAccretionNet"),
+    ("us-gaap", "Depreciation"),
+    ("ifrs-full", "DepreciationAndAmortisationExpense"),
+]
+
+CAPEX_TAGS = [
+    ("us-gaap", "PaymentsToAcquirePropertyPlantAndEquipment"),
+    ("us-gaap", "PaymentsToAcquireProductiveAssets"),
+    ("us-gaap", "PaymentsToAcquireOtherProductiveAssets"),
+    ("us-gaap", "CapitalExpendituresIncurredButNotYetPaid"),
+    ("ifrs-full", "PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"),
+]
+
+DEBT_LT_TAGS = [
+    ("us-gaap", "LongTermDebtNoncurrent"),
+    ("us-gaap", "LongTermDebtAndCapitalLeaseObligations"),
+    ("us-gaap", "LongTermDebt"),
+    ("ifrs-full", "NoncurrentFinancialLiabilities"),
+]
+
+DEBT_ST_TAGS = [
+    ("us-gaap", "LongTermDebtCurrent"),
+    ("us-gaap", "ShortTermBorrowings"),
+    ("us-gaap", "DebtCurrent"),
+    ("us-gaap", "LongTermDebtAndCapitalLeaseObligationsCurrent"),
+    ("us-gaap", "CommercialPaper"),
+]
+
+EQUITY_TAGS = [
+    ("us-gaap", "StockholdersEquity"),
+    ("us-gaap", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+    ("ifrs-full", "Equity"),
+]
+
+CASH_TAGS = [
+    ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
+    ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),
+    ("ifrs-full", "CashAndCashEquivalents"),
+]
+
+TAX_TAGS = [
+    ("us-gaap", "IncomeTaxExpenseBenefit"),
+    ("ifrs-full", "IncomeTaxExpenseContinuingOperations"),
+]
+
+ASSETS_TAGS = [
+    ("us-gaap", "Assets"),
+    ("ifrs-full", "Assets"),
+]
+
 ANNUAL_FORMS = {"10-K", "10-K/A", "20-F", "20-F/A"}
 
 
@@ -500,6 +553,50 @@ def _extract_annual_series(
     return by_year
 
 
+def _extract_instant_series(
+    facts_root: Dict[str, Any],
+    tag_candidates: List[Tuple[str, str]],
+) -> Dict[int, Dict[str, Any]]:
+    by_year: Dict[int, Dict[str, Any]] = {}
+    for priority, (taxonomy, tag) in enumerate(tag_candidates):
+        node = facts_root.get(taxonomy, {}).get(tag)
+        if not node:
+            continue
+        usd_rows = node.get("units", {}).get("USD", [])
+        for item in usd_rows:
+            if item.get("form") not in ANNUAL_FORMS:
+                continue
+            end_s = item.get("end")
+            val = item.get("val")
+            filed = str(item.get("filed") or "")
+            if not end_s or val is None:
+                continue
+            try:
+                d_end = datetime.strptime(end_s, "%Y-%m-%d").date()
+            except ValueError:
+                continue
+            fy = d_end.year - 1 if d_end.month <= 2 else d_end.year
+            if not (2019 <= fy <= 2025):
+                continue
+
+            existing = by_year.get(fy)
+            cand = {
+                "value": float(val),
+                "filed": filed,
+                "end": end_s,
+                "form": item.get("form"),
+                "tag": f"{taxonomy}:{tag}",
+                "priority": priority,
+            }
+            if existing is None:
+                by_year[fy] = cand
+            elif cand["priority"] < existing["priority"] and cand["filed"] >= existing["filed"]:
+                by_year[fy] = cand
+            elif cand["priority"] == existing["priority"] and cand["filed"] > existing["filed"]:
+                by_year[fy] = cand
+    return by_year
+
+
 def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, Any]]:
     cik = meta["cik"]
     url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json"
@@ -513,6 +610,14 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
     pretax_map = _extract_annual_series(facts, PRETAX_TAGS)
     int_map = _extract_annual_series(facts, INTEREST_TAGS)
     ni_map = _extract_annual_series(facts, NET_INC_TAGS)
+    da_map = _extract_annual_series(facts, DA_TAGS)
+    capex_map = _extract_annual_series(facts, CAPEX_TAGS)
+    tax_map = _extract_annual_series(facts, TAX_TAGS)
+    debt_lt_map = _extract_instant_series(facts, DEBT_LT_TAGS)
+    debt_st_map = _extract_instant_series(facts, DEBT_ST_TAGS)
+    equity_map = _extract_instant_series(facts, EQUITY_TAGS)
+    cash_map = _extract_instant_series(facts, CASH_TAGS)
+    assets_map = _extract_instant_series(facts, ASSETS_TAGS)
 
     years = sorted(set(rev_map.keys()) | set(op_map.keys()) | set(pretax_map.keys()))
     annuals: List[Dict[str, Any]] = []
@@ -523,6 +628,15 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
         int_item = int_map.get(fy)
         cogs_item = cogs_map.get(fy)
         ni_item = ni_map.get(fy)
+        da_item = da_map.get(fy)
+        capex_item = capex_map.get(fy)
+        tax_item = tax_map.get(fy)
+        dlt_item = debt_lt_map.get(fy)
+        dst_item = debt_st_map.get(fy)
+        eq_item = equity_map.get(fy)
+        cash_item = cash_map.get(fy)
+        assets_item = assets_map.get(fy)
+
         rev = rev_item["value"] if rev_item else None
         cogs = cogs_item["value"] if cogs_item else None
         if op_item is not None:
@@ -537,6 +651,26 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
         ni = ni_item["value"] if ni_item else None
         if rev is None and op_inc is None:
             continue
+
+        da_val = da_item["value"] if da_item else None
+        capex_val = abs(capex_item["value"]) if capex_item else None
+        ebitda_val = (op_inc + da_val) if (op_inc is not None and da_val is not None) else None
+
+        tot_debt = (
+            (dlt_item["value"] if dlt_item else 0.0) + (dst_item["value"] if dst_item else 0.0)
+            if (dlt_item is not None or dst_item is not None)
+            else None
+        )
+        eq_val = eq_item["value"] if eq_item else None
+        cash_val = cash_item["value"] if cash_item else 0.0
+        assets_val = assets_item["value"] if assets_item else None
+
+        inv_cap = ((tot_debt or 0.0) + eq_val - cash_val) if eq_val is not None else None
+        if tax_item is not None and pretax_item is not None and pretax_item["value"] > 0:
+            etr = max(0.0, min(0.35, tax_item["value"] / pretax_item["value"]))
+        else:
+            etr = 0.21
+        nopat = (op_inc * (1.0 - etr)) if op_inc is not None else None
 
         anchor = rev_item or op_item or pretax_item
         gross_margin_pct = (
@@ -554,6 +688,31 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
             if (rev and ni is not None and rev > 0)
             else None
         )
+        ebitda_margin_pct = (
+            round((ebitda_val / rev) * 100.0, 2)
+            if (rev and ebitda_val is not None and rev > 0)
+            else None
+        )
+        da_pct_rev = (
+            round((da_val / rev) * 100.0, 2)
+            if (rev and da_val is not None and rev > 0)
+            else None
+        )
+        capex_pct_rev = (
+            round((capex_val / rev) * 100.0, 2)
+            if (rev and capex_val is not None and rev > 0)
+            else None
+        )
+        roic_pct = (
+            round((nopat / inv_cap) * 100.0, 2)
+            if (nopat is not None and inv_cap is not None and inv_cap > 0)
+            else None
+        )
+        roa_ebit_pct = (
+            round((op_inc / assets_val) * 100.0, 2)
+            if (op_inc is not None and assets_val is not None and assets_val > 0)
+            else None
+        )
         annuals.append(
             {
                 "fiscal_year": fy,
@@ -565,8 +724,21 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
                 "operating_income_usd": round(op_inc, 0) if op_inc is not None else None,
                 "operating_income_source": op_source,
                 "net_income_usd": round(ni, 0) if ni is not None else None,
+                "depreciation_amortization_usd": round(da_val, 0) if da_val is not None else None,
+                "ebitda_usd": round(ebitda_val, 0) if ebitda_val is not None else None,
+                "capex_usd": round(capex_val, 0) if capex_val is not None else None,
+                "total_debt_usd": round(tot_debt, 0) if tot_debt is not None else None,
+                "stockholders_equity_usd": round(eq_val, 0) if eq_val is not None else None,
+                "cash_usd": round(cash_val, 0) if cash_item is not None else None,
+                "invested_capital_usd": round(inv_cap, 0) if inv_cap is not None else None,
+                "total_assets_usd": round(assets_val, 0) if assets_val is not None else None,
                 "gross_margin_pct": gross_margin_pct,
                 "operating_margin_pct": op_margin_pct,
+                "ebitda_margin_pct": ebitda_margin_pct,
+                "da_pct_rev": da_pct_rev,
+                "capex_pct_rev": capex_pct_rev,
+                "roic_pct": roic_pct,
+                "roa_ebit_pct": roa_ebit_pct,
                 "net_margin_pct": net_margin_pct,
             }
         )

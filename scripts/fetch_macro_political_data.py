@@ -53,6 +53,9 @@ BLS_SERIES_META: Dict[str, Dict[str, str]] = {
     "WPU0561": {"name": "PPI: Domestic Crude Petroleum", "unit": "Index 1982=100"},
     "CUUR0000SA0": {"name": "CPI-U: All Items (US City Average, NSA)", "unit": "Index 1982-84=100"},
     "CUUR0000SAF11": {"name": "CPI-U: Food at Home (Grocery CPG Deflator, NSA)", "unit": "Index 1982-84=100"},
+    "CUUR0000SEFV": {"name": "CPI-U: Food Away From Home (Foodservice Deflator, NSA)", "unit": "Index 1982-84=100"},
+    "CUUR0000SACL1E": {"name": "CPI-U: Commodities Less Food and Energy (Core Goods, NSA)", "unit": "Index 1982-84=100"},
+    "CUUR0000SEGB": {"name": "CPI-U: Personal Care Products (Personal Care Deflator, NSA)", "unit": "Index 1982-84=100"},
 }
 
 
@@ -62,6 +65,7 @@ def _fetch_world_bank() -> Dict[str, Any]:
         "real_household_cons_2015_usd": ("USA", "NE.CON.PRVT.KD"),
         "population": ("USA;WLD", "SP.POP.TOTL"),
         "us_mfg_pct_gdp": ("USA", "NV.IND.MANF.ZS"),
+        "us_gdp_deflator_2020_base": ("USA", "NY.GDP.DEFL.ZS"),
     }
     out: Dict[str, Any] = {}
     for key, (countries, ind) in indicators.items():
@@ -210,6 +214,7 @@ def build_political_economy(
     census_pops: Dict[str, int],
     caa_schedules: Optional[Dict[str, Any]] = None,
     cpi_u_annual: Optional[Mapping[str, float]] = None,
+    gdp_deflator_annual: Optional[Mapping[str, float]] = None,
 ) -> Dict[str, Any]:
     us_pop = float(census_pops["United States"])
 
@@ -322,34 +327,45 @@ def build_political_economy(
     cpi25 = float((cpi_u_annual or {}).get("2025", 321.943))
     cpi_u_factor = cpi25 / cpi20
 
+    defl20 = float((gdp_deflator_annual or {}).get("2020", 100.0))
+    defl25 = float((gdp_deflator_annual or {}).get("2025", 122.3616))
+    gdp_defl_factor = defl25 / defl20
+
+    cpi_u_1978 = 65.2  # BLS CUUR0000SA0 1978 annual average
+    mi_real_1978_usd = 0.10 * (cpi_u_1978 / cpi25)
+    mi_equiv_2025_usd = 0.10 * (cpi25 / cpi_u_1978)
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "us_population_2024": int(us_pop),
         "epa_sc_ghg_2023": {
             "acquisition_method": "published_official_table",
-            "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 1.5%/2.0%/2.5% Discount Rates (2020 USD & BLS CPI-U 2025 USD)",
+            "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 1.5%/2.0%/2.5% Discount Rates (2020 USD & BEA/WDI GDP Deflator 2025 USD)",
             "source_url": "https://www.epa.gov/environmental-economics/scghg",
             "discount_rate_pct": 2.0,
             "dollar_year": 2020,
             "inflated_dollar_year": 2025,
+            "deflator_method": "World Bank / BEA US GDP Implicit Price Deflator (NY.GDP.DEFL.ZS)",
+            "gdp_deflator_2020_to_2025_factor": round(gdp_defl_factor, 6),
             "cpi_u_2020_to_2025_factor": round(cpi_u_factor, 6),
             "ghgrp_ch4_gwp100": 25.0,
             "methodology_note": (
-                "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). Gas-specific SC-CH4 multiplies physical CH4 tonnes "
-                "(ch4_co2e / 25) by SC-CH4 rather than multiplying CO2e by SC-CO2. 2020 USD values are inflated to 2025 USD "
-                "using BLS CPI-U (CUUR0000SA0)."
+                "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). At EPA's low 2.0% discount rate, CO2 multi-century "
+                "persistence places SC-CH4/SC-CO2 (~9.52x) well below GWP-100 (25x); higher discount rates increase "
+                "near-term methane's relative weight. Primary 2025-USD values follow EPA's standard GDP implicit price "
+                "deflator practice (NY.GDP.DEFL.ZS, 1.2236x); BLS CPI-U (1.2439x) is retained as sensitivity."
             ),
             "sc_co2_usd_per_mt": {"2020": 190, "2025": 210, "2030": 230},
             "sc_ch4_usd_per_mt": {"2020": 1600, "2025": 2000, "2030": 2400},
             "sc_co2_2025_usd_per_mt_by_discount_rate": {
-                "1.5%": {"usd_2020": 360, "usd_2025": round(360 * cpi_u_factor, 1)},
-                "2.0%": {"usd_2020": 210, "usd_2025": round(210 * cpi_u_factor, 1)},
-                "2.5%": {"usd_2020": 130, "usd_2025": round(130 * cpi_u_factor, 1)},
+                "1.5%": {"usd_2020": 360, "usd_2025": round(360 * gdp_defl_factor, 1), "usd_2025_cpiu": round(360 * cpi_u_factor, 1)},
+                "2.0%": {"usd_2020": 210, "usd_2025": round(210 * gdp_defl_factor, 1), "usd_2025_cpiu": round(210 * cpi_u_factor, 1)},
+                "2.5%": {"usd_2020": 130, "usd_2025": round(130 * gdp_defl_factor, 1), "usd_2025_cpiu": round(130 * cpi_u_factor, 1)},
             },
             "sc_ch4_2025_usd_per_mt_by_discount_rate": {
-                "1.5%": {"usd_2020": 2700, "usd_2025": round(2700 * cpi_u_factor, 1)},
-                "2.0%": {"usd_2020": 2000, "usd_2025": round(2000 * cpi_u_factor, 1)},
-                "2.5%": {"usd_2020": 1600, "usd_2025": round(1600 * cpi_u_factor, 1)},
+                "1.5%": {"usd_2020": 2700, "usd_2025": round(2700 * gdp_defl_factor, 1), "usd_2025_cpiu": round(2700 * cpi_u_factor, 1)},
+                "2.0%": {"usd_2020": 2000, "usd_2025": round(2000 * gdp_defl_factor, 1), "usd_2025_cpiu": round(2000 * cpi_u_factor, 1)},
+                "2.5%": {"usd_2020": 1600, "usd_2025": round(1600 * gdp_defl_factor, 1), "usd_2025_cpiu": round(1600 * cpi_u_factor, 1)},
             },
         },
         "us_deposit_systems": {
@@ -360,6 +376,15 @@ def build_political_economy(
                 "on_deposit_avg_recycling_pct": 64.0,
                 "non_deposit_avg_recycling_pct": 26.0,
                 "deposit_capture_multiple": 2.46,
+            },
+            "mi_real_deposit_erosion": {
+                "enacted_year": 1978,
+                "nominal_deposit_usd": 0.10,
+                "bls_cpiu_1978": cpi_u_1978,
+                "bls_cpiu_2025": round(cpi25, 3),
+                "real_value_in_1978_usd": round(mi_real_1978_usd, 4),
+                "equivalent_2025_usd": round(mi_equiv_2025_usd, 2),
+                "real_erosion_pct": round(((mi_real_1978_usd / 0.10) - 1.0) * 100.0, 1),
             },
             "total_population_millions": round(drs_pop / 1e6, 2),
             "us_population_share_pct": round((drs_pop / us_pop) * 100.0, 1),
@@ -437,6 +462,11 @@ def rebuild_unified_warehouse(
             "operating_income_usd": a["operating_income_usd"],
             "gross_margin_pct": a["gross_margin_pct"],
             "operating_margin_pct": a["operating_margin_pct"],
+            "ebitda_margin_pct": a.get("ebitda_margin_pct"),
+            "da_pct_rev": a.get("da_pct_rev"),
+            "capex_pct_rev": a.get("capex_pct_rev"),
+            "roic_pct": a.get("roic_pct"),
+            "roa_ebit_pct": a.get("roa_ebit_pct"),
         }
         for c in sec["companies"]
         for a in c["annuals"]
@@ -455,6 +485,11 @@ def rebuild_unified_warehouse(
             "operating_income_usd": a["operating_income_usd"],
             "gross_margin_pct": a["gross_margin_pct"],
             "operating_margin_pct": a["operating_margin_pct"],
+            "ebitda_margin_pct": a.get("ebitda_margin_pct"),
+            "da_pct_rev": a.get("da_pct_rev"),
+            "capex_pct_rev": a.get("capex_pct_rev"),
+            "roic_pct": a.get("roic_pct"),
+            "roa_ebit_pct": a.get("roa_ebit_pct"),
         }
         for c in downstream["sec_waste_operators"]["companies"]
         for a in c["annuals"]
@@ -735,6 +770,7 @@ def main() -> None:
         macro["census_2024_population"],
         caa_schedules,
         cpi_u_annual=macro["bls_series"]["CUUR0000SA0"]["annual"],
+        gdp_deflator_annual=macro["world_bank"]["us_gdp_deflator_2020_base"]["USA"],
     )
     composite = build_all_composite_metrics(
         emf, sec, epa_fac, rates, epa_fate, downstream, macro, policy, caa_schedules=caa_schedules

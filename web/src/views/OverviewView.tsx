@@ -61,10 +61,11 @@ function formatPVal(p: number | null | undefined): string {
 }
 
 const SHORT_CHAIN_LABELS: Record<string, string> = {
-  "National Waste & Landfill Giants (WM, RSG, WCN)": "Landfill\nGiants",
-  "Brand CPGs & Retailers": "Consumer\nBrands",
-  "Packaging Converters": "Packaging\nMakers",
-  "Northeast MRF & Collection Operator (CWST)": "NE Hauler\n& Sorting",
+  "National Waste & Landfill Giants (WM, RSG, WCN)": "Big-3\nWaste",
+  "Branded CPGs (ex-Retail)": "Brand\nCPGs",
+  "Packaging Converters": "Converters",
+  "General Retailers (WMT, TGT)": "Retailers",
+  "Northeast MRF-Exposed Roll-Up (CWST, n=1)": "CWST\n(n=1)",
 };
 
 function VerifyLink({
@@ -101,7 +102,7 @@ export function OverviewView({
   onNavigate,
 }: OverviewViewProps) {
   const [act1Mode, setAct1Mode] = useState<"per-gdp" | "tons">("per-gdp");
-  const [act2Deflator, setAct2Deflator] = useState<"cpiu" | "food">("food");
+  const [act2Deflator, setAct2Deflator] = useState<"sector" | "cpiu" | "food">("sector");
   const [act5Schedule, setAct5Schedule] = useState<
     "california_2027" | "colorado_2027" | "oregon_2027" | "oregon_2027_base"
   >("california_2027");
@@ -131,8 +132,13 @@ export function OverviewView({
   const brandOnly = cpgDecouple.consistent_2018_2025.brands_and_retailers_only;
   const nrel = downstream.published_benchmarks.nrel_landfilled_plastics_2022;
   const trp = downstream.published_benchmarks.trp_residential_capture_2024;
-  const wasteGiantsMargin = ledger.value_chain_margins[0]?.median_op_margin_pct ?? 18.06;
-  const converterMargin = ledger.value_chain_margins[3]?.median_op_margin_pct ?? 9.29;
+  const big3Tier = ledger.value_chain_margins.find((m) => m.layer.includes("Waste & Landfill"));
+  const convTier = ledger.value_chain_margins.find((m) => m.layer === "Packaging Converters");
+  const brandTier = ledger.value_chain_margins.find((m) => m.layer.includes("Branded CPGs"));
+  const retailTier = ledger.value_chain_margins.find((m) => m.layer.includes("General Retailers"));
+  const cwstTier = ledger.value_chain_margins.find((m) => m.layer.includes("CWST"));
+  const wasteGiantsMargin = big3Tier?.median_op_margin_pct ?? 18.06;
+  const converterMargin = convTier?.median_op_margin_pct ?? 9.29;
   const tenCentAvg = policySummary.deposit_vs_non_deposit.ten_cent_states_avg_2025_pct ?? 83.0;
   const tenCentExCtAvg = policySummary.deposit_vs_non_deposit.ten_cent_ex_ct_avg_2025_pct ?? 78.5;
   const nonDepositAvg = policySummary.deposit_vs_non_deposit.non_deposit_avg_pct;
@@ -140,22 +146,36 @@ export function OverviewView({
   const erefNomChg = ledger.municipal_and_material_loss.eref_tip_fee_nominal_chg_2018_2024_pct;
   const erefRealChg = ledger.municipal_and_material_loss.eref_tip_fee_real_cpiu_chg_2018_2024_pct;
 
-  // Act 1 Chart: Paper vs Plastic Landfilled (Normalized per $1B Real GDP OR Total Million Tons)
+  // Act 1 Chart: Proportional calendar-year axis (1960-2018)
   const act1Option = useMemo(() => {
-    const years = macro.yearly_series.map((r) => String(r.year));
     const isPerGdp = act1Mode === "per-gdp";
     const paperData = isPerGdp
-      ? macro.yearly_series.map((r) => r.paper_lf_t_per_bn_gdp)
-      : (paperFate?.by_year ?? []).map((r) => Number((r.landfilled_kt / 1000).toFixed(2)));
+      ? macro.yearly_series.map((r) => [r.year, r.paper_lf_t_per_bn_gdp])
+      : (paperFate?.by_year ?? []).map((r) => [r.year, Number((r.landfilled_kt / 1000).toFixed(2))]);
     const plasticData = isPerGdp
-      ? macro.yearly_series.map((r) => r.plastic_lf_t_per_bn_gdp)
-      : (plasticFate?.by_year ?? []).map((r) => Number((r.landfilled_kt / 1000).toFixed(2)));
+      ? macro.yearly_series.map((r) => [r.year, r.plastic_lf_t_per_bn_gdp])
+      : (plasticFate?.by_year ?? []).map((r) => [r.year, Number((r.landfilled_kt / 1000).toFixed(2))]);
 
     return {
-      tooltip: { trigger: "axis" },
+      tooltip: {
+        trigger: "axis",
+        formatter: (params: Array<{ seriesName: string; data: [number, number] }>) => {
+          const yr = params[0]?.data?.[0] ?? "";
+          const lines = params.map(
+            (p) => `${p.seriesName}: ${isPerGdp ? `${p.data[1].toLocaleString()} t` : `${p.data[1]}M t`}`
+          );
+          return `<div class="text-xs font-medium">${yr}</div>${lines.join("<br/>")}`;
+        },
+      },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 16, right: 16, top: 82, bottom: 26, containLabel: true },
-      xAxis: { type: "category", data: years },
+      grid: { left: 16, right: 20, top: 82, bottom: 26, containLabel: true },
+      xAxis: {
+        type: "value",
+        min: 1960,
+        max: 2018,
+        interval: 10,
+        axisLabel: { formatter: (v: number) => String(Math.round(v)) },
+      },
       yAxis: {
         type: "value",
         name: isPerGdp ? "Tons / $1B GDP" : "Million short tons",
@@ -168,7 +188,8 @@ export function OverviewView({
         {
           name: "Paperboard Landfilled",
           type: "line",
-          smooth: true,
+          smooth: false,
+          symbolSize: 6,
           data: paperData,
           itemStyle: { color: "#0F766E" },
           lineStyle: { width: 2.5 },
@@ -176,7 +197,8 @@ export function OverviewView({
         {
           name: "Plastic Landfilled",
           type: "line",
-          smooth: true,
+          smooth: false,
+          symbolSize: 6,
           data: plasticData,
           itemStyle: { color: "#B45309" },
           lineStyle: { width: 2.5 },
@@ -185,20 +207,17 @@ export function OverviewView({
     };
   }, [macro.yearly_series, paperFate, plasticFate, act1Mode]);
 
-  // Act 2 Chart: Nominal vs Real (CPI-deflated) CPG Plastic Intensity Change
+  // Act 2 Chart: Nominal vs CPI-deflated CPG Plastic Intensity Change
   const act2Option = useMemo(() => {
-    const rows = [...cpgDecouple.cpi_deflated_cpg_panel].sort(
-      (a, b) =>
-        (act2Deflator === "food"
-          ? b.real_food_kg_per_1k_chg_pct
-          : b.real_cpiu_kg_per_1k_chg_pct) -
-        (act2Deflator === "food"
-          ? a.real_food_kg_per_1k_chg_pct
-          : a.real_cpiu_kg_per_1k_chg_pct)
-    );
-    const realVals = rows.map((r) =>
-      act2Deflator === "food" ? r.real_food_kg_per_1k_chg_pct : r.real_cpiu_kg_per_1k_chg_pct
-    );
+    const getReal = (r: (typeof cpgDecouple.cpi_deflated_cpg_panel)[number]) => {
+      if (act2Deflator === "sector") {
+        return r.real_sector_kg_per_1k_chg_pct ?? r.real_food_kg_per_1k_chg_pct;
+      }
+      if (act2Deflator === "food") return r.real_food_kg_per_1k_chg_pct;
+      return r.real_cpiu_kg_per_1k_chg_pct;
+    };
+    const rows = [...cpgDecouple.cpi_deflated_cpg_panel].sort((a, b) => getReal(b) - getReal(a));
+    const realVals = rows.map(getReal);
 
     return {
       tooltip: {
@@ -235,9 +254,11 @@ export function OverviewView({
         },
         {
           name:
-            act2Deflator === "food"
-              ? "After Grocery Inflation (Teal=Cut, Amber=Rose)"
-              : "After CPI Inflation (Teal=Cut, Amber=Rose)",
+            act2Deflator === "sector"
+              ? "After Sector CPI (Teal=Cut, Amber=Rose)"
+              : act2Deflator === "food"
+                ? "After Grocery Inflation (Teal=Cut, Amber=Rose)"
+                : "After CPI-U Inflation (Teal=Cut, Amber=Rose)",
           type: "bar",
           itemStyle: { color: "#0F766E", borderRadius: [2, 2, 2, 2] },
           data: realVals.map((val) => ({
@@ -252,17 +273,20 @@ export function OverviewView({
     };
   }, [cpgDecouple.cpi_deflated_cpg_panel, act2Deflator]);
 
-  // Act 3 Left: FY2025 SEC Operating Margin Stack Across Value Chain
+  // Act 3 Left: FY2025 SEC 5-Tier EBIT Margin vs ROIC
   const act3MarginOption = useMemo(() => {
     const items = ledger.value_chain_margins;
     return {
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
-        formatter: (params: Array<{ name: string; value: number }>) =>
-          `${params[0]?.name}: ${params[0]?.value?.toFixed(1)}% operating margin`,
+        formatter: (params: Array<{ seriesName: string; name: string; value: number }>) => {
+          const lines = params.map((p) => `${p.seriesName}: ${p.value.toFixed(1)}%`);
+          return `<div class="text-xs font-medium">${params[0]?.name?.replace(/\n/g, " ") ?? ""}</div>${lines.join("<br/>")}`;
+        },
       },
-      grid: { left: 16, right: 16, top: 20, bottom: 38, containLabel: true },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 10 } },
+      grid: { left: 16, right: 16, top: 38, bottom: 38, containLabel: true },
       xAxis: {
         type: "category",
         data: items.map((i) => SHORT_CHAIN_LABELS[i.layer] ?? i.layer),
@@ -274,13 +298,18 @@ export function OverviewView({
       },
       series: [
         {
-          name: "Median Operating Margin",
+          name: "EBIT Margin (%)",
           type: "bar",
-          barWidth: "48%",
-          data: items.map((i, idx) => ({
-            value: i.median_op_margin_pct,
+          data: items.map((i) => i.median_op_margin_pct),
+          itemStyle: { color: "#94A3B8", borderRadius: [2, 2, 0, 0] },
+        },
+        {
+          name: "ROIC (%)",
+          type: "bar",
+          data: items.map((i) => ({
+            value: i.median_roic_pct ?? 0,
             itemStyle: {
-              color: idx === 0 ? "#0F766E" : idx === 1 ? "#B45309" : "#64748B",
+              color: i.layer.includes("CWST") ? "#B45309" : "#0F766E",
               borderRadius: [2, 2, 0, 0],
             },
           })),
@@ -430,9 +459,11 @@ export function OverviewView({
   const signedFlippedCount = useMemo(
     () =>
       cpgDecouple.cpi_deflated_cpg_panel.filter((r) =>
-        act2Deflator === "food"
-          ? r.decoupling_sign_flipped_by_food_cpi
-          : r.decoupling_sign_flipped_by_cpiu
+        act2Deflator === "sector"
+          ? (r.decoupling_sign_flipped_by_sector_cpi ?? r.decoupling_sign_flipped_by_food_cpi)
+          : act2Deflator === "food"
+            ? r.decoupling_sign_flipped_by_food_cpi
+            : r.decoupling_sign_flipped_by_cpiu
       ).length,
     [cpgDecouple.cpi_deflated_cpg_panel, act2Deflator]
   );
@@ -487,12 +518,12 @@ export function OverviewView({
         "92c of every $1 funds collection & MRFs; steepest recyclability spread ($0.18 PET to $2.09 EPS foodservice)",
     },
     oregon_2027: {
-      title: `Oregon 2027 net fees cut PE film to $${orLdpeFinalRow ? orLdpeFinalRow.rate_usd_per_lb.toFixed(2) : "0.12"}/lb, yet PLA still pays ${orPlaFinalRow?.epr_to_carbon_value_ratio ? `${orPlaFinalRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "1.56x"} mfg carbon cost`,
+      title: `Oregon 2027 net fees cut PE film to $${orLdpeFinalRow ? orLdpeFinalRow.rate_usd_per_lb.toFixed(2) : "0.12"}/lb, yet rigid PLA still pays ${orPlaFinalRow?.epr_to_carbon_value_ratio ? `${orPlaFinalRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "1.40x"} mfg carbon cost`,
       subtitle:
         "Final 2027 invoiced rates after $80M reserve drawdown (Aluminum -$0.09/lb, Clear HDPE -$0.04/lb credits)",
     },
     oregon_2027_base: {
-      title: `Oregon 2027 pre-reserve base rates tax PLA at $0.89/lb (${orPlaBaseRow?.epr_to_carbon_value_ratio ? `${orPlaBaseRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "2.78x"} mfg carbon cost)`,
+      title: `Oregon 2027 pre-reserve base rates tax rigid PLA at $${orPlaBaseRow ? orPlaBaseRow.rate_usd_per_lb.toFixed(2) : "0.81"}/lb (${orPlaBaseRow?.epr_to_carbon_value_ratio ? `${orPlaBaseRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "2.57x"} mfg carbon cost)`,
       subtitle: "Underlying steady-state cost allocation before one-time ~$80M reserve credit",
     },
   };
@@ -609,22 +640,25 @@ export function OverviewView({
         </div>
 
         <Card>
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <CardTitle>
-                In real dollars, Coca-Cola, Starbucks, and Target used more plastic per sale, not less
-              </CardTitle>
-              <CardDescription>
-                % change in plastic weight per $1,000 revenue (SEC 10-K + EMF 2026) before vs after firm-window US BLS inflation adjustment
-              </CardDescription>
-            </div>
-            <Tabs value={act2Deflator} onValueChange={(v) => setAct2Deflator(v as "cpiu" | "food")}>
-              <TabsList className="border-b-0">
-                <TabsTrigger value="food">Grocery CPI (firm window)</TabsTrigger>
-                <TabsTrigger value="cpiu">Overall CPI-U (firm window)</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </CardHeader>
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <CardTitle>
+                  {act2Deflator === "sector"
+                    ? "Under sector-matched inflation, Coca-Cola, Starbucks & McCormick used more plastic per sale"
+                    : "In CPI-U / Grocery dollars, 4 of 9 major brands used more plastic per sale, not less"}
+                </CardTitle>
+                <CardDescription>
+                  % change in plastic weight per $1,000 revenue (SEC 10-K + EMF 2026) before vs after firm-window US BLS inflation adjustment
+                </CardDescription>
+              </div>
+              <Tabs value={act2Deflator} onValueChange={(v) => setAct2Deflator(v as "sector" | "cpiu" | "food")}>
+                <TabsList className="border-b-0">
+                  <TabsTrigger value="sector">Sector CPI</TabsTrigger>
+                  <TabsTrigger value="cpiu">CPI-U</TabsTrigger>
+                  <TabsTrigger value="food">Grocery CPI</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </CardHeader>
           <CardContent>
             <EChart
               option={act2Option}
@@ -650,15 +684,15 @@ export function OverviewView({
             Why landfills earn 18% margins while recycling sorting plants lose money on every ton
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            In FY2025 SEC 10-K filings, national landfill operators (WM, Republic Services, Waste Connections) earned nearly double the operating margin of the factories that make bottles and boxes ({wasteGiantsMargin.toFixed(1)}% vs {converterMargin.toFixed(1)}%), and five times a Northeast recycling-heavy hauler (Casella at 3.5%). Landfill gate fees rose {erefNomChg.toFixed(1)}% nominally from 2018 to 2024 ($52.62 to $62.28/short ton national average, or {erefRealChg.toFixed(1)}% real in CPI-U terms, vs ~$84/t in the Northeast), while MRF resale revenue tracks spot recovered paper (r = {mrfCorr.correlations.r_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, {formatPVal(mrfCorr.correlations.p_mrf_net_vs_wastepaper_wpu0912)}; first-diff r = {mrfCorr.correlations.r_diff_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, n = {mrfCorr.correlations.quarter_count} quarters) and resin (r = {mrfCorr.correlations.r_mrf_net_vs_plastic_resin_wpu066?.toFixed(2)}), sinking to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton against ~$90 sorting costs in late 2025.
+            In FY2025 SEC 10-K filings, national landfill operators (WM, Republic Services, Waste Connections) earn {wasteGiantsMargin.toFixed(1)}% EBIT and {(big3Tier?.median_ebitda_margin_pct ?? 30.8).toFixed(1)}% EBITDA margins on heavy CapEx intensity, delivering {(big3Tier?.median_roic_pct ?? 10.4).toFixed(1)}% ROIC vs {(convTier?.median_roic_pct ?? 7.3).toFixed(1)}% for packaging converters ({converterMargin.toFixed(1)}% EBIT), {(brandTier?.median_roic_pct ?? 12.3).toFixed(1)}% for asset-light branded CPGs, and {(retailTier?.median_roic_pct ?? 16.2).toFixed(1)}% for retailers (vs {(cwstTier?.median_roic_pct ?? 1.6).toFixed(1)}% ROIC at NE roll-up Casella with 16.7% D&amp;A). Landfill gate fees rose {erefNomChg.toFixed(1)}% nominally from 2018 to 2024 ({erefRealChg.toFixed(1)}% real in CPI-U terms), while MRF resale revenue tracks spot recovered paper (r = {mrfCorr.correlations.r_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, {formatPVal(mrfCorr.correlations.p_mrf_net_vs_wastepaper_wpu0912)}; ex-2023-gap first-diff r = {mrfCorr.correlations.r_diff_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, n = {mrfCorr.correlations.diff_pair_count_ex_2023_gap ?? 10}), sinking to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton against ~$90 sorting costs in late 2025.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <Card>
             <CardHeader>
-              <CardTitle>Landfill giants out-earn every packaging maker and sorting plant</CardTitle>
-              <CardDescription>FY2025 median GAAP operating profit margin across the chain (SEC 10-K)</CardDescription>
+              <CardTitle>Landfills beat converters on both cash margin (30.8% EBITDA) &amp; ROIC (10.4% vs 7.3%)</CardTitle>
+              <CardDescription>FY2025 median EBIT margin &amp; ROIC across 5 separated SEC cohorts (26 filers)</CardDescription>
             </CardHeader>
             <CardContent>
               <EChart
@@ -725,7 +759,7 @@ export function OverviewView({
             <CardHeader>
               <CardTitle>Who holds the profits vs who holds the unpriced public bill?</CardTitle>
               <CardDescription>
-                2025 USD SC-GHG at 2.0% (${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "261"}/t CO2, ${formatCompactNumber(ledger.sc_ghg_2025_usd_basis?.sc_ch4_2025_usd_per_mt ?? 2488)}/t CH4; gas-specific CH4 avoids a {ledger.downstream_landfills.naive_overstatement_multiple}x overstatement)
+                2025 USD SC-GHG at 2.0% via GDP deflator (${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "257"}/t CO2, ${formatCompactNumber(ledger.sc_ghg_2025_usd_basis?.sc_ch4_2025_usd_per_mt ?? 2447)}/t CH4; avoids {ledger.downstream_landfills.naive_overstatement_multiple}x CO2e overstatement)
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -741,7 +775,7 @@ export function OverviewView({
                   <TableRow>
                     <TableCell className="whitespace-normal">
                       <div className="font-medium text-slate-900">Matched SEC Converter Plants ({ledger.upstream_plants.matched_converter_facility_count} sites)</div>
-                      <div className="text-[11px] text-slate-500">{ledger.upstream_plants.matched_converter_fossil_mmt}M t fossil CO2e @ ${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "261"}/t (2025 USD)</div>
+                      <div className="text-[11px] text-slate-500">{ledger.upstream_plants.matched_converter_fossil_mmt}M t Scope 1 CO2e @ ${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "257"}/t (2025 USD)</div>
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">
                       ${ledger.upstream_plants.matched_converter_externality_2025_usd_b.toFixed(1)}B

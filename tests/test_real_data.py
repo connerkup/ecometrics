@@ -210,10 +210,21 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert 1990 in owid_usa and owid_usa[1990]["consumption_co2_mt"] is not None
     assert 2023 in owid_usa and owid_usa[2023]["consumption_co2_mt"] is not None
 
-    # BLS 20-year coverage (2006-2025) across all 6 series
-    for sid in ("WPU066", "WPU0912", "WPU091503", "WPU0561", "CUUR0000SA0", "CUUR0000SAF11"):
+    # BLS 20-year coverage (2006-2025) across all 9 series (including sector CPI deflators)
+    for sid in (
+        "WPU066",
+        "WPU0912",
+        "WPU091503",
+        "WPU0561",
+        "CUUR0000SA0",
+        "CUUR0000SAF11",
+        "CUUR0000SEFV",
+        "CUUR0000SACL1E",
+        "CUUR0000SEGB",
+    ):
         assert sid in macro["bls_series"]
         assert macro["bls_series"][sid]["observation_count"] >= 200
+    assert "us_gdp_deflator_2020_base" in macro["world_bank"]
 
     # Census 2024 population coverage for Bottle Bills (10 states) and EPR (7 states)
     drs = policy["us_deposit_systems"]
@@ -225,10 +236,11 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert {b["state_abbr"] for b in epr["non_epr_comparison_benchmarks"]} == {"TX", "FL", "PA", "OH"}
     assert set(policy["epa_sc_ghg_2023"]["sc_co2_2025_usd_per_mt_by_discount_rate"].keys()) == {"1.5%", "2.0%", "2.5%"}
 
-    # Verify Kronmal ratio-vs-ratio correlations removed from macro decoupling
+    # Verify Kronmal ratio-vs-ratio correlations removed & OLS elasticities present in macro decoupling
     for mat_row in comp["macro_decoupling"]["windows"]["1980-2018"]["materials"]:
         assert "r_gen_intensity_vs_us_co2_intensity" not in mat_row
         assert "r_lf_intensity_vs_world_co2_intensity" not in mat_row
+        assert mat_row["e_lf_gdp_ols"] is not None
 
     # Verify normalized metrics directly from political_economy.py
     cpg_panel = compute_cpg_real_decoupling_panel(emf, sec, macro, rates)
@@ -240,10 +252,15 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert len(by_t) == 9 and "MKC" in by_t
     for t in ("KO", "SBUX", "TGT"):
         assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] > 0.0
+    for t in ("KO", "SBUX", "MKC"):
+        assert by_t[t]["decoupling_sign_flipped_by_sector_cpi"] is True
+    assert by_t["TGT"]["decoupling_sign_flipped_by_sector_cpi"] is False
     for t in ("CL", "PEP"):
         assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] < 0.0
 
     ext = compute_externality_ledger(sec, epa_fac, econ, policy, macro_context=macro)
+    assert len(ext["value_chain_margins"]) == 5
+    assert all(m["median_roic_pct"] is not None and m["median_capex_pct_rev"] is not None for m in ext["value_chain_margins"])
     assert ext["upstream_plants"]["matched_converter_facility_count"] == 81
     assert ext["upstream_plants"]["active_facility_count"] == 305
     assert "externality_to_converter_profit_ratio" not in ext["upstream_plants"]
@@ -257,12 +274,19 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
 
     mrf = compute_mrf_macro_correlations(econ, macro)
     assert mrf["correlations"]["quarter_count"] == 12
+    assert mrf["correlations"]["diff_pair_count_ex_2023_gap"] == 10
+    assert mrf["correlations"]["diff_pair_count_strictly_adjacent"] == 6
     assert mrf["correlations"]["r_mrf_net_vs_wastepaper_wpu0912"] is not None
     assert mrf["correlations"]["p_mrf_net_vs_wastepaper_wpu0912"] < 0.001
     assert mrf["correlations"]["r_diff_mrf_net_vs_wastepaper_wpu0912"] is not None
 
     pig_scheds = comp["pigouvian_and_bale_ratios"]["polymer_pigouvian_by_schedule"]
     assert set(pig_scheds.keys()) == {"california_2027", "colorado_2027", "oregon_2027", "oregon_2027_base"}
+    assert len(pig_scheds["oregon_2027"]) == 8
+    or_pla_rigid = next(r for r in pig_scheds["oregon_2027"] if r["polymer"] == "Compostable PLA (Rigid)")
+    or_pla_film = next(r for r in pig_scheds["oregon_2027"] if r["polymer"] == "Compostable PLA (Film)")
+    assert or_pla_rigid["rate_usd_per_lb"] == 0.44
+    assert or_pla_film["rate_usd_per_lb"] == 0.56
     or_ldpe = next(r for r in pig_scheds["oregon_2027"] if "LDPE" in r["polymer"])
     assert or_ldpe["rate_usd_per_lb"] == 0.12
     assert or_ldpe["epr_to_bale_value_ratio"] < 4.0

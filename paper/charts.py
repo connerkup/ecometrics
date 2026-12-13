@@ -41,7 +41,7 @@ def _svg_open(width: int, height: int, aria_label: str) -> str:
 
 
 def build_fig1_macro_split(composite: Mapping[str, Any]) -> str:
-    """Fig 1: Paperboard vs. Plastic Landfilled per $1B Constant-2015 GDP (1960-2018)."""
+    """Fig 1: Paperboard vs. Plastic Landfilled per $1B Constant-2015 GDP (1960-2018, linear axis)."""
     series = composite["macro_decoupling"]["yearly_series"]
     summary = composite["macro_decoupling"]["summary"]
     w, h = 720, 320
@@ -52,9 +52,10 @@ def build_fig1_macro_split(composite: Mapping[str, Any]) -> str:
     paper = [float(r["paper_lf_t_per_bn_gdp"]) for r in series]
     plastic = [float(r["plastic_lf_t_per_bn_gdp"]) for r in series]
     y_max = 3600.0
+    yr_min, yr_max = 1960.0, 2018.0
 
-    def x_pos(i: int) -> float:
-        return pad_l + (i / max(1, len(years) - 1)) * pw
+    def x_pos_yr(yr: int) -> float:
+        return pad_l + ((float(yr) - yr_min) / (yr_max - yr_min)) * pw
 
     def y_pos(v: float) -> float:
         return pad_t + ph - (v / y_max) * ph
@@ -68,56 +69,60 @@ def build_fig1_macro_split(composite: Mapping[str, Any]) -> str:
         lbl = "0" if tick == 0 else f"{tick:,}"
         parts.append(f'<text x="{pad_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-size="10" fill="{SLATE_MUTED}">{lbl}</text>')
 
-    parts.append(f'<text x="{pad_l}" y="{pad_t - 16}" font-size="10" font-weight="600" fill="{SLATE_MUTED}">SHORT TONS LANDFILLED / $1B CONSTANT-2015 USD GDP</text>')
+    parts.append(f'<text x="{pad_l}" y="{pad_t - 16}" font-size="10" font-weight="600" fill="{SLATE_MUTED}">SHORT TONS LANDFILLED / $1B CONSTANT-2015 USD GDP (PROPORTIONAL TIME AXIS)</text>')
 
-    # X axis baseline and year labels
+    # X axis baseline and proportional tick marks
     parts.append(f'<line x1="{pad_l}" y1="{pad_t + ph}" x2="{w - pad_r}" y2="{pad_t + ph}" stroke="{SLATE_LIGHT}" stroke-width="1"/>')
-    for i, yr in enumerate(years):
-        xx = x_pos(i)
-        parts.append(f'<line x1="{xx:.1f}" y1="{pad_t + ph}" x2="{xx:.1f}" y2="{pad_t + ph + 4}" stroke="{SLATE_LIGHT}" stroke-width="1"/>')
-        parts.append(f'<text x="{xx:.1f}" y="{pad_t + ph + 18}" text-anchor="middle" font-size="10" fill="{SLATE_TEXT}">{yr}</text>')
+    labeled_years = {1960, 1970, 1980, 1990, 2000, 2010, 2018}
+    for yr in sorted(labeled_years | set(years)):
+        xx = x_pos_yr(yr)
+        tick_h = 5 if yr in labeled_years else 3
+        parts.append(f'<line x1="{xx:.1f}" y1="{pad_t + ph}" x2="{xx:.1f}" y2="{pad_t + ph + tick_h}" stroke="{SLATE_LIGHT}" stroke-width="1"/>')
+        if yr in labeled_years:
+            parts.append(f'<text x="{xx:.1f}" y="{pad_t + ph + 18}" text-anchor="middle" font-size="10" fill="{SLATE_TEXT}">{yr}</text>')
 
-    # 1980 peak marker line (index of 1980)
-    idx_1980 = years.index(1980)
-    x80 = x_pos(idx_1980)
+    # 1980 peak marker line
+    x80 = x_pos_yr(1980)
     parts.append(f'<line x1="{x80:.1f}" y1="{pad_t}" x2="{x80:.1f}" y2="{pad_t + ph}" stroke="{SLATE_LIGHT}" stroke-width="1" stroke-dasharray="3,3"/>')
     parts.append(f'<text x="{x80 + 5:.1f}" y="{pad_t + 12}" font-size="9.5" fill="{SLATE_MUTED}">1980 landfill peak</text>')
 
-    # Polylines
-    pap_pts = " ".join(f"{x_pos(i):.1f},{y_pos(v):.1f}" for i, v in enumerate(paper))
-    pla_pts = " ".join(f"{x_pos(i):.1f},{y_pos(v):.1f}" for i, v in enumerate(plastic))
+    # Polylines plotted at exact calendar-year coordinates
+    pap_pts = " ".join(f"{x_pos_yr(yr):.1f},{y_pos(v):.1f}" for yr, v in zip(years, paper))
+    pla_pts = " ".join(f"{x_pos_yr(yr):.1f},{y_pos(v):.1f}" for yr, v in zip(years, plastic))
     parts.append(f'<polyline fill="none" stroke="{TEAL}" stroke-width="2.4" points="{pap_pts}"/>')
     parts.append(f'<polyline fill="none" stroke="{AMBER}" stroke-width="2.4" points="{pla_pts}"/>')
 
     # Points & end annotations
-    for i, v in enumerate(paper):
-        parts.append(f'<circle cx="{x_pos(i):.1f}" cy="{y_pos(v):.1f}" r="3" fill="{TEAL}"/>')
-    for i, v in enumerate(plastic):
-        parts.append(f'<circle cx="{x_pos(i):.1f}" cy="{y_pos(v):.1f}" r="3" fill="{AMBER}"/>')
+    for yr, v in zip(years, paper):
+        parts.append(f'<circle cx="{x_pos_yr(yr):.1f}" cy="{y_pos(v):.1f}" r="2.8" fill="{TEAL}"/>')
+    for yr, v in zip(years, plastic):
+        parts.append(f'<circle cx="{x_pos_yr(yr):.1f}" cy="{y_pos(v):.1f}" r="2.8" fill="{AMBER}"/>')
 
-    x_end = x_pos(len(years) - 1)
+    x_end = x_pos_yr(years[-1])
     y_pap_end = y_pos(paper[-1])
     y_pla_end = y_pos(plastic[-1])
     pap_chg = summary["paper_lf_per_gdp_1980_2018_chg_pct"]
     pla_chg = summary["plastic_lf_per_gdp_1980_2018_chg_pct"]
-    parts.append(f'<text x="{x_end - 8:.1f}" y="{y_pap_end + 14:.1f}" text-anchor="end" font-size="10" font-weight="600" fill="{TEAL}">Paperboard: {paper[-1]:.0f} t ({pap_chg:+.1f}% vs 1980)</text>')
-    parts.append(f'<text x="{x_end - 8:.1f}" y="{y_pla_end - 9:.1f}" text-anchor="end" font-size="10" font-weight="600" fill="{AMBER}">Plastic: {plastic[-1]:.0f} t ({pla_chg:+.1f}% vs 1980)</text>')
+    y_pla_lbl = y_pos(1120.0)
+    parts.append(f'<line x1="{x_end:.1f}" y1="{y_pla_end:.1f}" x2="{x_end:.1f}" y2="{y_pla_lbl + 4:.1f}" stroke="{AMBER}" stroke-width="0.9" stroke-dasharray="2,2"/>')
+    parts.append(f'<text x="{x_end - 4:.1f}" y="{y_pla_lbl:.1f}" text-anchor="end" font-size="9.8" font-weight="600" fill="{AMBER}">Plastic: {plastic[-1]:.0f} t ({pla_chg:+.1f}% vs 1980)</text>')
+    parts.append(f'<text x="{x_end - 4:.1f}" y="{y_pap_end + 15:.1f}" text-anchor="end" font-size="9.8" font-weight="600" fill="{TEAL}">Paperboard: {paper[-1]:.0f} t ({pap_chg:+.1f}% vs 1980)</text>')
 
     # Legend top-right
-    parts.append(f'<rect x="{w - 260}" y="12" width="10" height="3" fill="{TEAL}"/>')
-    parts.append(f'<text x="{w - 245}" y="17" font-size="10" fill="{SLATE_TEXT}">Paperboard</text>')
-    parts.append(f'<rect x="{w - 155}" y="12" width="10" height="3" fill="{AMBER}"/>')
-    parts.append(f'<text x="{w - 140}" y="17" font-size="10" fill="{SLATE_TEXT}">Plastic</text>')
+    parts.append(f'<rect x="{w - 220}" y="12" width="10" height="3" fill="{TEAL}"/>')
+    parts.append(f'<text x="{w - 205}" y="17" font-size="10" fill="{SLATE_TEXT}">Paperboard</text>')
+    parts.append(f'<rect x="{w - 125}" y="12" width="10" height="3" fill="{AMBER}"/>')
+    parts.append(f'<text x="{w - 110}" y="17" font-size="10" fill="{SLATE_TEXT}">Plastic</text>')
 
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def build_fig2_cpg_cpi_decoupling(composite: Mapping[str, Any]) -> str:
-    """Fig 2: Nominal vs. BLS Grocery-CPI Deflated Packaging Intensity across 9 US CPGs."""
+    """Fig 2: Nominal vs. Sector-Matched BLS CPI Deflated Packaging Intensity across 9 US CPGs."""
     panel = sorted(
         composite["cpg_real_decoupling"]["cpi_deflated_cpg_panel"],
-        key=lambda r: float(r["real_food_kg_per_1k_chg_pct"]),
+        key=lambda r: float(r.get("real_sector_kg_per_1k_chg_pct", r["real_food_kg_per_1k_chg_pct"])),
         reverse=True,
     )
     short_names = {
@@ -131,8 +136,15 @@ def build_fig2_cpg_cpi_decoupling(composite: Mapping[str, Any]) -> str:
         "MKC": "McCormick",
         "TGT": "Target",
     }
+    short_idx = {
+        "Food at Home": "Food",
+        "Food Away From Home": "FAFH",
+        "Personal Care": "Care",
+        "Core Goods": "Goods",
+        "CPI-U All Items": "CPI-U",
+    }
     w, h = 720, 355
-    pad_l, pad_r, pad_t, pad_b = 175, 58, 42, 34
+    pad_l, pad_r, pad_t, pad_b = 205, 58, 42, 34
     pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
     x_min, x_max = -42.0, 22.0
 
@@ -140,7 +152,7 @@ def build_fig2_cpg_cpi_decoupling(composite: Mapping[str, Any]) -> str:
         return pad_l + ((val - x_min) / (x_max - x_min)) * pw
 
     x0 = x_pos(0.0)
-    parts = [_svg_open(w, h, "Nominal versus Grocery-CPI deflated plastic intensity change across 9 SEC CPGs")]
+    parts = [_svg_open(w, h, "Nominal versus Sector-Matched BLS CPI deflated plastic intensity change across 9 SEC CPGs")]
 
     for tick in (-40, -30, -20, -10, 0, 10, 20):
         xx = x_pos(tick)
@@ -154,14 +166,15 @@ def build_fig2_cpg_cpi_decoupling(composite: Mapping[str, Any]) -> str:
     for i, r in enumerate(panel):
         cy = pad_t + i * row_h + row_h * 0.5
         nom = float(r["nominal_kg_per_1k_chg_pct"])
-        real_f = float(r["real_food_kg_per_1k_chg_pct"])
-        flipped = bool(r["decoupling_sign_flipped_by_food_cpi"])
-        lbl = f"{short_names.get(r['ticker'], r['ticker'])} ({r['start_year']}-{str(r['end_year'])[2:]})"
+        real_s = float(r.get("real_sector_kg_per_1k_chg_pct", r["real_food_kg_per_1k_chg_pct"]))
+        flipped = bool(r.get("decoupling_sign_flipped_by_sector_cpi", r["decoupling_sign_flipped_by_food_cpi"]))
+        idx_tag = short_idx.get(str(r.get("sector_cpi_label") or ""), "CPI")
+        lbl = f"{short_names.get(r['ticker'], r['ticker'])} ({r['start_year']}-{str(r['end_year'])[2:]}, {idx_tag})"
         if flipped:
             lbl += " *"
 
         parts.append(
-            f'<text x="{pad_l - 8}" y="{cy + 3:.1f}" text-anchor="end" font-size="10" '
+            f'<text x="{pad_l - 8}" y="{cy + 3:.1f}" text-anchor="end" font-size="9.5" '
             f'font-weight="{"600" if flipped else "400"}" fill="{SLATE_DARK if flipped else SLATE_TEXT}">{_esc(lbl)}</text>'
         )
 
@@ -170,72 +183,87 @@ def build_fig2_cpg_cpi_decoupling(composite: Mapping[str, Any]) -> str:
         bw_nom = abs(x_pos(nom) - x0)
         parts.append(f'<rect x="{bx_nom:.1f}" y="{cy - bar_h - 1:.1f}" width="{bw_nom:.1f}" height="{bar_h:.1f}" fill="{SLATE_BAR}" rx="1"/>')
 
-        # Real food CPI bar (bottom)
-        real_col = AMBER if real_f > 0 else TEAL
-        bx_real = min(x0, x_pos(real_f))
-        bw_real = abs(x_pos(real_f) - x0)
+        # Real sector CPI bar (bottom)
+        real_col = AMBER if real_s > 0 else TEAL
+        bx_real = min(x0, x_pos(real_s))
+        bw_real = abs(x_pos(real_s) - x0)
         parts.append(f'<rect x="{bx_real:.1f}" y="{cy + 1:.1f}" width="{bw_real:.1f}" height="{bar_h:.1f}" fill="{real_col}" rx="1"/>')
 
-        val_x = x_pos(real_f) + (5 if real_f >= 0 else -5)
-        anchor = "start" if real_f >= 0 else "end"
-        parts.append(f'<text x="{val_x:.1f}" y="{cy + bar_h + 0.5:.1f}" text-anchor="{anchor}" font-size="9" font-weight="600" fill="{real_col}">{real_f:+.1f}%</text>')
+        val_x = x_pos(real_s) + (5 if real_s >= 0 else -5)
+        anchor = "start" if real_s >= 0 else "end"
+        parts.append(f'<text x="{val_x:.1f}" y="{cy + bar_h + 0.5:.1f}" text-anchor="{anchor}" font-size="9" font-weight="600" fill="{real_col}">{real_s:+.1f}%</text>')
 
     # Legend
-    parts.append(f'<rect x="{pad_l}" y="12" width="10" height="8" fill="{SLATE_BAR}" rx="1"/>')
-    parts.append(f'<text x="{pad_l + 15}" y="20" font-size="9.5" fill="{SLATE_TEXT}">Nominal intensity chg (kg/$1k)</text>')
-    parts.append(f'<rect x="{pad_l + 195}" y="12" width="10" height="8" fill="{AMBER}" rx="1"/>')
-    parts.append(f'<text x="{pad_l + 210}" y="20" font-size="9.5" fill="{SLATE_TEXT}">After Grocery CPI: rose (* sign-flipped)</text>')
-    parts.append(f'<rect x="{pad_l + 415}" y="12" width="10" height="8" fill="{TEAL}" rx="1"/>')
-    parts.append(f'<text x="{pad_l + 430}" y="20" font-size="9.5" fill="{SLATE_TEXT}">After Grocery CPI: cut</text>')
+    parts.append(f'<rect x="52" y="12" width="10" height="8" fill="{SLATE_BAR}" rx="1"/>')
+    parts.append(f'<text x="67" y="20" font-size="9.5" fill="{SLATE_TEXT}">Nominal intensity chg (kg/$1k)</text>')
+    parts.append(f'<rect x="255" y="12" width="10" height="8" fill="{AMBER}" rx="1"/>')
+    parts.append(f'<text x="270" y="20" font-size="9.5" fill="{SLATE_TEXT}">After Sector CPI: rose (* sign-flipped)</text>')
+    parts.append(f'<rect x="492" y="12" width="10" height="8" fill="{TEAL}" rx="1"/>')
+    parts.append(f'<text x="507" y="20" font-size="9.5" fill="{SLATE_TEXT}">After Sector CPI: cut</text>')
 
     parts.append("</svg>")
     return "\n".join(parts)
 
 
 def build_fig3_margins_and_mrf(composite: Mapping[str, Any]) -> str:
-    """Fig 3: Two-panel chart: Value-chain FY2025 median margins (L) and NERC MRF resale vs sorting cost (R)."""
+    """Fig 3: Two-panel chart: 5-tier FY2025 EBIT Margin vs ROIC (L) and NERC MRF resale vs sorting cost (R)."""
     margins = composite["externality_ledger"]["value_chain_margins"]
     mrf = composite["mrf_macro_correlations"]
     qs = mrf["quarters"]
     proc_cost = float(mrf["processing_cost_benchmark_usd_per_ton"])
 
-    w, h = 720, 290
-    parts = [_svg_open(w, h, "FY2025 value chain operating margins and quarterly NERC MRF net bale value")]
+    w, h = 720, 300
+    parts = [_svg_open(w, h, "FY2025 value chain operating margin vs ROIC and quarterly NERC MRF net bale value")]
 
-    # Left panel: Value-chain margins
-    lp_l, lp_r, tp, bp = 44, 385, 38, 232
-    lw = 305
+    # Left panel: 5-tier EBIT margin vs ROIC
+    lp_l, tp, bp = 40, 44, 240
+    lw = 330
     labels_short = {
-        "National Waste & Landfill Giants (WM, RSG, WCN)": "Big-3 Waste",
-        "Brand CPGs & Retailers": "Brand CPGs",
-        "Packaging Converters": "Converters",
-        "Northeast MRF & Collection Operator (CWST)": "NE MRF (CWST)",
+        "National Waste & Landfill Giants (WM, RSG, WCN)": ("Big-3", "Waste"),
+        "Branded CPGs (ex-Retail)": ("Brand", "CPGs"),
+        "Packaging Converters": ("Converters", ""),
+        "General Retailers (WMT, TGT)": ("Retailers", ""),
+        "Northeast MRF-Exposed Roll-Up (CWST, n=1)": ("CWST", "(n=1)"),
     }
-    ordered = sorted(margins, key=lambda m: float(m["median_op_margin_pct"]), reverse=True)
     y_max_l = 22.0
-    parts.append(f'<text x="{lp_l}" y="20" font-size="10.5" font-weight="600" fill="{SLATE_DARK}">A. FY2025 Median Operating Margin (SEC 10-K)</text>')
+    parts.append(f'<text x="{lp_l}" y="18" font-size="10.2" font-weight="600" fill="{SLATE_DARK}">A. FY2025 Median EBIT Margin vs. ROIC (SEC 10-K)</text>')
+    parts.append(f'<rect x="{lp_l}" y="27" width="9" height="7" fill="{SLATE_MUTED}" rx="1"/>')
+    parts.append(f'<text x="{lp_l + 13}" y="34" font-size="8.5" fill="{SLATE_TEXT}">EBIT Margin (%)</text>')
+    parts.append(f'<rect x="{lp_l + 96}" y="27" width="9" height="7" fill="{TEAL}" rx="1"/>')
+    parts.append(f'<text x="{lp_l + 109}" y="34" font-size="8.5" fill="{SLATE_TEXT}">ROIC (%)</text>')
+
     for tick in (0, 5, 10, 15, 20):
         yy = bp - (tick / y_max_l) * (bp - tp)
         parts.append(f'<line x1="{lp_l}" y1="{yy:.1f}" x2="{lp_l + lw}" y2="{yy:.1f}" stroke="{GRID_COLOR}" stroke-width="1"/>')
         parts.append(f'<text x="{lp_l - 6}" y="{yy + 3:.1f}" text-anchor="end" font-size="9" fill="{SLATE_MUTED}">{tick}%</text>')
 
-    slot = lw / len(ordered)
-    bw = slot * 0.56
-    for i, item in enumerate(ordered):
-        val = float(item["median_op_margin_pct"])
+    slot = lw / len(margins)
+    bw = slot * 0.34
+    for i, item in enumerate(margins):
+        ebit = float(item["median_op_margin_pct"])
+        roic = float(item.get("median_roic_pct") or 0.0)
         cx = lp_l + i * slot + slot * 0.5
-        bh = (val / y_max_l) * (bp - tp)
-        by = bp - bh
-        col = TEAL if i == 0 else (AMBER if "CWST" in item["layer"] else SLATE_MUTED)
-        parts.append(f'<rect x="{cx - bw / 2:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{col}" rx="1.5"/>')
-        parts.append(f'<text x="{cx:.1f}" y="{by - 5:.1f}" text-anchor="middle" font-size="9.5" font-weight="600" fill="{col}">{val:.1f}%</text>')
-        parts.append(f'<text x="{cx:.1f}" y="{bp + 16}" text-anchor="middle" font-size="9" fill="{SLATE_TEXT}">{_esc(labels_short.get(item["layer"], item["layer"]))}</text>')
+        ebit_h = (ebit / y_max_l) * (bp - tp)
+        roic_h = (roic / y_max_l) * (bp - tp)
+        is_cwst = "CWST" in item["layer"]
+        roic_col = AMBER if is_cwst else TEAL
+
+        parts.append(f'<rect x="{cx - bw - 1:.1f}" y="{bp - ebit_h:.1f}" width="{bw:.1f}" height="{ebit_h:.1f}" fill="{SLATE_MUTED}" rx="1"/>')
+        parts.append(f'<text x="{cx - bw / 2 - 1:.1f}" y="{bp - ebit_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{SLATE_TEXT}">{ebit:.1f}</text>')
+
+        parts.append(f'<rect x="{cx + 1:.1f}" y="{bp - roic_h:.1f}" width="{bw:.1f}" height="{roic_h:.1f}" fill="{roic_col}" rx="1"/>')
+        parts.append(f'<text x="{cx + bw / 2 + 1:.1f}" y="{bp - roic_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{roic_col}">{roic:.1f}</text>')
+
+        l1, l2 = labels_short.get(item["layer"], (item["layer"], ""))
+        parts.append(f'<text x="{cx:.1f}" y="{bp + 14}" text-anchor="middle" font-size="8.5" font-weight="600" fill="{SLATE_TEXT}">{_esc(l1)}</text>')
+        if l2:
+            parts.append(f'<text x="{cx:.1f}" y="{bp + 24}" text-anchor="middle" font-size="8" fill="{SLATE_MUTED}">{_esc(l2)}</text>')
 
     # Right panel: NERC MRF net bale value
-    rp_l, rp_r = 415, 704
+    rp_l, rp_r = 418, 704
     rw = rp_r - rp_l
     y_max_r = 200.0
-    parts.append(f'<text x="{rp_l}" y="20" font-size="10.5" font-weight="600" fill="{SLATE_DARK}">B. NERC MRF Net Bale Revenue vs. Cost (n={len(qs)})</text>')
+    parts.append(f'<text x="{rp_l}" y="18" font-size="10.2" font-weight="600" fill="{SLATE_DARK}">B. NERC MRF Net Bale Revenue vs. Cost (n={len(qs)})</text>')
     for tick in (0, 50, 100, 150, 200):
         yy = bp - (tick / y_max_r) * (bp - tp)
         parts.append(f'<line x1="{rp_l}" y1="{yy:.1f}" x2="{rp_r}" y2="{yy:.1f}" stroke="{GRID_COLOR}" stroke-width="1"/>')
@@ -250,7 +278,7 @@ def build_fig3_margins_and_mrf(composite: Mapping[str, Any]) -> str:
     # Cost threshold line
     y_cost = ry(proc_cost)
     parts.append(f'<line x1="{rp_l}" y1="{y_cost:.1f}" x2="{rp_r}" y2="{y_cost:.1f}" stroke="{AMBER}" stroke-width="1.4" stroke-dasharray="4,3"/>')
-    parts.append(f'<text x="{rp_r - 2}" y="{y_cost - 6:.1f}" text-anchor="end" font-size="8.5" font-weight="600" fill="{AMBER}">Sorting cost: ${proc_cost:.2f}/t</text>')
+    parts.append(f'<text x="{rp_r - 2}" y="{y_cost - 6:.1f}" text-anchor="end" font-size="8.2" font-weight="600" fill="{AMBER}">${proc_cost:.2f}/t cost (flat)</text>')
 
     # Break between 2022-Q3 (idx 6) and 2024-Q1 (idx 7) because 2023 is omitted
     pre_pts = " ".join(f"{rx(i):.1f},{ry(float(qs[i]['with_residuals_usd_per_ton'])):.1f}" for i in range(7))
@@ -395,11 +423,11 @@ def build_fig6_epr_polymer_rates(caa_schedules: Mapping[str, Any]) -> str:
         "PE Flexible Film (#2/#4)",
         "Multi-Layer Laminate Pouches",
         "EPS Foam Packaging (#6)",
-        "Compostable Plastic (PLA / ASTM D6400)",
+        "Compostable Plastic (PLA Rigid, ASTM D6400)",
     }
     short_fmt = {
         "Multi-Layer Laminate Pouches": "Multi-Layer Laminates",
-        "Compostable Plastic (PLA / ASTM D6400)": "Compostable PLA",
+        "Compostable Plastic (PLA Rigid, ASTM D6400)": "Compostable PLA (Rigid)",
         "EPS Foam Packaging (#6)": "EPS Foam (#6)",
         "Clear PET Bottles (#1)": "Clear PET Bottles (#1)",
         "PE Flexible Film (#2/#4)": "PE Flexible Film (#2/#4)",
