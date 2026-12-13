@@ -16,9 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCompactCurrency, formatCompactNumber, formatPct } from "@/lib/format";
 import { calculateCpgEprExposure } from "@/lib/realBenchmarks";
 import type {
+  CaaEprSchedulesDataset,
   CompositeMetricsDataset,
   EmfDataset,
   ResinEprRatesConfig,
@@ -29,24 +31,31 @@ interface CpgEprViewProps {
   emf: EmfDataset;
   sec: SecDataset;
   resinRates: ResinEprRatesConfig;
+  caaSchedules?: CaaEprSchedulesDataset;
   composite?: CompositeMetricsDataset;
   onNavigate?: (view: ViewId) => void;
 }
+
+const formatPerLb = (val: number) =>
+  val < 0 ? `-$${Math.abs(val).toFixed(2)}` : `$${val.toFixed(2)}`;
 
 export function CpgEprView({
   emf,
   sec,
   resinRates,
+  caaSchedules,
   composite,
   onNavigate,
 }: CpgEprViewProps) {
-  const [jurisdiction, setJurisdiction] = useState("oregon_2026");
+  const [jurisdiction, setJurisdiction] = useState("california_2027");
   const [coveredSharePct, setCoveredSharePct] = useState(30);
   const [useResinMix, setUseResinMix] = useState(true);
   const [applyEcoMod, setApplyEcoMod] = useState(true);
   const [cohortFilter, setCohortFilter] = useState<"sec-cpg" | "sec-all" | "all-emf">("sec-cpg");
   const [search, setSearch] = useState("");
   const [selectedCompany, setSelectedCompany] = useState("The Coca-Cola Company");
+
+  const activeSchedule = resinRates.schedules[jurisdiction];
 
   const allExposure = useMemo(
     () =>
@@ -224,54 +233,62 @@ export function CpgEprView({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pb-4 border-b border-slate-200">
-        <div className="md:col-span-3">
-          <Select
-            label="Statutory EPR Schedule"
-            value={jurisdiction}
-            onValueChange={setJurisdiction}
-            options={Object.values(resinRates.schedules).map((s) => ({
-              value: s.key,
-              label: s.label,
-            }))}
-          />
-        </div>
-        <div className="md:col-span-3">
-          <Select
-            label="Company Cohort"
-            value={cohortFilter}
-            onValueChange={(v) => setCohortFilter(v as "sec-cpg" | "sec-all" | "all-emf")}
-            options={[
-              { value: "sec-cpg", label: "SEC-Matched Public CPGs" },
-              { value: "sec-all", label: "All SEC-Matched (CPGs + Converters)" },
-              { value: "all-emf", label: `All EMF 2026 Signatories (${emf.company_count})` },
-            ]}
-          />
-        </div>
-        <div className="md:col-span-3 space-y-1">
-          <div className="flex justify-between text-xs text-slate-600">
-            <span>Modeled US / Covered Share</span>
-            <span className="font-mono-tabular text-slate-900">{coveredSharePct}%</span>
+      <div className="pb-4 border-b border-slate-200 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div className="md:col-span-3">
+            <Select
+              label="Statutory EPR Schedule"
+              value={jurisdiction}
+              onValueChange={setJurisdiction}
+              options={Object.values(resinRates.schedules).map((s) => ({
+                value: s.key,
+                label: s.label,
+              }))}
+            />
           </div>
-          <Slider
-            aria-label="Modeled Covered Share Percentage"
-            min={5}
-            max={100}
-            step={5}
-            value={[coveredSharePct]}
-            onValueChange={([v]) => setCoveredSharePct(v)}
-          />
+          <div className="md:col-span-3">
+            <Select
+              label="Company Cohort"
+              value={cohortFilter}
+              onValueChange={(v) => setCohortFilter(v as "sec-cpg" | "sec-all" | "all-emf")}
+              options={[
+                { value: "sec-cpg", label: "SEC-Matched Public CPGs" },
+                { value: "sec-all", label: "All SEC-Matched (CPGs + Converters)" },
+                { value: "all-emf", label: `All EMF 2026 Signatories (${emf.company_count})` },
+              ]}
+            />
+          </div>
+          <div className="md:col-span-3 space-y-1">
+            <div className="flex justify-between text-xs text-slate-600">
+              <span>Modeled US / Covered Share</span>
+              <span className="font-mono-tabular text-slate-900">{coveredSharePct}%</span>
+            </div>
+            <Slider
+              aria-label="Modeled Covered Share Percentage"
+              min={5}
+              max={100}
+              step={5}
+              value={[coveredSharePct]}
+              onValueChange={([v]) => setCoveredSharePct(v)}
+            />
+          </div>
+          <div className="md:col-span-3 flex items-center justify-between gap-4 pb-1">
+            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <span>Resin Mix</span>
+              <Switch checked={useResinMix} onCheckedChange={setUseResinMix} />
+            </label>
+            <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <span>Eco-Mod</span>
+              <Switch checked={applyEcoMod} onCheckedChange={setApplyEcoMod} />
+            </label>
+          </div>
         </div>
-        <div className="md:col-span-3 flex items-center justify-between gap-4 pb-1">
-          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <span>Resin Mix</span>
-            <Switch checked={useResinMix} onCheckedChange={setUseResinMix} />
-          </label>
-          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-            <span>Eco-Mod</span>
-            <Switch checked={applyEcoMod} onCheckedChange={setApplyEcoMod} />
-          </label>
-        </div>
+        {activeSchedule?.notes && (
+          <p className="text-[11px] text-slate-500">
+            <span className="font-medium text-slate-700">{activeSchedule.label}:</span>{" "}
+            {activeSchedule.notes}
+          </p>
+        )}
       </div>
 
       <MetricStrip
@@ -482,6 +499,146 @@ export function CpgEprView({
                 ))}
               </TableBody>
             </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      {caaSchedules && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Published US EPR State Fee Schedules (All 7 Enacted States)</CardTitle>
+            <CardDescription>
+              Direct comparison of {caaSchedules.total_published_line_items} official Circular Action Alliance 2027 line items across CA, CO, OR, and WA plus status for ME, MN, and MD
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="matrix">
+              <TabsList>
+                <TabsTrigger value="matrix">Cross-State Rate Matrix (11 Formats)</TabsTrigger>
+                <TabsTrigger value="states">7-State Status &amp; Official PDFs</TabsTrigger>
+              </TabsList>
+              <TabsContent value="matrix" className="pt-3">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Packaging Format</TableHead>
+                      <TableHead className="text-right">CA Base</TableHead>
+                      <TableHead className="text-right">CA All-In</TableHead>
+                      <TableHead className="text-right">CO 2027</TableHead>
+                      <TableHead className="text-right">OR Base</TableHead>
+                      <TableHead className="text-right">OR Final</TableHead>
+                      <TableHead className="text-right">WA Early</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {caaSchedules.cross_state_canonical_formats.map((row) => (
+                      <TableRow key={row.format}>
+                        <TableCell className="whitespace-normal">
+                          <div className="font-medium text-slate-900">{row.format}</div>
+                          <div className="text-[11px] text-slate-500">{row.archetype_note}</div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono-tabular text-slate-600">
+                          {formatPerLb(row.ca_2027_base)}
+                        </TableCell>
+                        <TableCell className="text-right font-mono-tabular font-medium">
+                          {formatPerLb(row.ca_2027_all_in)}
+                        </TableCell>
+                        <TableCell
+                          className={`text-right font-mono-tabular font-semibold ${
+                            row.co_2027_final >= 1.0 ? "text-amber-700" : ""
+                          }`}
+                        >
+                          {formatPerLb(row.co_2027_final)}
+                        </TableCell>
+                        <TableCell className="text-right font-mono-tabular text-slate-600">
+                          {formatPerLb(row.or_2027_base)}
+                        </TableCell>
+                        <TableCell
+                          className={`text-right font-mono-tabular font-semibold ${
+                            row.or_2027_final <= 0 ? "text-teal-700" : ""
+                          }`}
+                        >
+                          {formatPerLb(row.or_2027_final)}
+                        </TableCell>
+                        <TableCell className="text-right font-mono-tabular text-slate-500">
+                          ${row.wa_2027_early.toFixed(3)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <p className="mt-2.5 text-[11px] text-slate-500">
+                  California All-In adds $0.03/lb Reuse + $0.26/lb PPMF weight fees on plastic components only (excludes $0.001/component fee). Oregon Final reflects ~$80M in returned program reserves, producing negative net credits on Aluminum (-$0.09/lb) and Clear HDPE (-$0.04/lb).
+                </p>
+              </TabsContent>
+              <TabsContent value="states" className="pt-3">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>State</TableHead>
+                      <TableHead>Statute / PRO</TableHead>
+                      <TableHead>2027 Schedule</TableHead>
+                      <TableHead className="text-right">Categories</TableHead>
+                      <TableHead>Fee / Dollar Split Summary</TableHead>
+                      <TableHead className="text-right">Official Source</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {caaSchedules.enacted_states.map((st) => (
+                      <TableRow key={st.state_abbr}>
+                        <TableCell className="font-medium text-slate-900">
+                          {st.state_name} ({st.state_abbr})
+                        </TableCell>
+                        <TableCell className="text-xs text-slate-600 whitespace-normal">
+                          <div className="font-mono-tabular text-slate-900">
+                            {st.statute} ({st.enacted_year})
+                          </div>
+                          <div>{st.pro}</div>
+                        </TableCell>
+                        <TableCell className="text-xs whitespace-normal">
+                          <div
+                            className={`font-medium ${
+                              st.schedule_status === "not_published"
+                                ? "text-slate-500"
+                                : "text-teal-700"
+                            }`}
+                          >
+                            {st.schedule_label}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right font-mono-tabular">
+                          {st.category_count > 0 ? st.category_count : "-"}
+                        </TableCell>
+                        <TableCell className="text-xs text-slate-600 whitespace-normal max-w-[320px]">
+                          {st.dollar_allocation_summary}
+                        </TableCell>
+                        <TableCell className="text-right text-xs">
+                          {st.pdf_url ? (
+                            <a
+                              href={st.pdf_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-medium text-teal-700 hover:underline"
+                            >
+                              CAA PDF
+                            </a>
+                          ) : (
+                            <a
+                              href={st.portal_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-slate-500 hover:underline"
+                            >
+                              Program Page
+                            </a>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       )}

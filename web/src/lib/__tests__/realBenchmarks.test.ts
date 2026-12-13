@@ -23,42 +23,55 @@ describe("real public datasets & CPG EPR math", () => {
     expect(epa.latest_year).toBe(2023);
   });
 
-  it("matches Python reference calculation on real CPG cohorts", () => {
-    const resOr = calculateCpgEprExposure(
-      emf.companies,
-      sec.companies,
-      resinRates,
-      "oregon_2026",
-      30,
-      true,
-      true
-    );
-    const ko = resOr.find((r) => r.ticker === "KO");
-    const pep = resOr.find((r) => r.ticker === "PEP");
-    const mdlz = resOr.find((r) => r.ticker === "MDLZ");
-
-    expect(ko).toBeDefined();
-    expect(pep).toBeDefined();
-    expect(mdlz).toBeDefined();
-    expect(ko!.method).toBe("17-Resin Mix");
-    expect(ko!.weighted_base_rate_per_lb).toBeGreaterThanOrEqual(0.23);
-    expect(ko!.weighted_base_rate_per_lb).toBeLessThanOrEqual(0.25);
-    expect(ko!.modeled_epr_fee_usd).toBeGreaterThan(500_000_000);
-    expect(mdlz!.method).toBe("Blended Plastic");
-    expect(mdlz!.weighted_base_rate_per_lb).toBe(0.38);
-
-    // California modeled fees exceed Colorado baseline for Coca-Cola
+  it("matches Python reference calculation on real CPG cohorts across 2027 CAA schedules", () => {
     const resCa = calculateCpgEprExposure(
       emf.companies,
       sec.companies,
       resinRates,
-      "california_sb54_est",
+      "california_2027",
       30,
       true,
       true
     );
     const koCa = resCa.find((r) => r.ticker === "KO")!;
-    expect(koCa.modeled_epr_fee_usd).toBeGreaterThan(ko!.modeled_epr_fee_usd);
+    const mdlzCa = resCa.find((r) => r.ticker === "MDLZ")!;
+    expect(koCa).toBeDefined();
+    expect(mdlzCa).toBeDefined();
+    expect(koCa.method).toBe("17-Resin Mix");
+    expect(koCa.weighted_base_rate_per_lb).toBeGreaterThanOrEqual(0.4);
+    expect(koCa.weighted_base_rate_per_lb).toBeLessThanOrEqual(0.42);
+    expect(koCa.modeled_epr_fee_usd).toBeGreaterThan(800_000_000);
+    expect(mdlzCa.method).toBe("Blended Plastic");
+    expect(mdlzCa.weighted_base_rate_per_lb).toBe(0.46);
+
+    // Colorado 2027 penalizes Target flexible film at >3x Coca-Cola's PET bottle $/lb
+    const resCo = calculateCpgEprExposure(
+      emf.companies,
+      sec.companies,
+      resinRates,
+      "colorado_2027",
+      30,
+      true,
+      true
+    );
+    const koCo = resCo.find((r) => r.ticker === "KO")!;
+    const tgtCo = resCo.find((r) => r.ticker === "TGT")!;
+    expect(koCo.weighted_base_rate_per_lb).toBeCloseTo(0.18, 2);
+    expect(tgtCo.weighted_base_rate_per_lb).toBeGreaterThan(koCo.weighted_base_rate_per_lb * 3);
+
+    // Oregon 2027 final net fees are lower than CA 2027 all-in for Coca-Cola
+    const resOr = calculateCpgEprExposure(
+      emf.companies,
+      sec.companies,
+      resinRates,
+      "oregon_2027",
+      30,
+      true,
+      true
+    );
+    const koOr = resOr.find((r) => r.ticker === "KO")!;
+    expect(koOr.weighted_base_rate_per_lb).toBeCloseTo(0.19, 2);
+    expect(koCa.modeled_epr_fee_usd).toBeGreaterThan(koOr.modeled_epr_fee_usd);
   });
 
   it("computes the 2018-2025 consistent EMF cohort volume paradox trend", () => {

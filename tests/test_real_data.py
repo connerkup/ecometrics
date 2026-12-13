@@ -33,16 +33,25 @@ def test_real_datasets_integrity_and_bounds() -> None:
     sec = json.loads((REAL_DIR / "sec_financials.json").read_text(encoding="utf-8"))
     epa = json.loads((REAL_DIR / "epa_facilities.json").read_text(encoding="utf-8"))
     rates = json.loads((REAL_DIR / "resin_epr_rates.json").read_text(encoding="utf-8"))
+    caa = json.loads((REAL_DIR / "caa_epr_schedules.json").read_text(encoding="utf-8"))
     catalog = json.loads((REAL_DIR / "sources_catalog.json").read_text(encoding="utf-8"))
 
-    for payload in (emf, sec, epa, rates, catalog):
+    for payload in (emf, sec, epa, rates, caa, catalog):
         _assert_no_nan(payload)
 
     assert emf["company_count"] >= 60
     assert sec["company_count"] >= 20
     assert epa["facility_count"] >= 300
     assert epa["latest_year"] == 2023
-    assert catalog["table_count"] == 12
+    assert catalog["table_count"] == 13
+    assert len(catalog["sources"]) == 11
+    assert caa["total_published_line_items"] == 226
+    assert caa["schedules"]["california_2027"]["row_count"] == 95
+    assert caa["schedules"]["colorado_2027"]["row_count"] == 61
+    assert caa["schedules"]["oregon_2027"]["row_count"] == 62
+    assert caa["schedules"]["washington_2027_early"]["row_count"] == 8
+    assert len(caa["enacted_states"]) == 7
+    assert len(caa["cross_state_canonical_formats"]) == 11
 
     # Verify SEC cohorts have both converters and CPGs with FY2025 revenue
     cohorts = {c["cohort"] for c in sec["companies"]}
@@ -63,10 +72,10 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
     rates = json.loads((REAL_DIR / "resin_epr_rates.json").read_text(encoding="utf-8"))
 
     res_30 = calculate_cpg_epr_exposure(
-        emf["companies"], sec["companies"], rates, "oregon_2026", 30.0, True, True
+        emf["companies"], sec["companies"], rates, "california_2027", 30.0, True, True
     )
     res_60 = calculate_cpg_epr_exposure(
-        emf["companies"], sec["companies"], rates, "oregon_2026", 60.0, True, True
+        emf["companies"], sec["companies"], rates, "california_2027", 60.0, True, True
     )
     by_name_30 = {r["company_name"]: r for r in res_30}
     by_name_60 = {r["company_name"]: r for r in res_60}
@@ -75,15 +84,26 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
     ko_60 = by_name_60["The Coca-Cola Company"]
     assert ko_30["ticker"] == "KO"
     assert ko_30["method"] == "17-Resin Mix"
-    # Coca-Cola is ~99.94% PET bottles ($0.24/lb) -> weighted base near $0.24
-    assert 0.23 <= ko_30["weighted_base_rate_per_lb"] <= 0.25
+    # Coca-Cola is ~99.94% PET bottles ($0.41/lb in CA 2027) -> weighted base near $0.41
+    assert 0.40 <= ko_30["weighted_base_rate_per_lb"] <= 0.42
     assert abs(ko_60["modeled_epr_fee_usd"] - 2.0 * ko_30["modeled_epr_fee_usd"]) < 5.0
 
-    # Mondelez does not disclose 17-resin breakdown -> Blended fallback ($0.38/lb)
+    # Mondelez does not disclose 17-resin breakdown -> CA Blended fallback ($0.46/lb)
     mdlz = by_name_30["Mondelez International"]
     assert mdlz["ticker"] == "MDLZ"
     assert mdlz["method"] == "Blended Plastic"
-    assert mdlz["weighted_base_rate_per_lb"] == 0.38
+    assert mdlz["weighted_base_rate_per_lb"] == 0.46
+
+    # Verify Colorado 2027 film penalty creates >3x spread between Target and Coca-Cola
+    co_30 = {
+        r["ticker"]: r
+        for r in calculate_cpg_epr_exposure(
+            emf["companies"], sec["companies"], rates, "colorado_2027", 30.0, True, True
+        )
+        if r.get("ticker")
+    }
+    assert 0.17 <= co_30["KO"]["weighted_base_rate_per_lb"] <= 0.19
+    assert co_30["TGT"]["weighted_base_rate_per_lb"] > 3.0 * co_30["KO"]["weighted_base_rate_per_lb"]
 
 
 def test_downstream_datasets_integrity_and_bounds() -> None:
@@ -202,5 +222,8 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     mrf = compute_mrf_macro_correlations(econ, macro)
     assert mrf["correlations"]["quarter_count"] == 12
     assert mrf["correlations"]["r_mrf_net_vs_wastepaper_wpu0912"] is not None
+
+    pig_scheds = comp["pigouvian_and_bale_ratios"]["polymer_pigouvian_by_schedule"]
+    assert set(pig_scheds.keys()) == {"california_2027", "colorado_2027", "oregon_2027", "oregon_2027_base"}
 
 

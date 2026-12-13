@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T01:42:22Z",
+  "generated_at_utc": "2026-12-13T03:13:59Z",
   "sources": {
     "world_bank": "https://api.worldbank.org/v2/",
     "owid_co2": "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv",

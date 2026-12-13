@@ -764,74 +764,13 @@ def fetch_epa_facilities() -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def build_resin_epr_rates() -> Dict[str, Any]:
-    # Grounded in public CAA Oregon / Colorado approved/proposed schedules and CalRecycle SB 54 modeled stacks:
-    # Clear/light-blue PET & rigid HDPE/PP carry lower net municipal sorting/reprocessing burden than
-    # thermoforms, multi-layer flexible films, and PS/EPS/PVC.
-    return {
-        "source_note": "Derived from CAA Oregon 2026, CAA Colorado 2026, and CalRecycle SB 54 modeled material-category fee tiers.",
-        "buckets": [
-            {"key": "pet_bottles_pct", "rate_key": "pet_bottles", "label": "PET Bottles"},
-            {"key": "rigid_hdpe_pp_pct", "rate_key": "rigid_hdpe_pp", "label": "Rigid HDPE & PP"},
-            {"key": "pet_thermoforms_other_pct", "rate_key": "pet_thermoforms_other", "label": "PET Thermoforms & Other PET"},
-            {"key": "flexible_film_pct", "rate_key": "flexible_film", "label": "Flexible Film & Pouches"},
-            {"key": "ps_eps_pvc_other_pct", "rate_key": "ps_eps_pvc_other", "label": "PS / EPS / PVC & Other Rigids"},
-            {"key": "compostable_pct", "rate_key": "compostable", "label": "Compostable Plastics"},
-        ],
-        "schedules": {
-            "oregon_2026": {
-                "key": "oregon_2026",
-                "label": "Oregon CAA (2026 Reference)",
-                "rates_per_lb": {
-                    "pet_bottles": 0.24,
-                    "rigid_hdpe_pp": 0.27,
-                    "pet_thermoforms_other": 0.36,
-                    "flexible_film": 0.56,
-                    "ps_eps_pvc_other": 0.68,
-                    "compostable": 0.42,
-                    "blended_plastic": 0.38,
-                },
-            },
-            "colorado_2026": {
-                "key": "colorado_2026",
-                "label": "Colorado CAA (2026 Reference)",
-                "rates_per_lb": {
-                    "pet_bottles": 0.21,
-                    "rigid_hdpe_pp": 0.24,
-                    "pet_thermoforms_other": 0.32,
-                    "flexible_film": 0.50,
-                    "ps_eps_pvc_other": 0.62,
-                    "compostable": 0.38,
-                    "blended_plastic": 0.34,
-                },
-            },
-            "california_sb54_est": {
-                "key": "california_sb54_est",
-                "label": "California SB 54 (Modeled Stack)",
-                "rates_per_lb": {
-                    "pet_bottles": 0.31,
-                    "rigid_hdpe_pp": 0.35,
-                    "pet_thermoforms_other": 0.46,
-                    "flexible_film": 0.68,
-                    "ps_eps_pvc_other": 0.84,
-                    "compostable": 0.52,
-                    "blended_plastic": 0.48,
-                },
-            },
-            "multi_state_us_mix": {
-                "key": "multi_state_us_mix",
-                "label": "US Multi-State EPR Mix (3-State Blend)",
-                "rates_per_lb": {
-                    "pet_bottles": 0.27,
-                    "rigid_hdpe_pp": 0.31,
-                    "pet_thermoforms_other": 0.40,
-                    "flexible_film": 0.61,
-                    "ps_eps_pvc_other": 0.75,
-                    "compostable": 0.46,
-                    "blended_plastic": 0.42,
-                },
-            },
-        },
-    }
+    # Reuse the PDF-parsed CAA 2027 resin schedule if present; otherwise compute from the same CAA 2027 values.
+    existing = OUT_DIR / "resin_epr_rates.json"
+    if existing.exists():
+        return json.loads(existing.read_text(encoding="utf-8"))
+    from scripts.fetch_caa_epr_schedules import main as _fetch_caa
+    _fetch_caa()
+    return json.loads(existing.read_text(encoding="utf-8"))
 
 
 def build_duckdb_and_catalog(

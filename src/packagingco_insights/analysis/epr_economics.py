@@ -36,87 +36,128 @@ def _build_multi_state_rates(
 ) -> Dict[str, float]:
     categories = sorted(set(ca) | set(co) | set(oregon))
     return {
-        cat: round(0.50 * ca[cat] + 0.25 * co[cat] + 0.25 * oregon[cat], 4)
+        cat: round(0.7940 * ca[cat] + 0.1200 * co[cat] + 0.0860 * oregon[cat], 4)
         for cat in categories
     }
 
 
-_OREGON_2026_RATES: Dict[str, float] = {
-    "Aluminum Cans": 0.06,
-    "Paper Packaging": 0.06,
-    "Biodegradable Packaging": 0.08,
-    "Glass Bottles": 0.10,
-    "Plastic Containers": 0.38,
-    "Clear PET (#1) Rigid": 0.18,
-    "Flexible PE Film": 0.32,
-    "EPS Foam / Non-Recyclable Laminate": 1.15,
+_CALIFORNIA_2027_RATES: Dict[str, float] = {
+    "Aluminum Cans": 0.01,
+    "Paper Packaging": 0.025,
+    "Biodegradable Packaging": 0.37,
+    "Glass Bottles": 0.02,
+    "Plastic Containers": 0.43,
+    "Clear PET (#1) Rigid": 0.41,
+    "Flexible PE Film": 0.54,
+    "EPS Foam / Non-Recyclable Laminate": 0.44,
 }
 
-_COLORADO_2026_RATES: Dict[str, float] = {
-    "Aluminum Cans": 0.035,
-    "Paper Packaging": 0.085,
-    "Biodegradable Packaging": 0.10,
-    "Glass Bottles": 0.045,
-    "Plastic Containers": 0.45,
-    "Clear PET (#1) Rigid": 0.22,
-    "Flexible PE Film": 0.55,
-    "EPS Foam / Non-Recyclable Laminate": 1.85,
-}
-
-_CALIFORNIA_SB54_RATES: Dict[str, float] = {
+_COLORADO_2027_RATES: Dict[str, float] = {
     "Aluminum Cans": 0.05,
+    "Paper Packaging": 0.10,
+    "Biodegradable Packaging": 0.27,
+    "Glass Bottles": 0.05,
+    "Plastic Containers": 0.21,
+    "Clear PET (#1) Rigid": 0.18,
+    "Flexible PE Film": 0.62,
+    "EPS Foam / Non-Recyclable Laminate": 2.09,
+}
+
+_OREGON_2027_FINAL_RATES: Dict[str, float] = {
+    "Aluminum Cans": -0.09,
+    "Paper Packaging": 0.02,
+    "Biodegradable Packaging": 0.44,
+    "Glass Bottles": 0.00,
+    "Plastic Containers": 0.21,
+    "Clear PET (#1) Rigid": 0.19,
+    "Flexible PE Film": 0.12,
+    "EPS Foam / Non-Recyclable Laminate": 0.74,
+}
+
+_OREGON_2027_BASE_RATES: Dict[str, float] = {
+    "Aluminum Cans": -0.03,
     "Paper Packaging": 0.07,
-    "Biodegradable Packaging": 0.09,
-    "Glass Bottles": 0.08,
-    "Plastic Containers": 0.65,
-    "Clear PET (#1) Rigid": 0.48,
-    "Flexible PE Film": 0.72,
-    "EPS Foam / Non-Recyclable Laminate": 1.65,
+    "Biodegradable Packaging": 0.81,
+    "Glass Bottles": 0.04,
+    "Plastic Containers": 0.32,
+    "Clear PET (#1) Rigid": 0.28,
+    "Flexible PE Film": 0.29,
+    "EPS Foam / Non-Recyclable Laminate": 1.13,
+}
+
+_WASHINGTON_2027_EARLY_RATES: Dict[str, float] = {
+    "Aluminum Cans": 0.009,
+    "Paper Packaging": 0.005,
+    "Biodegradable Packaging": 0.017,
+    "Glass Bottles": 0.002,
+    "Plastic Containers": 0.011,
+    "Clear PET (#1) Rigid": 0.011,
+    "Flexible PE Film": 0.025,
+    "EPS Foam / Non-Recyclable Laminate": 0.011,
 }
 
 PUBLIC_EPR_SCHEDULES: Dict[str, EPRJurisdictionSchedule] = {
-    "oregon_2026": EPRJurisdictionSchedule(
-        key="oregon_2026",
-        label="Oregon CAA (2026 Reference)",
+    "california_2027": EPRJurisdictionSchedule(
+        key="california_2027",
+        label="California SB 54 (CAA 2027 Prelim, All-In)",
         source_note=(
-            "Public Circular Action Alliance (CAA) Oregon 2026 base fee ranges mapped to "
-            "packaging archetypes; editable in-app for company-specific SKU filings."
-        ),
-        effective_year=2026,
-        base_rates_per_lb=_OREGON_2026_RATES,
-    ),
-    "colorado_2026": EPRJurisdictionSchedule(
-        key="colorado_2026",
-        label="Colorado CAA (2026 Reference)",
-        source_note=(
-            "Public CAA Colorado 2026 dues benchmarks reflecting higher malus spreads "
-            "between fiber/metal and flexible/EPS formats."
-        ),
-        effective_year=2026,
-        base_rates_per_lb=_COLORADO_2026_RATES,
-    ),
-    "california_sb54_est": EPRJurisdictionSchedule(
-        key="california_sb54_est",
-        label="California SB 54 (Modeled Stack)",
-        source_note=(
-            "Illustrative multi-part SB 54 modeled stack combining base program dues "
-            "with plastic mitigation/reuse surcharge intensity across covered materials."
+            "CAA California Preliminary 2027 schedule (published Oct 1, 2026): base fees plus "
+            "mandatory +$0.03/lb Reuse and +$0.26/lb PPMF weight fees on plastic components."
         ),
         effective_year=2027,
-        base_rates_per_lb=_CALIFORNIA_SB54_RATES,
+        base_rates_per_lb=_CALIFORNIA_2027_RATES,
+    ),
+    "colorado_2027": EPRJurisdictionSchedule(
+        key="colorado_2027",
+        label="Colorado HB 22-1355 (CAA 2027 Final)",
+        source_note=(
+            "CAA Colorado Final 2027 Producer Dues schedule (published Oct 1, 2026) with "
+            "passive Detriments, Not-on-MRL, and High Recycling Rate modifiers."
+        ),
+        effective_year=2027,
+        base_rates_per_lb=_COLORADO_2027_RATES,
+    ),
+    "oregon_2027": EPRJurisdictionSchedule(
+        key="oregon_2027",
+        label="Oregon SB 582 (CAA 2027 Final Net of Reserves)",
+        source_note=(
+            "CAA Oregon Final 2027 Producer Fees (published Oct 1, 2026) after ~$80M program "
+            "reserve drawdown, producing negative net credits on Aluminum (-$0.09/lb)."
+        ),
+        effective_year=2027,
+        base_rates_per_lb=_OREGON_2027_FINAL_RATES,
+    ),
+    "oregon_2027_base": EPRJurisdictionSchedule(
+        key="oregon_2027_base",
+        label="Oregon SB 582 (CAA 2027 Base Pre-Reserve)",
+        source_note=(
+            "CAA Oregon 2027 underlying base fee rates before one-time ~$80M reserve credits."
+        ),
+        effective_year=2027,
+        base_rates_per_lb=_OREGON_2027_BASE_RATES,
+    ),
+    "washington_2027_early": EPRJurisdictionSchedule(
+        key="washington_2027_early",
+        label="Washington SB 5284 (CAA 2027 Early Fees)",
+        source_note=(
+            "CAA Washington 2027 Early Fees covering program buildout and regulatory costs "
+            "(full per-pound material management fees launch in 2030)."
+        ),
+        effective_year=2027,
+        base_rates_per_lb=_WASHINGTON_2027_EARLY_RATES,
     ),
     "multi_state_us_mix": EPRJurisdictionSchedule(
         key="multi_state_us_mix",
-        label="Multi-State US Mix (50% CA / 25% CO / 25% OR)",
+        label="US Active EPR Mix (Census-Weighted CA/CO/OR)",
         source_note=(
-            "Sales-weighted US compliance blend across California (50%), Colorado (25%), "
-            "and Oregon (25%)."
+            "2024 US Census population-weighted active mix: 79.4% California (39.43M), "
+            "12.0% Colorado (5.96M), and 8.6% Oregon Final (4.27M)."
         ),
-        effective_year=2026,
+        effective_year=2027,
         base_rates_per_lb=_build_multi_state_rates(
-            _CALIFORNIA_SB54_RATES,
-            _COLORADO_2026_RATES,
-            _OREGON_2026_RATES,
+            _CALIFORNIA_2027_RATES,
+            _COLORADO_2027_RATES,
+            _OREGON_2027_FINAL_RATES,
         ),
     ),
 }
@@ -301,7 +342,7 @@ def _aggregate_esg_by_product_line(esg_df: Optional[pd.DataFrame]) -> pd.DataFra
 def calculate_portfolio_epr_exposure(
     finance_df: pd.DataFrame,
     esg_df: Optional[pd.DataFrame] = None,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     custom_rates_per_lb: Optional[Mapping[str, float]] = None,
     covered_share: float = 1.0,
@@ -354,8 +395,12 @@ def calculate_portfolio_epr_exposure(
                 pcr_bonus_max=schedule.pcr_bonus_max,
                 low_recyclability_malus=schedule.low_recyclability_malus,
             )
-            for pcr, rr in zip(
-                agg["avg_recycled_material_pct"], agg["avg_recycling_rate_pct"]
+            if base_r > 0.0
+            else 1.0
+            for base_r, pcr, rr in zip(
+                agg["base_rate_per_lb"],
+                agg["avg_recycled_material_pct"],
+                agg["avg_recycling_rate_pct"],
             )
         ]
     else:
@@ -392,7 +437,7 @@ def evaluate_format_tco(
     spec: PackagingFormatSpec,
     freight_distance_miles: float,
     freight_rate_per_mile_usd: float = 3.25,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     custom_rate_per_lb: Optional[float] = None,
     carbon_price_per_tonne_usd: float = 0.0,
@@ -418,7 +463,7 @@ def evaluate_format_tco(
             pcr_bonus_max=schedule.pcr_bonus_max,
             low_recyclability_malus=schedule.low_recyclability_malus,
         )
-        if apply_eco_modulation
+        if (apply_eco_modulation and base_rate > 0.0)
         else 1.0
     )
     effective_rate = base_rate * eco_factor
@@ -455,7 +500,7 @@ def compute_breakeven_freight_radius(
     incumbent: PackagingFormatSpec,
     alternative: PackagingFormatSpec,
     freight_rate_per_mile_usd: float = 3.25,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
 ) -> Dict[str, Any]:
@@ -547,7 +592,7 @@ def compare_packaging_swap(
     freight_distance_miles: float = 500.0,
     freight_rate_per_mile_usd: float = 3.25,
     annual_units: int = 1_000_000,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
 ) -> Dict[str, Any]:
@@ -607,7 +652,7 @@ def build_distance_sensitivity_curve(
     alternative: PackagingFormatSpec,
     distances_miles: Iterable[float],
     freight_rate_per_mile_usd: float = 3.25,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
 ) -> pd.DataFrame:
@@ -648,7 +693,7 @@ def build_2d_tco_sensitivity_grid(
     distances_miles: Sequence[float],
     bom_deltas_usd: Sequence[float],
     freight_rate_per_mile_usd: float = 3.25,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
 ) -> pd.DataFrame:
@@ -694,7 +739,7 @@ def simulate_material_migration(
     weight_ratio: float = 1.05,
     freight_cube_savings_pct_of_opex: float = 4.0,
     emissions_reduction_pct: float = 40.0,
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     covered_share: float = 1.0,
 ) -> Dict[str, Any]:

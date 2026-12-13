@@ -10,8 +10,8 @@ Outputs:
 - web/public/data/real/macro_context.json
 - web/public/data/real/political_economy.json
 - web/public/data/real/composite_metrics.json
-- web/public/data/real/sources_catalog.json (refreshed with all 12 tables & 10 feeds)
-- data/ecometrics_real.duckdb (12-table unified SQL research warehouse)
+- web/public/data/real/sources_catalog.json (refreshed with all 13 tables & 11 feeds)
+- data/ecometrics_real.duckdb (13-table unified SQL research warehouse)
 """
 
 from __future__ import annotations
@@ -206,7 +206,10 @@ def build_macro_context() -> Dict[str, Any]:
     }
 
 
-def build_political_economy(census_pops: Dict[str, int]) -> Dict[str, Any]:
+def build_political_economy(
+    census_pops: Dict[str, int],
+    caa_schedules: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     us_pop = float(census_pops["United States"])
 
     drs_raw = [
@@ -249,9 +252,14 @@ def build_political_economy(census_pops: Dict[str, int]) -> Dict[str, Any]:
         ("MD", "Maryland", 2025, "SB 901", "Northeast", [64.0, 84.0], "Circular Action Alliance"),
         ("WA", "Washington", 2025, "SB 5284", "Pacific", [77.0, 84.0], "Circular Action Alliance"),
     ]
+    epr_meta_by_abbr = {
+        s["state_abbr"]: s
+        for s in (caa_schedules or {}).get("enacted_states", [])
+    }
     drs_names = {s["state_name"] for s in drs_states}
     epr_states: List[Dict[str, Any]] = []
     for abbr, name, yr, bill, reg, tip_rng, pro in epr_raw:
+        meta = epr_meta_by_abbr.get(abbr, {})
         epr_states.append(
             {
                 "state_abbr": abbr,
@@ -263,6 +271,10 @@ def build_political_economy(census_pops: Dict[str, int]) -> Dict[str, Any]:
                 "pro": pro,
                 "has_bottle_bill": name in drs_names,
                 "population_2024": census_pops[name],
+                "fee_schedule_status": meta.get("schedule_status", "not_published"),
+                "published_schedule_label": meta.get("schedule_label", "Not Yet Published"),
+                "category_count": int(meta.get("category_count", 0)),
+                "schedule_pdf_url": meta.get("pdf_url"),
             }
         )
 
@@ -339,8 +351,9 @@ def rebuild_unified_warehouse(
     downstream: Dict[str, Any],
     macro: Dict[str, Any],
     policy: Dict[str, Any],
+    caa_schedules: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Rebuild data/ecometrics_real.duckdb (12 tables) and sources_catalog.json (10 sources)."""
+    """Rebuild data/ecometrics_real.duckdb (13 tables) and sources_catalog.json (11 sources)."""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     if DB_PATH.exists():
         DB_PATH.unlink()
@@ -482,6 +495,25 @@ def rebuild_unified_warehouse(
             }
         )
 
+    caa_fee_rows: List[Dict[str, Any]] = []
+    for sched in caa_schedules["schedules"].values():
+        for row in sched["rows"]:
+            caa_fee_rows.append(
+                {
+                    "state": row["state"],
+                    "schedule_year": row["schedule_year"],
+                    "schedule_status": row["schedule_status"],
+                    "material_class": row["material_class"],
+                    "reporting_code": row.get("reporting_code"),
+                    "category": row["category"],
+                    "list_type": row["list_type"],
+                    "base_rate_usd_per_lb": row["base_rate_usd_per_lb"],
+                    "surcharge_or_drawdown_usd_per_lb": row["surcharge_or_drawdown_usd_per_lb"],
+                    "final_rate_usd_per_lb": row["final_rate_usd_per_lb"],
+                    "component_fee_usd_per_unit": row.get("ppmf_component_fee_usd_per_unit", 0.0),
+                }
+            )
+
     table_frames = [
         ("emf_cpg_signatories", pd.DataFrame(emf_rows)),
         ("emf_cpg_history", pd.DataFrame(emf_hist_rows)),
@@ -495,6 +527,7 @@ def rebuild_unified_warehouse(
         ("macro_us_world_annual", pd.DataFrame(macro_rows)),
         ("bls_commodity_cpi_monthly", pd.DataFrame(bls_rows)),
         ("us_state_policy_matrix", pd.DataFrame(state_rows)),
+        ("caa_epr_fee_schedules", pd.DataFrame(caa_fee_rows)),
     ]
 
     conn = duckdb.connect(str(DB_PATH))
@@ -630,12 +663,21 @@ def rebuild_unified_warehouse(
             },
             {
                 "id": "benchmarks_and_policy",
-                "name": "Published Recycling, SC-GHG & Statutory EPR Benchmarks (EPA SC-GHG, CRI, NERC, EREF, NREL, TRP)",
-                "scope": "EPA 2023 SC-CO2/SC-CH4, 10 Bottle Bill states, 7 EPR states, OR/CO/CA fees, NERC/EREF/NREL/TRP",
+                "name": "Published Recycling, SC-GHG & Bottle Bill Benchmarks (EPA SC-GHG, CRI, NERC, EREF, NREL, TRP)",
+                "scope": "EPA 2023 SC-CO2/SC-CH4, 10 Bottle Bill states, 7 enacted EPR states, NERC/EREF/NREL/TRP",
                 "period": "2018-2026",
                 "record_count": len(downstream["published_benchmarks"]["nerc_mrf_blended_value"]["quarters"]) + 17,
-                "url": "https://circularactionalliance.org/",
+                "url": "https://www.container-recycling.org/",
                 "portal_url": "https://www.epa.gov/environmental-economics/scghg",
+            },
+            {
+                "id": "caa_epr_2027_schedules",
+                "name": "Circular Action Alliance (CAA) Official 2027 State EPR Fee Schedules (CA, CO, OR, WA)",
+                "scope": "226 verbatim reporting categories across CA SB 54 Prelim, CO HB 22-1355 Final, OR SB 582 Final, WA SB 5284 Early",
+                "period": "2027 (Published Oct-Nov 2026)",
+                "record_count": len(caa_fee_rows),
+                "url": "https://circularactionalliance.org/ca-2027-producer-fees/",
+                "portal_url": "https://circularactionalliance.org/",
             },
         ],
         "table_count": len(catalog_tables),
@@ -650,11 +692,12 @@ def main() -> None:
     rates = json.loads((OUT_DIR / "resin_epr_rates.json").read_text(encoding="utf-8"))
     epa_fate = json.loads((OUT_DIR / "epa_packaging_fate.json").read_text(encoding="utf-8"))
     downstream = json.loads((OUT_DIR / "downstream_economics.json").read_text(encoding="utf-8"))
+    caa_schedules = json.loads((OUT_DIR / "caa_epr_schedules.json").read_text(encoding="utf-8"))
 
     macro = build_macro_context()
-    policy = build_political_economy(macro["census_2024_population"])
+    policy = build_political_economy(macro["census_2024_population"], caa_schedules)
     composite = build_all_composite_metrics(emf, sec, epa_fac, rates, epa_fate, downstream, macro, policy)
-    catalog = rebuild_unified_warehouse(emf, sec, epa_fac, epa_fate, downstream, macro, policy)
+    catalog = rebuild_unified_warehouse(emf, sec, epa_fac, epa_fate, downstream, macro, policy, caa_schedules)
 
     _write_json(OUT_DIR / "macro_context.json", macro, compact=False)
     _write_json(OUT_DIR / "political_economy.json", policy, compact=False)

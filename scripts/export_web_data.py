@@ -224,14 +224,14 @@ def export_web_data(
     fin_for_parity = pd.DataFrame(fin_records)
     esg_for_parity = pd.DataFrame(esg_records)
 
-    exp_or = calculate_portfolio_epr_exposure(
-        fin_for_parity, esg_for_parity, jurisdiction="oregon_2026", apply_eco_modulation=True
-    )
     exp_ca = calculate_portfolio_epr_exposure(
-        fin_for_parity,
-        esg_for_parity,
-        jurisdiction="california_sb54_est",
-        apply_eco_modulation=True,
+        fin_for_parity, esg_for_parity, jurisdiction="california_2027", apply_eco_modulation=True
+    )
+    exp_or = calculate_portfolio_epr_exposure(
+        fin_for_parity, esg_for_parity, jurisdiction="oregon_2027", apply_eco_modulation=True
+    )
+    exp_co = calculate_portfolio_epr_exposure(
+        fin_for_parity, esg_for_parity, jurisdiction="colorado_2027", apply_eco_modulation=True
     )
     inc = PACKAGING_ARCHETYPES["rigid_foam_shipper"]
     alt = PACKAGING_ARCHETYPES["nestable_fiber_shipper"]
@@ -241,7 +241,7 @@ def export_web_data(
         freight_distance_miles=600.0,
         freight_rate_per_mile_usd=3.25,
         annual_units=1_000_000,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
         apply_eco_modulation=True,
         carbon_price_per_tonne_usd=0.0,
     )
@@ -249,7 +249,7 @@ def export_web_data(
         inc,
         alt,
         freight_rate_per_mile_usd=3.25,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
         apply_eco_modulation=True,
     )
     mig_50 = simulate_material_migration(
@@ -262,14 +262,15 @@ def export_web_data(
         weight_ratio=1.05,
         freight_cube_savings_pct_of_opex=4.0,
         emissions_reduction_pct=40.0,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
         apply_eco_modulation=True,
         covered_share=1.0,
     )
 
     parity_payload = {
-        "exposure_oregon_2026": _df_to_records(exp_or, float_digits=8),
-        "exposure_california_sb54": _df_to_records(exp_ca, float_digits=8),
+        "exposure_california_2027": _df_to_records(exp_ca, float_digits=8),
+        "exposure_oregon_2027": _df_to_records(exp_or, float_digits=8),
+        "exposure_colorado_2027": _df_to_records(exp_co, float_digits=8),
         "swap_foam_to_fiber_600mi": swap_600,
         "breakeven_foam_to_fiber": breakeven,
         "migration_plastic_to_paper_50pct": {

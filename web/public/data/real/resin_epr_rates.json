@@ -1,5 +1,5 @@
 {
-  "source_note": "Derived from CAA Oregon 2026, CAA Colorado 2026, and CalRecycle SB 54 modeled material-category fee tiers.",
+  "source_note": "Computed directly from Circular Action Alliance (CAA) official 2027 PDF schedules: California 2027 Preliminary (+$0.03 Reuse + $0.26 PPMF plastic surcharge), Colorado 2027 Final, Oregon 2027 Base & Final (after ~$80M reserve drawdown), and Washington 2027 Early Startup Fees. ME, MN, and MD have not yet published per-pound schedules.",
   "buckets": [
     {
       "key": "pet_bottles_pct",
@@ -33,56 +33,106 @@
     }
   ],
   "schedules": {
-    "oregon_2026": {
-      "key": "oregon_2026",
-      "label": "Oregon CAA (2026 Reference)",
+    "california_2027": {
+      "key": "california_2027",
+      "label": "California SB 54 (CAA 2027 Prelim, All-In)",
+      "status": "preliminary_2027",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/CA-2027FeeSchedule_1126-1.pdf",
+      "notes": "Base rate plus mandatory +$0.03/lb Reuse + $0.26/lb PPMF weight fee (+$0.29/lb on plastic components; excludes $0.001/component fee). Pending CalRecycle approval.",
       "rates_per_lb": {
-        "pet_bottles": 0.24,
-        "rigid_hdpe_pp": 0.27,
-        "pet_thermoforms_other": 0.36,
-        "flexible_film": 0.56,
-        "ps_eps_pvc_other": 0.68,
-        "compostable": 0.42,
-        "blended_plastic": 0.38
-      }
-    },
-    "colorado_2026": {
-      "key": "colorado_2026",
-      "label": "Colorado CAA (2026 Reference)",
-      "rates_per_lb": {
-        "pet_bottles": 0.21,
-        "rigid_hdpe_pp": 0.24,
-        "pet_thermoforms_other": 0.32,
-        "flexible_film": 0.5,
-        "ps_eps_pvc_other": 0.62,
-        "compostable": 0.38,
-        "blended_plastic": 0.34
-      }
-    },
-    "california_sb54_est": {
-      "key": "california_sb54_est",
-      "label": "California SB 54 (Modeled Stack)",
-      "rates_per_lb": {
-        "pet_bottles": 0.31,
-        "rigid_hdpe_pp": 0.35,
+        "pet_bottles": 0.41,
+        "rigid_hdpe_pp": 0.42,
         "pet_thermoforms_other": 0.46,
-        "flexible_film": 0.68,
-        "ps_eps_pvc_other": 0.84,
-        "compostable": 0.52,
-        "blended_plastic": 0.48
+        "flexible_film": 0.54,
+        "ps_eps_pvc_other": 0.49,
+        "compostable": 0.45,
+        "blended_plastic": 0.46
+      }
+    },
+    "colorado_2027": {
+      "key": "colorado_2027",
+      "label": "Colorado HB 22-1355 (CAA 2027 Final)",
+      "status": "final_2027",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/CO-2027DuesSchedule_1126.pdf",
+      "notes": "Final published 2027 CAA producer dues including Detriments, Not-on-MRL, and High Recycling Rate passive modifiers (92c per $1 to collection, MRF & E&O).",
+      "rates_per_lb": {
+        "pet_bottles": 0.18,
+        "rigid_hdpe_pp": 0.23,
+        "pet_thermoforms_other": 0.36,
+        "flexible_film": 0.7,
+        "ps_eps_pvc_other": 1.39,
+        "compostable": 0.27,
+        "blended_plastic": 0.57
+      }
+    },
+    "oregon_2027": {
+      "key": "oregon_2027",
+      "label": "Oregon SB 582 (CAA 2027 Final Net of Reserves)",
+      "status": "final_2027",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/OR-2027FeeSchedule_1126.pdf",
+      "notes": "Final invoiced 2027 rates after CAA returning ~$80M in program reserves plus $3M SIM fees (turning Aluminum Cans -$0.09/lb and Clear HDPE -$0.04/lb).",
+      "rates_per_lb": {
+        "pet_bottles": 0.19,
+        "rigid_hdpe_pp": 0.12,
+        "pet_thermoforms_other": 0.43,
+        "flexible_film": 0.41,
+        "ps_eps_pvc_other": 0.55,
+        "compostable": 0.5,
+        "blended_plastic": 0.29
+      }
+    },
+    "oregon_2027_base": {
+      "key": "oregon_2027_base",
+      "label": "Oregon SB 582 (CAA 2027 Base Pre-Reserve)",
+      "status": "final_2027_base",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/OR-2027FeeSchedule_1126.pdf",
+      "notes": "Underlying steady-state 2027 Oregon cost allocation before one-time ~$80M reserve credits.",
+      "rates_per_lb": {
+        "pet_bottles": 0.28,
+        "rigid_hdpe_pp": 0.23,
+        "pet_thermoforms_other": 0.63,
+        "flexible_film": 0.74,
+        "ps_eps_pvc_other": 0.91,
+        "compostable": 0.89,
+        "blended_plastic": 0.47
+      }
+    },
+    "washington_2027_early": {
+      "key": "washington_2027_early",
+      "label": "Washington SB 5284 (CAA 2027 Early Fees)",
+      "status": "early_fees_2027",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/WA-2027EarlyFeeSchedule_100126.pdf",
+      "notes": "Startup, system-build, and regulatory planning fee only (8 simplified categories). Full material management fees begin in 2030.",
+      "rates_per_lb": {
+        "pet_bottles": 0.011,
+        "rigid_hdpe_pp": 0.011,
+        "pet_thermoforms_other": 0.011,
+        "flexible_film": 0.025,
+        "ps_eps_pvc_other": 0.011,
+        "compostable": 0.017,
+        "blended_plastic": 0.02
       }
     },
     "multi_state_us_mix": {
       "key": "multi_state_us_mix",
-      "label": "US Multi-State EPR Mix (3-State Blend)",
+      "label": "US Active EPR Mix (Census-Weighted CA/CO/OR)",
+      "status": "weighted_active_2027",
+      "effective_year": 2027,
+      "pdf_url": "https://circularactionalliance.org/",
+      "notes": "2024 US Census population-weighted blend across full-program states: 79.4% CA (39.43M), 12.0% CO (5.96M), 8.6% OR Final (4.27M).",
       "rates_per_lb": {
-        "pet_bottles": 0.27,
-        "rigid_hdpe_pp": 0.31,
-        "pet_thermoforms_other": 0.4,
-        "flexible_film": 0.61,
-        "ps_eps_pvc_other": 0.75,
-        "compostable": 0.46,
-        "blended_plastic": 0.42
+        "pet_bottles": 0.363,
+        "rigid_hdpe_pp": 0.371,
+        "pet_thermoforms_other": 0.445,
+        "flexible_film": 0.548,
+        "ps_eps_pvc_other": 0.603,
+        "compostable": 0.433,
+        "blended_plastic": 0.459
       }
     }
   }

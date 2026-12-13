@@ -149,6 +149,10 @@ export interface ResinScheduleRates {
 export interface ResinSchedule {
   key: string;
   label: string;
+  status?: string;
+  effective_year?: number;
+  pdf_url?: string;
+  notes?: string;
   rates_per_lb: ResinScheduleRates;
 }
 
@@ -412,6 +416,85 @@ export interface EprStateLawRow {
   pro: string;
   has_bottle_bill: boolean;
   population_2024: number;
+  fee_schedule_status?: string;
+  published_schedule_label?: string;
+  category_count?: number;
+  schedule_pdf_url?: string | null;
+}
+
+export interface CaaEnactedStateMeta {
+  state_abbr: string;
+  state_name: string;
+  statute: string;
+  enacted_year: number;
+  pro: string;
+  schedule_status: "preliminary_2027" | "final_2027" | "early_fees_2027" | "not_published";
+  schedule_label: string;
+  category_count: number;
+  effective_year: number | null;
+  dollar_allocation_summary: string;
+  pdf_url: string | null;
+  portal_url: string;
+  status_note: string;
+}
+
+export interface CaaCrossStateFormatRow {
+  format: string;
+  archetype_note: string;
+  ca_2027_base: number;
+  ca_2027_all_in: number;
+  co_2027_final: number;
+  or_2027_base: number;
+  or_2027_final: number;
+  wa_2027_early: number;
+}
+
+export interface CaaFeeLineItem {
+  state: string;
+  schedule_year: number;
+  schedule_status: string;
+  material_class: string;
+  reporting_code: string | null;
+  category: string;
+  list_type: string;
+  base_rate_usd_per_lb: number;
+  surcharge_or_drawdown_usd_per_lb: number;
+  final_rate_usd_per_lb: number;
+  ppmf_component_fee_usd_per_unit?: number;
+  has_plastic_component?: boolean;
+  reuse_fee_usd_per_lb?: number;
+  ppmf_weight_fee_usd_per_lb?: number;
+}
+
+export interface CaaEprSchedulesDataset {
+  generated_at_utc: string;
+  source_name: string;
+  source_url: string;
+  total_published_line_items: number;
+  enacted_states: CaaEnactedStateMeta[];
+  cross_state_canonical_formats: CaaCrossStateFormatRow[];
+  california_incentives_2027: {
+    source_pdf_url: string;
+    bonuses_usd_per_ton: Array<{
+      bonus_type: string;
+      target: string;
+      "2027_usd_per_ton": number | null;
+      "2028_usd_per_ton": number | null;
+      "2029_usd_per_ton": number | null;
+    }>;
+    estimated_malus_usd_per_ton: Record<string, number>;
+  };
+  schedules: Record<
+    string,
+    {
+      state: string;
+      status: string;
+      published_date: string;
+      source_pdf_url: string;
+      row_count: number;
+      rows: CaaFeeLineItem[];
+    }
+  >;
 }
 
 export interface PoliticalEconomyDataset {
@@ -454,7 +537,9 @@ export interface CpgRealDecouplingRow {
   end_year: number;
   latest_weight_mt: number;
   latest_pcr_pct: number | null;
-  oregon_2026_rate_per_lb: number;
+  ca_2027_rate_per_lb: number;
+  co_2027_rate_per_lb: number;
+  or_2027_rate_per_lb: number;
   nominal_rev_chg_pct: number;
   real_cpiu_rev_chg_pct: number;
   real_food_rev_chg_pct: number;
@@ -468,6 +553,22 @@ export interface CpgRealDecouplingRow {
   latest_virgin_t_per_1m_op_inc: number | null;
   decoupling_sign_flipped_by_cpiu: boolean;
   decoupling_sign_flipped_by_food_cpi: boolean;
+}
+
+export interface PolymerPigouvianRow {
+  polymer: string;
+  rate_usd_per_lb: number;
+  usd_per_short_ton: number;
+  usd_per_metric_tonne: number;
+  nrel_landfilled_kt: number | null;
+  nrel_bale_midpoint_usd_per_mt: number | null;
+  epr_to_bale_value_ratio: number | null;
+  warm_sr_avoided_mtco2e_per_st: number;
+  warm_rec_avoided_mtco2e_per_st: number | null;
+  implied_carbon_price_sr_usd: number;
+  implied_carbon_price_rec_usd: number | null;
+  mrf_plus_sc_co2_2025_usd_per_st: number;
+  pigouvian_internalization_ratio: number;
 }
 
 export interface CompositeMetricsDataset {
@@ -572,21 +673,8 @@ export interface CompositeMetricsDataset {
     };
   };
   pigouvian_and_bale_ratios: {
-    polymer_pigouvian_ratios: Array<{
-      polymer: string;
-      or_2026_rate_usd_per_lb: number;
-      or_2026_usd_per_short_ton: number;
-      or_2026_usd_per_metric_tonne: number;
-      nrel_landfilled_kt: number | null;
-      nrel_bale_midpoint_usd_per_mt: number | null;
-      epr_to_bale_value_ratio: number | null;
-      warm_sr_avoided_mtco2e_per_st: number;
-      warm_rec_avoided_mtco2e_per_st: number | null;
-      implied_carbon_price_sr_usd: number;
-      implied_carbon_price_rec_usd: number | null;
-      mrf_plus_sc_co2_2025_usd_per_st: number;
-      pigouvian_internalization_ratio: number;
-    }>;
+    polymer_pigouvian_ratios: PolymerPigouvianRow[];
+    polymer_pigouvian_by_schedule?: Record<string, PolymerPigouvianRow[]>;
     stream_carbon_leverage: Array<{
       stream: string;
       landfilled_2018_kt: number;
@@ -637,6 +725,9 @@ export interface CompositeMetricsDataset {
     };
     epr_legislation: {
       enacted_state_count: number;
+      published_schedule_state_count?: number;
+      full_program_schedule_state_count?: number;
+      unpublished_state_count?: number;
       epr_population_millions: number;
       epr_us_pop_share_pct: number;
       combined_drs_or_epr_us_pop_share_pct: number;

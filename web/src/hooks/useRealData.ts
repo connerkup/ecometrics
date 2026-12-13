@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
+  CaaEprSchedulesDataset,
   CompositeMetricsDataset,
   DownstreamEconomicsDataset,
   EmfDataset,
@@ -17,6 +18,7 @@ export interface RealDataBundle {
   sec: SecDataset;
   epa: EpaDataset;
   resinRates: ResinEprRatesConfig;
+  caaSchedules: CaaEprSchedulesDataset;
   catalog: SourcesCatalog;
   eprConfig: EprConfig;
   epaFate: EpaPackagingFateDataset;
@@ -49,6 +51,7 @@ export function useRealData() {
         sec,
         epa,
         resinRates,
+        caaSchedules,
         catalog,
         eprConfig,
         epaFate,
@@ -60,6 +63,7 @@ export function useRealData() {
         fetchJson<SecDataset>(`${base}data/real/sec_financials.json`),
         fetchJson<EpaDataset>(`${base}data/real/epa_facilities.json`),
         fetchJson<ResinEprRatesConfig>(`${base}data/real/resin_epr_rates.json`),
+        fetchJson<CaaEprSchedulesDataset>(`${base}data/real/caa_epr_schedules.json`),
         fetchJson<SourcesCatalog>(`${base}data/real/sources_catalog.json`),
         fetchJson<EprConfig>(`${base}data/epr_config.json`),
         fetchJson<EpaPackagingFateDataset>(`${base}data/real/epa_packaging_fate.json`),
@@ -72,6 +76,7 @@ export function useRealData() {
         sec,
         epa,
         resinRates,
+        caaSchedules,
         catalog,
         eprConfig,
         epaFate,

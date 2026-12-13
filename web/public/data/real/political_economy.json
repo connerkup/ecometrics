@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T01:42:22Z",
+  "generated_at_utc": "2026-12-13T03:13:59Z",
   "us_population_2024": 340110988,
   "epa_sc_ghg_2023": {
     "acquisition_method": "published_official_table",
@@ -156,7 +156,11 @@
         ],
         "pro": "State-contracted PRO",
         "has_bottle_bill": true,
-        "population_2024": 1405012
+        "population_2024": 1405012,
+        "fee_schedule_status": "not_published",
+        "published_schedule_label": "Not Yet Published (RFP Pending)",
+        "category_count": 0,
+        "schedule_pdf_url": null
       },
       {
         "state_abbr": "OR",
@@ -170,7 +174,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": true,
-        "population_2024": 4272371
+        "population_2024": 4272371,
+        "fee_schedule_status": "final_2027",
+        "published_schedule_label": "Final 2027 Producer Fees",
+        "category_count": 62,
+        "schedule_pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/OR-2027FeeSchedule_1126.pdf"
       },
       {
         "state_abbr": "CO",
@@ -184,7 +192,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": false,
-        "population_2024": 5957493
+        "population_2024": 5957493,
+        "fee_schedule_status": "final_2027",
+        "published_schedule_label": "Final 2027 Producer Dues",
+        "category_count": 61,
+        "schedule_pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/CO-2027DuesSchedule_1126.pdf"
       },
       {
         "state_abbr": "CA",
@@ -198,7 +210,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": true,
-        "population_2024": 39431263
+        "population_2024": 39431263,
+        "fee_schedule_status": "preliminary_2027",
+        "published_schedule_label": "Preliminary 2027 Producer Fees",
+        "category_count": 95,
+        "schedule_pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/CA-2027FeeSchedule_1126-1.pdf"
       },
       {
         "state_abbr": "MN",
@@ -212,7 +228,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": false,
-        "population_2024": 5793151
+        "population_2024": 5793151,
+        "fee_schedule_status": "not_published",
+        "published_schedule_label": "Not Yet Published (2029 Launch)",
+        "category_count": 0,
+        "schedule_pdf_url": null
       },
       {
         "state_abbr": "MD",
@@ -226,7 +246,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": false,
-        "population_2024": 6263220
+        "population_2024": 6263220,
+        "fee_schedule_status": "not_published",
+        "published_schedule_label": "Not Yet Published (Plans Due 2028)",
+        "category_count": 0,
+        "schedule_pdf_url": null
       },
       {
         "state_abbr": "WA",
@@ -240,7 +264,11 @@
         ],
         "pro": "Circular Action Alliance",
         "has_bottle_bill": false,
-        "population_2024": 7958180
+        "population_2024": 7958180,
+        "fee_schedule_status": "early_fees_2027",
+        "published_schedule_label": "2027 Early Startup Fees",
+        "category_count": 8,
+        "schedule_pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/WA-2027EarlyFeeSchedule_100126.pdf"
       }
     ],
     "non_epr_comparison_benchmarks": [

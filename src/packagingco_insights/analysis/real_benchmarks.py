@@ -14,7 +14,7 @@ def calculate_cpg_epr_exposure(
     emf_companies: Sequence[Mapping[str, Any]],
     sec_companies: Sequence[Mapping[str, Any]],
     resin_rates: Mapping[str, Any],
-    jurisdiction: str = "oregon_2026",
+    jurisdiction: str = "california_2027",
     covered_share_pct: float = 30.0,
     apply_eco_mod: bool = True,
     use_resin_mix: bool = True,

@@ -16,6 +16,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCompactNumber } from "@/lib/format";
 import type {
+  CaaEprSchedulesDataset,
   CompositeMetricsDataset,
   DownstreamEconomicsDataset,
   EmfDataset,
@@ -32,6 +33,7 @@ interface OverviewViewProps {
   sec: SecDataset;
   epa: EpaDataset;
   resinRates: ResinEprRatesConfig;
+  caaSchedules?: CaaEprSchedulesDataset;
   epaFate: EpaPackagingFateDataset;
   downstream: DownstreamEconomicsDataset;
   policy: PoliticalEconomyDataset;
@@ -83,6 +85,7 @@ export function OverviewView({
   sec,
   epa,
   resinRates,
+  caaSchedules,
   epaFate,
   downstream,
   policy,
@@ -91,6 +94,9 @@ export function OverviewView({
 }: OverviewViewProps) {
   const [act1Mode, setAct1Mode] = useState<"per-gdp" | "tons">("per-gdp");
   const [act2Deflator, setAct2Deflator] = useState<"cpiu" | "food">("food");
+  const [act5Schedule, setAct5Schedule] = useState<
+    "california_2027" | "colorado_2027" | "oregon_2027" | "oregon_2027_base"
+  >("california_2027");
 
   const {
     macro_decoupling: macro,
@@ -427,9 +433,54 @@ export function OverviewView({
   );
 
   const orPolicyCount = policySummary.epr_legislation.enacted_state_count;
+  const publishedScheduleCount = policySummary.epr_legislation.published_schedule_state_count ?? 4;
   const anyPolicyPct = policySummary.epr_legislation.combined_drs_or_epr_us_pop_share_pct;
 
-  const scheduleLabels = Object.values(resinRates.schedules).map((s) => s.label.split(" (")[0]);
+  const activePolymerRows =
+    ratios.polymer_pigouvian_by_schedule?.[act5Schedule] ?? ratios.polymer_pigouvian_ratios;
+  const orPlaFinalRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027?.find((r) =>
+    r.polymer.includes("PLA")
+  );
+  const orPlaBaseRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027_base?.find((r) =>
+    r.polymer.includes("PLA")
+  );
+  const orPetFinalRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027?.find(
+    (r) => r.polymer === "PET"
+  );
+  const koPanel = cpgDecouple.cpi_deflated_cpg_panel.find((r) => r.ticker === "KO");
+  const tgtPanel = cpgDecouple.cpi_deflated_cpg_panel.find((r) => r.ticker === "TGT");
+  const coRateSpread =
+    koPanel && tgtPanel && koPanel.co_2027_rate_per_lb > 0
+      ? tgtPanel.co_2027_rate_per_lb / koPanel.co_2027_rate_per_lb
+      : 3.4;
+
+  const act5HeadlineBySchedule: Record<
+    typeof act5Schedule,
+    { title: string; subtitle: string }
+  > = {
+    california_2027: {
+      title: "California's flat +$0.29/lb plastic tax floors all resins at $0.41-$0.54/lb",
+      subtitle:
+        "2027 Prelim includes $0.03 Reuse + $0.26 PPMF surcharge (vs $0.01-$0.03/lb plastic-free fiber & aluminum)",
+    },
+    colorado_2027: {
+      title: "Colorado 2027 dues hit $1.39-$2.09/lb on EPS and 19x-70x scrap value on film & foam",
+      subtitle:
+        "92c of every $1 funds collection & MRFs; steep recyclability gradient ($0.18 PET to $2.09 EPS)",
+    },
+    oregon_2027: {
+      title: "Oregon 2027 net fees drop after an $80M reserve refund, yet PLA still pays 3.85x cost",
+      subtitle:
+        "Final 2027 invoiced rates after $80M reserve drawdown (Aluminum -$0.09/lb, Clear HDPE -$0.04/lb credits)",
+    },
+    oregon_2027_base: {
+      title: "Oregon 2027 pre-reserve base rates tax PLA at $0.89/lb (6.85x cleanup + carbon cost)",
+      subtitle: "Underlying steady-state cost allocation before one-time ~$80M reserve credit",
+    },
+  };
+
+  const caaLineCount = caaSchedules?.total_published_line_items ?? 226;
+  const activeResinSchedCount = Object.keys(resinRates.schedules).length;
 
   return (
     <div className="space-y-8 max-w-6xl">
@@ -717,7 +768,7 @@ export function OverviewView({
             Paying people a dime beats asking politely, and new producer-fee laws price hard-to-sort plastics out of the bin
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            According to The Recycling Partnership, {trp.lost_at_household_pct}% of residential recyclables never even reach the bin. Put a deposit on a bottle and capture jumps from {nonDepositAvg}% to {policySummary.deposit_vs_non_deposit.on_deposit_avg_pct}% (averaging {tenCentAvg}% in 10-cent states; Connecticut jumped from 44% to 92% after doubling to 10 cents in 2024). Meanwhile, {orPolicyCount} US states covering {policySummary.epr_legislation.epr_us_pop_share_pct}% of Americans ({anyPolicyPct}% combined with bottle bills) have enacted packaging fee laws ({scheduleLabels.join(", ")}) that charge brands per pound based on real sorting costs.
+            According to The Recycling Partnership, {trp.lost_at_household_pct}% of residential recyclables never even reach the bin. Put a deposit on a bottle and capture jumps from {nonDepositAvg}% to {policySummary.deposit_vs_non_deposit.on_deposit_avg_pct}% (averaging {tenCentAvg}% in 10-cent states; Connecticut jumped from 44% to 92% after doubling to 10 cents in 2024). Meanwhile, {orPolicyCount} US states covering {policySummary.epr_legislation.epr_us_pop_share_pct}% of Americans ({anyPolicyPct}% combined with bottle bills) have enacted packaging EPR laws; {publishedScheduleCount} states (California Prelim, Colorado Final, Oregon Final, and Washington Early Startup) have published 2027 CAA fee schedules ({caaLineCount} categories), while Maine, Minnesota, and Maryland await final schedules.
           </p>
         </div>
 
@@ -740,13 +791,26 @@ export function OverviewView({
             </CardContent>
           </Card>
           <Card>
-            <CardHeader>
-              <CardTitle>
-                Oregon 2026 fees wipe out cheap film economics (15x-34x scrap value)
-              </CardTitle>
-              <CardDescription>
-                Comparing statutory producer fee vs scrap bale value and real cleanup + climate cost
-              </CardDescription>
+            <CardHeader className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>{act5HeadlineBySchedule[act5Schedule].title}</CardTitle>
+              </div>
+              <CardDescription>{act5HeadlineBySchedule[act5Schedule].subtitle}</CardDescription>
+              <Tabs
+                value={act5Schedule}
+                onValueChange={(v) =>
+                  setAct5Schedule(
+                    v as "california_2027" | "colorado_2027" | "oregon_2027" | "oregon_2027_base"
+                  )
+                }
+              >
+                <TabsList className="border-b-0">
+                  <TabsTrigger value="california_2027">CA 2027</TabsTrigger>
+                  <TabsTrigger value="colorado_2027">CO 2027</TabsTrigger>
+                  <TabsTrigger value="oregon_2027">OR 2027</TabsTrigger>
+                  <TabsTrigger value="oregon_2027_base">OR Base</TabsTrigger>
+                </TabsList>
+              </Tabs>
             </CardHeader>
             <CardContent>
               <Table>
@@ -759,18 +823,18 @@ export function OverviewView({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {ratios.polymer_pigouvian_ratios.map((row) => (
+                  {activePolymerRows.map((row) => (
                     <TableRow key={row.polymer}>
                       <TableCell className="px-2 font-medium text-slate-900 whitespace-normal max-w-[140px]">
                         {row.polymer}
                         {row.polymer.includes("PLA") && (
                           <div className="text-[11px] text-amber-700 font-normal">
-                            Blind spot: taxed above cleanup cost
+                            Blind spot: taxed {row.pigouvian_internalization_ratio.toFixed(1)}x cleanup cost
                           </div>
                         )}
                       </TableCell>
                       <TableCell className="px-2 text-right font-mono-tabular">
-                        ${row.or_2026_rate_usd_per_lb.toFixed(2)}
+                        ${row.rate_usd_per_lb.toFixed(2)}
                       </TableCell>
                       <TableCell className="px-2 text-right font-mono-tabular whitespace-normal">
                         {row.epr_to_bale_value_ratio ? `${row.epr_to_bale_value_ratio.toFixed(1)}x` : "No scrap"}
@@ -788,6 +852,84 @@ export function OverviewView({
               </Table>
             </CardContent>
           </Card>
+        </div>
+
+        <VerifyLink
+          label={`Compare all 7 enacted EPR states & ${caaLineCount} published CAA categories (${activeResinSchedCount} active rate cards) in Brand EPR`}
+          onClick={() => onNavigate("cpg-epr")}
+        />
+      </section>
+
+      {/* CONCLUSION */}
+      <section className="border-t border-slate-200 pt-7 space-y-5">
+        <div className="space-y-1.5">
+          <div className="text-xs font-medium uppercase tracking-wider text-teal-700">
+            The Conclusion · What Changes the Equilibrium
+          </div>
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+            Packaging waste is not a willpower problem. It is a pricing and infrastructure problem.
+          </h2>
+          <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
+            Corrugated boxes reached 81% recycling not because households love cardboard, but because a uniform fiber spec meets profitable buyers and low sorting friction. Closing the plastic leak requires pricing end-of-life costs back onto packaging design and funding recovery infrastructure where consumers and sorting plants actually respond.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 border-y border-slate-200 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+          <div className="py-4 md:pr-6 space-y-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              For Policymakers
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+              <li>
+                Pair 10-cent bottle deposits ({tenCentAvg.toFixed(0)}% return vs {nonDepositAvg.toFixed(0)}% baseline) with producer-fee (EPR) laws, and harmonize deposit levels across state borders.
+              </li>
+              <li>
+                Direct fees to collection and sorting rather than flat regulatory levies (Colorado puts 92c/$1 into operations vs California&apos;s 59c regulatory split), weight by carbon leverage (aluminum 5.0x vs glass 0.2x), and fix bio-polymer distortions (Oregon 2027 taxes PLA at {orPlaFinalRow ? orPlaFinalRow.pigouvian_internalization_ratio.toFixed(2) : "3.85"}x cleanup cost net of reserves, {orPlaBaseRow ? orPlaBaseRow.pigouvian_internalization_ratio.toFixed(2) : "6.85"}x pre-reserve).
+              </li>
+              <li>
+                Keep legal liability on brand owners rather than converters, and require CPI-adjusted and absolute virgin plastic disclosures.
+              </li>
+            </ul>
+          </div>
+
+          <div className="py-4 md:px-6 space-y-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              For the Supply Chain
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+              <li>
+                Format choice now drives a {coRateSpread.toFixed(1)}x spread: in Colorado 2027, Target faces ${tgtPanel ? tgtPanel.co_2027_rate_per_lb.toFixed(2) : "0.61"}/lb vs Coca-Cola&apos;s ${koPanel ? koPanel.co_2027_rate_per_lb.toFixed(2) : "0.18"}/lb because of flexible films, while California&apos;s +$0.29/lb surcharge puts every plastic above $0.41/lb against $0.01-$0.03/lb plastic-free metal and fiber.
+              </li>
+              <li>
+                Shift away from $0.41-$2.09/lb films and foam toward mono-material repulpable fiber, aluminum, or clear PET/HDPE rather than unrecyclable bio-polymers or mixed composites, after checking nesting cube density and freight break-even.
+              </li>
+              <li>
+                Move sorting facilities onto producer-funded fee-for-service contracts instead of gambling on volatile scrap paper and resin prices.
+              </li>
+            </ul>
+          </div>
+
+          <div className="py-4 md:pl-6 space-y-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+              For Consumers
+            </div>
+            <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+              <li>
+                Individual willpower cannot fix missing economics: {trp.lost_at_household_pct}% of household recyclables never reach the bin when there is no financial deposit.
+              </li>
+              <li>
+                Focus where physics pays off most: rinse and recycle aluminum cans (5x carbon leverage per ton) and clean cardboard (81% recovery loop).
+              </li>
+              <li>
+                Keep plastic bags and thin film out of curbside carts so sorting contamination stops consuming {mrfLatest.contamination_tax_pct.toFixed(0)}% of resale revenue.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="rounded-md border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 leading-relaxed">
+          <span className="font-semibold text-slate-900">Material reality check:</span>{" "}
+          Not every green label clears real recovery infrastructure. Bio-polymers like PLA represent 0.001% of disclosed corporate plastic (119 t of 14.8M t in EMF 2026), lack US sorting pathways, and pay {orPlaFinalRow ? `$${orPlaFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.50"}/lb vs PET {orPetFinalRow ? `$${orPetFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.19"}/lb in Oregon 2027 ($0.37-$0.53/lb in California 2027), while fiber-plastic composites trigger California&apos;s +$0.29/lb plastic surcharge and contaminate both hydropulping and remelting. Plastic-free uncoated molded fiber ($0.02/lb in CA 2027), corrugated ($0.02-$0.10/lb), aluminum (-$0.09 to $0.05/lb), and clear PET/HDPE are what actually clear existing recovery loops.
         </div>
 
         <StoryNext

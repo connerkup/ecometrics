@@ -591,7 +591,7 @@ def build_published_benchmarks() -> Dict[str, Any]:
             "by_polymer": nrel_polymers,
         },
         "trp_residential_capture_2024": {
-            "source_name": "The Recycling Partnership — 2024 State of Recycling Report",
+            "source_name": "The Recycling Partnership - 2024 State of Recycling Report",
             "source_url": "https://recyclingpartnership.org/residential-recycling-report/",
             "recycled_pct": 21.0,
             "lost_at_household_pct": 76.0,

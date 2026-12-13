@@ -77,18 +77,20 @@ def _sample_portfolio_esg() -> pd.DataFrame:
 
 def test_public_schedules_and_multi_state_blend():
     assert set(PUBLIC_EPR_SCHEDULES.keys()) == {
-        "oregon_2026",
-        "colorado_2026",
-        "california_sb54_est",
+        "california_2027",
+        "colorado_2027",
+        "oregon_2027",
+        "oregon_2027_base",
+        "washington_2027_early",
         "multi_state_us_mix",
     }
-    ca = PUBLIC_EPR_SCHEDULES["california_sb54_est"].base_rates_per_lb
-    co = PUBLIC_EPR_SCHEDULES["colorado_2026"].base_rates_per_lb
-    or_ = PUBLIC_EPR_SCHEDULES["oregon_2026"].base_rates_per_lb
+    ca = PUBLIC_EPR_SCHEDULES["california_2027"].base_rates_per_lb
+    co = PUBLIC_EPR_SCHEDULES["colorado_2027"].base_rates_per_lb
+    or_ = PUBLIC_EPR_SCHEDULES["oregon_2027"].base_rates_per_lb
     mix = PUBLIC_EPR_SCHEDULES["multi_state_us_mix"].base_rates_per_lb
 
     for cat in ca:
-        expected = round(0.50 * ca[cat] + 0.25 * co[cat] + 0.25 * or_[cat], 4)
+        expected = round(0.7940 * ca[cat] + 0.1200 * co[cat] + 0.0860 * or_[cat], 4)
         assert mix[cat] == pytest.approx(expected, rel=1e-9)
 
 
@@ -119,7 +121,7 @@ def test_calculate_portfolio_epr_exposure_exact_and_safe():
     df = calculate_portfolio_epr_exposure(
         finance_df=fin,
         esg_df=esg,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
         apply_eco_modulation=True,
         custom_rates_per_lb={"Plastic Containers": 0.50},
         covered_share=0.5,
@@ -140,7 +142,16 @@ def test_calculate_portfolio_epr_exposure_exact_and_safe():
 
     paper = df[df["product_line"] == "Paper Packaging"].iloc[0]
     assert paper["eco_mod_factor"] == pytest.approx(0.85)
-    assert paper["net_epr_fee_usd"] == pytest.approx(expected_lb * 0.06 * 0.85)
+    assert paper["net_epr_fee_usd"] == pytest.approx(expected_lb * 0.025 * 0.85)
+
+    # Oregon 2027 negative credit on Aluminum Cans (-$0.09/lb) keeps neutral eco_mod_factor = 1.0
+    alu_tco = evaluate_format_tco(
+        PACKAGING_ARCHETYPES["aluminum_can_standard"],
+        freight_distance_miles=300.0,
+        jurisdiction="oregon_2027",
+        apply_eco_modulation=True,
+    )
+    assert alu_tco["effective_epr_rate_per_lb"] == pytest.approx(-0.09)
 
 
 def test_tco_and_breakeven_freight_radius_regimes():
@@ -160,7 +171,7 @@ def test_tco_and_breakeven_freight_radius_regimes():
         units_per_pallet=50,
     )
     alt_cheap = PACKAGING_ARCHETYPES["nestable_fiber_shipper"]
-    be_origin = compute_breakeven_freight_radius(inc_expensive_epr, alt_cheap, jurisdiction="oregon_2026")
+    be_origin = compute_breakeven_freight_radius(inc_expensive_epr, alt_cheap, jurisdiction="california_2027")
     assert be_origin["status"] == "cheaper_at_origin"
     assert be_origin["breakeven_miles"] == 0.0
 
@@ -228,7 +239,7 @@ def test_simulate_material_migration_zero_and_full():
         finance_df=fin,
         esg_df=esg,
         migration_pct=0.0,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
     )
     for key in [
         "epr_fee_delta_usd",
@@ -246,7 +257,7 @@ def test_simulate_material_migration_zero_and_full():
         target_product_line="Paper Packaging",
         migration_pct=100.0,
         emissions_reduction_pct=40.0,
-        jurisdiction="oregon_2026",
+        jurisdiction="california_2027",
     )
     by_line = full_mig["by_product_line"]
     src_post = by_line[by_line["product_line"] == "Plastic Containers"].iloc[0]
@@ -268,11 +279,11 @@ def test_duckdb_integration_and_streamlit_py_compile():
         conn.close()
 
     assert not fin_df.empty and not esg_df.empty
-    exposure = calculate_portfolio_epr_exposure(fin_df, esg_df, jurisdiction="oregon_2026")
+    exposure = calculate_portfolio_epr_exposure(fin_df, esg_df, jurisdiction="california_2027")
     assert len(exposure) == fin_df["product_line"].nunique()
     assert exposure["net_epr_fee_usd"].sum() > 0.0
 
-    mig = simulate_material_migration(fin_df, esg_df, migration_pct=50.0, jurisdiction="california_sb54_est")
+    mig = simulate_material_migration(fin_df, esg_df, migration_pct=50.0, jurisdiction="colorado_2027")
     assert mig["metrics"]["epr_fee_delta_usd"] < 0.0
 
     app_files = [

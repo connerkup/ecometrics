@@ -107,14 +107,15 @@ export function calculatePortfolioEprExposure(
     const totalWeightLb = fin.weight * KG_TO_LB;
     const coveredWeightLb = totalWeightLb * coveredShare;
     const baseRate = effectiveRates[productLine] ?? fallbackRate;
-    const ecoFactor = applyEcoModulation
-      ? computeEcoModulationFactor(
-          avgPcr,
-          avgRr,
-          schedule.pcr_bonus_max,
-          schedule.low_recyclability_malus
-        )
-      : 1.0;
+    const ecoFactor =
+      applyEcoModulation && baseRate > 0
+        ? computeEcoModulationFactor(
+            avgPcr,
+            avgRr,
+            schedule.pcr_bonus_max,
+            schedule.low_recyclability_malus
+          )
+        : 1.0;
     const effectiveRate = baseRate * ecoFactor;
     const grossFee = coveredWeightLb * baseRate;
     const netFee = coveredWeightLb * effectiveRate;
@@ -157,7 +158,7 @@ export function evaluateFormatTco(
   config: EprConfig,
   freightDistanceMiles: number,
   freightRatePerMileUsd = 3.25,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   applyEcoModulation = true,
   customRatePerLb?: number,
   carbonPricePerTonneUsd = 0
@@ -167,14 +168,15 @@ export function evaluateFormatTco(
     customRatePerLb !== undefined
       ? Math.max(0, customRatePerLb)
       : schedule.base_rates_per_lb[spec.material_category] ?? 0.25;
-  const ecoFactor = applyEcoModulation
-    ? computeEcoModulationFactor(
-        spec.recycled_content_pct,
-        spec.recycling_rate_pct,
-        schedule.pcr_bonus_max,
-        schedule.low_recyclability_malus
-      )
-    : 1.0;
+  const ecoFactor =
+    applyEcoModulation && baseRate > 0
+      ? computeEcoModulationFactor(
+          spec.recycled_content_pct,
+          spec.recycling_rate_pct,
+          schedule.pcr_bonus_max,
+          schedule.low_recyclability_malus
+        )
+      : 1.0;
   const effectiveRate = baseRate * ecoFactor;
 
   const unitsPerTruck = spec.units_per_pallet * spec.pallets_per_truckload;
@@ -208,7 +210,7 @@ export function computeBreakevenFreightRadius(
   alternative: PackagingFormatSpec,
   config: EprConfig,
   freightRatePerMileUsd = 3.25,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   applyEcoModulation = true,
   carbonPricePerTonneUsd = 0
 ): BreakevenResult {
@@ -290,7 +292,7 @@ export function comparePackagingSwap(
   freightDistanceMiles = 500,
   freightRatePerMileUsd = 3.25,
   annualUnits = 1_000_000,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   applyEcoModulation = true,
   carbonPricePerTonneUsd = 0
 ): SwapComparisonResult {
@@ -349,7 +351,7 @@ export function buildDistanceSensitivityCurve(
   config: EprConfig,
   distancesMiles: number[],
   freightRatePerMileUsd = 3.25,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   applyEcoModulation = true,
   carbonPricePerTonneUsd = 0
 ) {
@@ -390,7 +392,7 @@ export function build2dTcoSensitivityGrid(
   distancesMiles: number[],
   bomDeltasUsd: number[],
   freightRatePerMileUsd = 3.25,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   applyEcoModulation = true,
   carbonPricePerTonneUsd = 0
 ) {
@@ -451,7 +453,7 @@ export function simulateMaterialMigration(
     weightRatio = 1.05,
     freightCubeSavingsPctOfOpex = 4,
     emissionsReductionPct = 40,
-    jurisdiction = "oregon_2026",
+    jurisdiction = "california_2027",
     applyEcoModulation = true,
     coveredShare = 1.0,
   } = params;
@@ -744,14 +746,15 @@ export function evaluateCustomBomEpr(
   const skuRows = rows.map((row) => {
     const totalLb = row.annual_units * row.unit_weight_kg * KG_TO_LB;
     const baseRate = schedule.base_rates_per_lb[row.product_line] ?? 0.25;
-    const factor = applyEcoModulation
-      ? computeEcoModulationFactor(
-          row.recycled_content_pct,
-          row.recycling_rate_pct,
-          schedule.pcr_bonus_max,
-          schedule.low_recyclability_malus
-        )
-      : 1.0;
+    const factor =
+      applyEcoModulation && baseRate > 0
+        ? computeEcoModulationFactor(
+            row.recycled_content_pct,
+            row.recycling_rate_pct,
+            schedule.pcr_bonus_max,
+            schedule.low_recyclability_malus
+          )
+        : 1.0;
     const effectiveRate = baseRate * factor;
     const feeUsd = totalLb * effectiveRate;
     return {
@@ -768,14 +771,15 @@ export function evaluateCustomBomEpr(
     const total = rows.reduce((acc, row) => {
       const lb = row.annual_units * row.unit_weight_kg * KG_TO_LB;
       const rate = sched.base_rates_per_lb[row.product_line] ?? 0.25;
-      const factor = applyEcoModulation
-        ? computeEcoModulationFactor(
-            row.recycled_content_pct,
-            row.recycling_rate_pct,
-            sched.pcr_bonus_max,
-            sched.low_recyclability_malus
-          )
-        : 1.0;
+      const factor =
+        applyEcoModulation && rate > 0
+          ? computeEcoModulationFactor(
+              row.recycled_content_pct,
+              row.recycling_rate_pct,
+              sched.pcr_bonus_max,
+              sched.low_recyclability_malus
+            )
+          : 1.0;
       return acc + lb * rate * factor;
     }, 0);
     return { key: sched.key, label: sched.label, total_fee_usd: total };

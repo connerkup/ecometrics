@@ -29,17 +29,19 @@ interface CustomBomTabProps {
 }
 
 const SHORT_JURISDICTION_LABELS: Record<string, string> = {
-  oregon_2026: "Oregon CAA",
-  colorado_2026: "Colorado CAA",
-  california_sb54_est: "CA SB 54",
-  multi_state_us_mix: "US Multi-State",
+  california_2027: "CA SB 54 Prelim",
+  colorado_2027: "CO 2027 Final",
+  oregon_2027: "OR 2027 Final",
+  oregon_2027_base: "OR 2027 Base",
+  washington_2027_early: "WA 2027 Early",
+  multi_state_us_mix: "US Active Mix",
 };
 
 export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [csvText, setCsvText] = useState<string>(SAMPLE_BOM_CSV);
   const [fileName, setFileName] = useState<string>("sample_packaging_bom.csv");
-  const [jurisdiction, setJurisdiction] = useState<string>("california_sb54_est");
+  const [jurisdiction, setJurisdiction] = useState<string>("california_2027");
   const [applyEcoMod, setApplyEcoMod] = useState<boolean>(true);
 
   const parsed = useMemo(() => parseBomCsv(csvText), [csvText]);
@@ -190,9 +192,9 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
           <CardHeader>
             <CardTitle>
               {(() => {
-                const sortedStates = [...evaluation.jurisdictionTotals].sort(
-                  (a, b) => b.total_fee_usd - a.total_fee_usd
-                );
+                const sortedStates = [...evaluation.jurisdictionTotals]
+                  .filter((j) => j.key !== "washington_2027_early")
+                  .sort((a, b) => b.total_fee_usd - a.total_fee_usd);
                 const top = sortedStates[0];
                 const low = sortedStates[sortedStates.length - 1];
                 if (top && low && low.total_fee_usd > 0 && top.key !== low.key) {
@@ -255,7 +257,9 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
                       {formatCompactNumber(row.total_weight_lb, " lb")}
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular">
-                      ${row.effective_rate_per_lb.toFixed(3)}
+                      {row.effective_rate_per_lb < 0
+                        ? `-$${Math.abs(row.effective_rate_per_lb).toFixed(3)}`
+                        : `$${row.effective_rate_per_lb.toFixed(3)}`}
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold">
                       {formatCurrency(row.annual_fee_usd)}

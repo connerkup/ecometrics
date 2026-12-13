@@ -95,6 +95,7 @@ export function App() {
               sec={data.sec}
               epa={data.epa}
               resinRates={data.resinRates}
+              caaSchedules={data.caaSchedules}
               epaFate={data.epaFate}
               downstream={data.downstream}
               policy={data.policy}
@@ -107,6 +108,7 @@ export function App() {
               emf={data.emf}
               sec={data.sec}
               resinRates={data.resinRates}
+              caaSchedules={data.caaSchedules}
               composite={data.composite}
               onNavigate={navigate}
             />

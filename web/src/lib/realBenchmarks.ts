@@ -19,7 +19,7 @@ export function calculateCpgEprExposure(
   emfCompanies: EmfCompanyRow[],
   secCompanies: SecCompanyRow[],
   resinRates: ResinEprRatesConfig,
-  jurisdiction = "oregon_2026",
+  jurisdiction = "california_2027",
   coveredSharePct = 30.0,
   applyEcoMod = true,
   useResinMix = true

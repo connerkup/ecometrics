@@ -217,18 +217,20 @@ def compute_cpg_real_decoupling_panel(
         for c in sec_financials["companies"]
         if c["cohort"] == "cpg"
     }
-    or_rates = resin_rates["schedules"]["oregon_2026"]["rates_per_lb"]
+    ca_rates = resin_rates["schedules"]["california_2027"]["rates_per_lb"]
+    co_rates = resin_rates["schedules"]["colorado_2027"]["rates_per_lb"]
+    or_rates = resin_rates["schedules"]["oregon_2027"]["rates_per_lb"]
     buckets = resin_rates.get("buckets", [])
-    blended = float(or_rates["blended_plastic"])
 
-    def _or_rate(ec: Mapping[str, Any]) -> float:
+    def _weighted_sched_rate(ec: Mapping[str, Any], sched_rates: Mapping[str, float]) -> float:
+        blended = float(sched_rates["blended_plastic"])
         rm = ec.get("resin_mix")
         if ec.get("portfolio_disclosed") and isinstance(rm, Mapping):
             return round(
-                sum((float(rm.get(b["key"], 0.0) or 0.0) / 100.0) * float(or_rates.get(b["rate_key"], blended)) for b in buckets),
+                sum((float(rm.get(b["key"], 0.0) or 0.0) / 100.0) * float(sched_rates.get(b["rate_key"], blended)) for b in buckets),
                 3,
             )
-        return blended
+        return round(blended, 3)
 
     cpg_real_rows: List[Dict[str, Any]] = []
     for c in emf_cpg["companies"]:
@@ -268,7 +270,9 @@ def compute_cpg_real_decoupling_panel(
                 "end_year": y1,
                 "latest_weight_mt": round(w1, 1),
                 "latest_pcr_pct": round(float(p1), 1) if p1 is not None else None,
-                "oregon_2026_rate_per_lb": _or_rate(c),
+                "ca_2027_rate_per_lb": _weighted_sched_rate(c, ca_rates),
+                "co_2027_rate_per_lb": _weighted_sched_rate(c, co_rates),
+                "or_2027_rate_per_lb": _weighted_sched_rate(c, or_rates),
                 "nominal_rev_chg_pct": round(((r1 / r0) - 1.0) * 100.0, 2),
                 "real_cpiu_rev_chg_pct": round(((r1_real_u / r0) - 1.0) * 100.0, 2),
                 "real_food_rev_chg_pct": round(((r1_real_f / r0) - 1.0) * 100.0, 2),
@@ -416,9 +420,8 @@ def compute_pigouvian_and_bale_ratios(
     downstream_economics: Mapping[str, Any],
     political_economy: Mapping[str, Any],
 ) -> Dict[str, Any]:
-    """Compute EPR-to-Bale value ratios, implied carbon prices, and WARM carbon leverage."""
+    """Compute EPR-to-Bale value ratios, implied carbon prices, and WARM carbon leverage across CAA schedules."""
     sc_co2_25 = float(political_economy["epa_sc_ghg_2023"]["sc_co2_usd_per_mt"]["2025"])
-    or_r = resin_rates["schedules"]["oregon_2026"]["rates_per_lb"]
     warm = {r["material"]: r for r in downstream_economics["epa_warm_v16"]["materials"]}
     nrel = {p["polymer"]: p for p in downstream_economics["published_benchmarks"]["nrel_landfilled_plastics_2022"]["by_polymer"]}
     proc_cost = float(downstream_economics["published_benchmarks"]["nerc_mrf_blended_value"]["processing_cost_benchmarks"][1]["avg_processing_cost_usd_per_ton"])
@@ -432,44 +435,52 @@ def compute_pigouvian_and_bale_ratios(
         ("Compostable PLA", "compostable", "PLA", None),
     ]
 
-    polymer_ratios: List[Dict[str, Any]] = []
-    for label, r_key, w_key, nrel_key in resin_specs:
-        rate_lb = float(or_r[r_key])
-        usd_st = rate_lb * 2000.0
-        usd_mt = rate_lb * 2204.6226
-        sr_abs = abs(float(warm[w_key]["source_reduction_minus_landfill_mtco2e"]))
-        rec_raw = warm[w_key]["recycle_minus_landfill_mtco2e"]
-        rec_abs = abs(float(rec_raw)) if rec_raw is not None else None
-        scc_cost = sr_abs * sc_co2_25
-        tot_benchmark = proc_cost + scc_cost
+    schedule_keys = ("california_2027", "colorado_2027", "oregon_2027", "oregon_2027_base")
+    polymer_by_schedule: Dict[str, List[Dict[str, Any]]] = {}
 
-        bale_mid = None
-        landfilled_kt = None
-        epr_bale = None
-        if nrel_key and nrel_key in nrel:
-            landfilled_kt = int(nrel[nrel_key]["landfilled_kt"])
-            rng = nrel[nrel_key]["market_value_usd_per_ton_range"]
-            if rng:
-                bale_mid = sum(rng) / 2.0
-                epr_bale = round(usd_mt / bale_mid, 2)
+    for skey in schedule_keys:
+        sched_r = resin_rates["schedules"][skey]["rates_per_lb"]
+        rows_for_sched: List[Dict[str, Any]] = []
+        for label, r_key, w_key, nrel_key in resin_specs:
+            rate_lb = float(sched_r[r_key])
+            usd_st = rate_lb * 2000.0
+            usd_mt = rate_lb * 2204.6226
+            sr_abs = abs(float(warm[w_key]["source_reduction_minus_landfill_mtco2e"]))
+            rec_raw = warm[w_key]["recycle_minus_landfill_mtco2e"]
+            rec_abs = abs(float(rec_raw)) if rec_raw is not None else None
+            scc_cost = sr_abs * sc_co2_25
+            tot_benchmark = proc_cost + scc_cost
 
-        polymer_ratios.append(
-            {
-                "polymer": label,
-                "or_2026_rate_usd_per_lb": rate_lb,
-                "or_2026_usd_per_short_ton": round(usd_st, 1),
-                "or_2026_usd_per_metric_tonne": round(usd_mt, 1),
-                "nrel_landfilled_kt": landfilled_kt,
-                "nrel_bale_midpoint_usd_per_mt": bale_mid,
-                "epr_to_bale_value_ratio": epr_bale,
-                "warm_sr_avoided_mtco2e_per_st": round(sr_abs, 4),
-                "warm_rec_avoided_mtco2e_per_st": round(rec_abs, 4) if rec_abs is not None else None,
-                "implied_carbon_price_sr_usd": round(usd_st / sr_abs, 1),
-                "implied_carbon_price_rec_usd": round(usd_st / rec_abs, 1) if rec_abs else None,
-                "mrf_plus_sc_co2_2025_usd_per_st": round(tot_benchmark, 1),
-                "pigouvian_internalization_ratio": round(usd_st / tot_benchmark, 2),
-            }
-        )
+            bale_mid = None
+            landfilled_kt = None
+            epr_bale = None
+            if nrel_key and nrel_key in nrel:
+                landfilled_kt = int(nrel[nrel_key]["landfilled_kt"])
+                rng = nrel[nrel_key]["market_value_usd_per_ton_range"]
+                if rng:
+                    bale_mid = sum(rng) / 2.0
+                    epr_bale = round(usd_mt / bale_mid, 2)
+
+            rows_for_sched.append(
+                {
+                    "polymer": label,
+                    "rate_usd_per_lb": rate_lb,
+                    "usd_per_short_ton": round(usd_st, 1),
+                    "usd_per_metric_tonne": round(usd_mt, 1),
+                    "nrel_landfilled_kt": landfilled_kt,
+                    "nrel_bale_midpoint_usd_per_mt": bale_mid,
+                    "epr_to_bale_value_ratio": epr_bale,
+                    "warm_sr_avoided_mtco2e_per_st": round(sr_abs, 4),
+                    "warm_rec_avoided_mtco2e_per_st": round(rec_abs, 4) if rec_abs is not None else None,
+                    "implied_carbon_price_sr_usd": round(usd_st / sr_abs, 1),
+                    "implied_carbon_price_rec_usd": round(usd_st / rec_abs, 1) if rec_abs else None,
+                    "mrf_plus_sc_co2_2025_usd_per_st": round(tot_benchmark, 1),
+                    "pigouvian_internalization_ratio": round(usd_st / tot_benchmark, 2),
+                }
+            )
+        polymer_by_schedule[skey] = rows_for_sched
+
+    polymer_ratios = polymer_by_schedule["california_2027"]
 
     mf = {m["key"]: m for m in epa_fate["materials"]}
     stream_pairs = [
@@ -507,6 +518,7 @@ def compute_pigouvian_and_bale_ratios(
 
     return {
         "polymer_pigouvian_ratios": polymer_ratios,
+        "polymer_pigouvian_by_schedule": polymer_by_schedule,
         "stream_carbon_leverage": carbon_leverage,
     }
 
@@ -596,6 +608,13 @@ def compute_policy_incentive_comparison(political_economy: Mapping[str, Any]) ->
         },
         "epr_legislation": {
             "enacted_state_count": len(epr["states"]),
+            "published_schedule_state_count": sum(
+                1 for s in epr["states"] if s.get("fee_schedule_status", "not_published") != "not_published"
+            )
+            if any("fee_schedule_status" in s for s in epr["states"])
+            else 4,
+            "full_program_schedule_state_count": 3,
+            "unpublished_state_count": 3,
             "epr_population_millions": epr["total_population_millions"],
             "epr_us_pop_share_pct": epr["us_population_share_pct"],
             "combined_drs_or_epr_us_pop_share_pct": epr["combined_any_policy_us_pop_share_pct"],

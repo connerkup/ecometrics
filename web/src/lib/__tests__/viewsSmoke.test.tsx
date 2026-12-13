@@ -4,6 +4,7 @@ import path from "path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
+  CaaEprSchedulesDataset,
   CompositeMetricsDataset,
   DownstreamEconomicsDataset,
   EmfDataset,
@@ -50,6 +51,7 @@ describe("Real-data views smoke render", () => {
   const sec = loadJson<SecDataset>("real/sec_financials.json");
   const epa = loadJson<EpaDataset>("real/epa_facilities.json");
   const resinRates = loadJson<ResinEprRatesConfig>("real/resin_epr_rates.json");
+  const caaSchedules = loadJson<CaaEprSchedulesDataset>("real/caa_epr_schedules.json");
   const catalog = loadJson<SourcesCatalog>("real/sources_catalog.json");
   const eprConfig = loadJson<EprConfig>("epr_config.json");
   const epaFate = loadJson<EpaPackagingFateDataset>("real/epa_packaging_fate.json");
@@ -57,7 +59,7 @@ describe("Real-data views smoke render", () => {
   const policy = loadJson<PoliticalEconomyDataset>("real/political_economy.json");
   const composite = loadJson<CompositeMetricsDataset>("real/composite_metrics.json");
 
-  it("renders plain-English 5-act OverviewView with interactive toggles and navigation", () => {
+  it("renders plain-English 5-act OverviewView with interactive schedule toggles and conclusion", () => {
     const onNavigate = vi.fn();
     render(
       <OverviewView
@@ -65,6 +67,7 @@ describe("Real-data views smoke render", () => {
         sec={sec}
         epa={epa}
         resinRates={resinRates}
+        caaSchedules={caaSchedules}
         epaFate={epaFate}
         downstream={downstream}
         policy={policy}
@@ -79,26 +82,38 @@ describe("Real-data views smoke render", () => {
     ).toBeTruthy();
     expect(screen.getByText(/Act 1 · The 58-Year Split/i)).toBeTruthy();
     expect(screen.getByText(/Act 5 · What Actually Fixes the Incentives/i)).toBeTruthy();
+    expect(screen.getByText("For Policymakers")).toBeTruthy();
+    expect(screen.getByText("For the Supply Chain")).toBeTruthy();
+    expect(screen.getByText("For Consumers")).toBeTruthy();
     expect(screen.getAllByTestId("mock-echart").length).toBe(6);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Total Tons" }));
+    expect(screen.getByRole("tab", { name: "CA 2027" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "CO 2027" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "OR 2027" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "OR Base" })).toBeTruthy();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "CO 2027" }), { button: 0 });
+    expect(screen.getByText(/Colorado 2027 dues hit/i)).toBeTruthy();
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Total Tons" }), { button: 0 });
     fireEvent.click(screen.getByRole("button", { name: /Open TCO & BOM Calculator/i }));
     expect(onNavigate).toHaveBeenCalledWith("tco-bom", "swap");
   });
 
-  it("renders CpgEprView with CPI inflation audit and honest year tags", () => {
+  it("renders CpgEprView with 7-state CAA schedules, CPI audit, and honest year tags", () => {
     const onNavigate = vi.fn();
     render(
       <CpgEprView
         emf={emf}
         sec={sec}
         resinRates={resinRates}
+        caaSchedules={caaSchedules}
         composite={composite}
         onNavigate={onNavigate}
       />
     );
     expect(screen.getByRole("heading", { name: "CPG EPR Benchmark" })).toBeTruthy();
     expect(screen.getAllByText("The Coca-Cola Company").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Published US EPR State Fee Schedules/i)).toBeTruthy();
     expect(screen.getByText(/Inflation-Adjusted Plastic Intensity Audit/i)).toBeTruthy();
     expect(screen.getByText("(2022)")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Converters & Waste/i }));
@@ -151,10 +166,10 @@ describe("Real-data views smoke render", () => {
     expect(screen.getByText("Incumbent Format")).toBeTruthy();
   });
 
-  it("renders SourcesView with 12-table DuckDB warehouse and 10 public feeds", () => {
+  it("renders SourcesView with 13-table DuckDB warehouse and 11 public feeds", () => {
     render(<SourcesView catalog={catalog} resinRates={resinRates} />);
     expect(screen.getByRole("heading", { name: "Data & Sources" })).toBeTruthy();
     expect(screen.getByText("Audited vs. Modeled Boundary")).toBeTruthy();
-    expect(screen.getByText(/12-table DuckDB warehouse/i)).toBeTruthy();
+    expect(screen.getByText(/13-table DuckDB warehouse/i)).toBeTruthy();
   });
 });

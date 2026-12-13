@@ -24,8 +24,9 @@ describe("eprEconomics parity with Python reference", () => {
   const esgRows = loadJson<EsgRow[]>("esg.json");
   const eprConfig = loadJson<EprConfig>("epr_config.json");
   const parity = loadJson<{
-    exposure_oregon_2026: Array<Record<string, number | string>>;
-    exposure_california_sb54: Array<Record<string, number | string>>;
+    exposure_california_2027: Array<Record<string, number | string>>;
+    exposure_oregon_2027: Array<Record<string, number | string>>;
+    exposure_colorado_2027: Array<Record<string, number | string>>;
     swap_foam_to_fiber_600mi: {
       net_savings_per_1k: number;
       annual_ebitda_impact_usd: number;
@@ -49,38 +50,41 @@ describe("eprEconomics parity with Python reference", () => {
     expect(computeEcoModulationFactor(100, 95, 0.5, 0.1)).toBeCloseTo(0.75, 6);
   });
 
-  it("matches Python portfolio EPR exposure on Oregon 2026 and California SB 54", () => {
-    const tsOr = calculatePortfolioEprExposure(financeRows, esgRows, eprConfig, "oregon_2026", true);
-    expect(tsOr.length).toBe(parity.exposure_oregon_2026.length);
+  it("matches Python portfolio EPR exposure on California 2027 and Oregon 2027 (incl. negative credits)", () => {
+    const tsCa = calculatePortfolioEprExposure(financeRows, esgRows, eprConfig, "california_2027", true);
+    expect(tsCa.length).toBe(parity.exposure_california_2027.length);
 
-    for (const pyRow of parity.exposure_oregon_2026) {
-      const match = tsOr.find((r) => r.product_line === pyRow.product_line);
+    for (const pyRow of parity.exposure_california_2027) {
+      const match = tsCa.find((r) => r.product_line === pyRow.product_line);
       expect(match).toBeDefined();
       expect(match!.net_epr_fee_usd).toBeCloseTo(Number(pyRow.net_epr_fee_usd), 2);
       expect(match!.eco_mod_factor).toBeCloseTo(Number(pyRow.eco_mod_factor), 5);
       expect(match!.post_epr_margin_pct).toBeCloseTo(Number(pyRow.post_epr_margin_pct), 4);
     }
 
-    const tsCa = calculatePortfolioEprExposure(
+    const tsOr = calculatePortfolioEprExposure(
       financeRows,
       esgRows,
       eprConfig,
-      "california_sb54_est",
+      "oregon_2027",
       true
     );
-    const totalTsCa = tsCa.reduce((a, r) => a + r.net_epr_fee_usd, 0);
-    const totalPyCa = parity.exposure_california_sb54.reduce(
-      (a, r) => a + Number(r.net_epr_fee_usd),
-      0
-    );
-    expect(totalTsCa).toBeCloseTo(totalPyCa, 2);
+    for (const pyRow of parity.exposure_oregon_2027) {
+      const match = tsOr.find((r) => r.product_line === pyRow.product_line);
+      expect(match).toBeDefined();
+      expect(match!.eco_mod_factor).toBeCloseTo(Number(pyRow.eco_mod_factor), 5);
+      expect(match!.net_epr_fee_usd).toBeCloseTo(Number(pyRow.net_epr_fee_usd), 2);
+    }
+    const aluOr = tsOr.find((r) => r.product_line === "Aluminum Cans");
+    expect(aluOr?.eco_mod_factor).toBe(1);
+    expect(aluOr?.net_epr_fee_usd).toBeLessThan(0);
   });
 
   it("matches Python swap TCO and break-even freight radius", () => {
     const inc = eprConfig.archetypes.rigid_foam_shipper;
     const alt = eprConfig.archetypes.nestable_fiber_shipper;
 
-    const swap = comparePackagingSwap(inc, alt, eprConfig, 600, 3.25, 1_000_000, "oregon_2026", true, 0);
+    const swap = comparePackagingSwap(inc, alt, eprConfig, 600, 3.25, 1_000_000, "california_2027", true, 0);
     expect(swap.net_savings_per_1k).toBeCloseTo(parity.swap_foam_to_fiber_600mi.net_savings_per_1k, 4);
     expect(swap.annual_ebitda_impact_usd).toBeCloseTo(
       parity.swap_foam_to_fiber_600mi.annual_ebitda_impact_usd,
@@ -88,7 +92,7 @@ describe("eprEconomics parity with Python reference", () => {
     );
     expect(swap.co2e_reduction_pct).toBeCloseTo(parity.swap_foam_to_fiber_600mi.co2e_reduction_pct, 4);
 
-    const be = computeBreakevenFreightRadius(inc, alt, eprConfig, 3.25, "oregon_2026", true);
+    const be = computeBreakevenFreightRadius(inc, alt, eprConfig, 3.25, "california_2027", true);
     expect(be.status).toBe(parity.breakeven_foam_to_fiber.status);
     expect(be.breakeven_miles).toBe(parity.breakeven_foam_to_fiber.breakeven_miles);
   });
@@ -102,7 +106,7 @@ describe("eprEconomics parity with Python reference", () => {
       weightRatio: 1.05,
       freightCubeSavingsPctOfOpex: 4,
       emissionsReductionPct: 40,
-      jurisdiction: "oregon_2026",
+      jurisdiction: "california_2027",
       applyEcoModulation: true,
       coveredShare: 1.0,
     });
@@ -119,9 +123,9 @@ describe("eprEconomics parity with Python reference", () => {
     expect(errors).toEqual([]);
     expect(rows.length).toBe(6);
 
-    const evaluated = evaluateCustomBomEpr(rows, eprConfig, "colorado_2026", true);
+    const evaluated = evaluateCustomBomEpr(rows, eprConfig, "colorado_2027", true);
     expect(evaluated.skuRows.length).toBe(6);
-    expect(evaluated.jurisdictionTotals.length).toBe(4);
+    expect(evaluated.jurisdictionTotals.length).toBe(6);
     expect(evaluated.skuRows[0].annual_fee_usd).toBeGreaterThan(evaluated.skuRows[1].annual_fee_usd);
 
     const badHeaders = parseBomCsv("sku,weight\nA,1.0");

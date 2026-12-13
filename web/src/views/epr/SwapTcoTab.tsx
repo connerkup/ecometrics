@@ -42,7 +42,7 @@ const SWAP_PRESETS = [
 
 export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
   const [presetKey, setPresetKey] = useState(SWAP_PRESETS[0].key);
-  const [jurisdiction, setJurisdiction] = useState("oregon_2026");
+  const [jurisdiction, setJurisdiction] = useState("california_2027");
   const [applyEcoMod, setApplyEcoMod] = useState(true);
   const [showSpecs, setShowSpecs] = useState(false);
 
