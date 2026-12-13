@@ -44,6 +44,12 @@ def test_working_paper_artifacts_exist_and_are_clean() -> None:
         "24.17%",
         "13.34%",
         "2,795 mi",
+        "$23.15",
+        "$32.84",
+        "-$14.95",
+        "-$5.21",
+        "(NERC, 2020-2025)",
+        "U.S. population, U.S. Census Bureau, 2025;",
         "$6.10",
         "0.8067",
         "Virgin t/$1M EBIT",
@@ -65,6 +71,8 @@ def test_working_paper_artifacts_exist_and_are_clean() -> None:
 
     assert "~24%" not in norm_text, "Stale cross-methodology ~24% claim still present in PDF"
     assert "Vig t/$1M" not in norm_text, "Stale Table 3 header typo still present in PDF"
+    assert "$-" not in norm_text, "Non-standard negative currency formatting $- present in PDF"
+    assert "(NERC, 2025)" not in norm_text, "Mismatching NERC year string present in PDF"
 
     with zipfile.ZipFile(DOCX_PATH, "r") as zf:
         doc_xml = zf.read("word/document.xml").decode("utf-8")
