@@ -504,8 +504,18 @@ export function OverviewView({
     <div className="space-y-8 max-w-6xl">
       {/* Thesis Hero */}
       <header className="space-y-3">
-        <div className="text-[11px] font-medium uppercase tracking-wider text-teal-700">
-          Public Filings, EPA &amp; Market Audit ({emf.company_count} Brands · {sec.company_count + downstream.sec_waste_operators.company_count} SEC Filers · {epa.facility_count} Active Plants · 1,333 Landfills)
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-teal-700">
+            Public Filings, EPA &amp; Market Audit ({emf.company_count} Brands · {sec.company_count + downstream.sec_waste_operators.company_count} SEC Filers · {epa.facility_count} Active Plants · 1,333 Landfills)
+          </div>
+          <a
+            href="/paper/Kupferberg_2026_US_Packaging_Political_Economy.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2"
+          >
+            Working Paper (PDF)
+          </a>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           Why America Throws Away $7 Billion in Plastic Every Year

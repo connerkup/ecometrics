@@ -59,11 +59,21 @@ export function SourcesView({ catalog, resinRates }: SourcesViewProps) {
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Audited vs. Modeled Boundary</CardTitle>
-          <CardDescription>
-            Refreshed across {catalog.sources.length} public feeds into a {catalog.table_count}-table DuckDB warehouse ({catalog.generated_at_utc})
-          </CardDescription>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <CardTitle>Audited vs. Modeled Boundary</CardTitle>
+            <CardDescription>
+              Refreshed across {catalog.sources.length} public feeds into a {catalog.table_count}-table DuckDB warehouse ({catalog.generated_at_utc})
+            </CardDescription>
+          </div>
+          <a
+            href="/paper/Kupferberg_2026_US_Packaging_Political_Economy.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs font-medium text-teal-700 hover:text-teal-900 underline underline-offset-2 shrink-0"
+          >
+            Working Paper (PDF)
+          </a>
         </CardHeader>
         <CardContent className="text-xs text-slate-600 space-y-2 leading-relaxed">
           <p>

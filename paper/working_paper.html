@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>The Political Economy of U.S. Packaging Waste: Split Incentives, Unpriced Externalities, and the 2027 Statutory Pricing Regime</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.82in 0.82in 0.85in 0.82in;
+    @top-left {
+      content: "Kupferberg (2026) | Political Economy of U.S. Packaging Waste";
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #64748B;
+      border-bottom: 0.5pt solid #CBD5E1;
+      padding-bottom: 4pt;
+      margin-bottom: 10pt;
+      white-space: nowrap;
+    }
+    @top-right {
+      content: "Working Paper";
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #64748B;
+      border-bottom: 0.5pt solid #CBD5E1;
+      padding-bottom: 4pt;
+      margin-bottom: 10pt;
+      white-space: nowrap;
+    }
+    @bottom-center {
+      content: counter(page);
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #475569;
+    }
+  }
+  @page :first {
+    @top-left { content: none; border-bottom: none; }
+    @top-right { content: none; border-bottom: none; }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', Times, serif;
+    font-size: 9.8pt;
+    line-height: 1.48;
+    color: #1E293B;
+    margin: 0;
+    padding: 0;
+  }
+
+  .header-block {
+    border-bottom: 1.5pt solid #0F172A;
+    padding-bottom: 10pt;
+    margin-bottom: 10pt;
+  }
+  .doc-kicker {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 7.8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0F766E;
+    margin-bottom: 4pt;
+  }
+  h1.title {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 16.5pt;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0 0 7pt 0;
+  }
+  .author-meta {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 9.2pt;
+    color: #334155;
+    margin-bottom: 4pt;
+  }
+  .author-name { font-weight: 600; color: #0F172A; }
+  .meta-line {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 7.8pt;
+    color: #64748B;
+    line-height: 1.4;
+  }
+
+  .abstract-box {
+    background: #F8FAFC;
+    border-left: 3pt solid #0F766E;
+    padding: 8pt 11pt;
+    margin: 9pt 0 10pt 0;
+    break-inside: avoid;
+  }
+  .abstract-title {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 8.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0F766E;
+    margin: 0 0 3pt 0;
+  }
+  .abstract-box p {
+    margin: 0;
+    font-size: 8.9pt;
+    line-height: 1.4;
+    text-align: justify;
+  }
+
+  .findings-box {
+    border: 0.75pt solid #CBD5E1;
+    background: #FFFFFF;
+    padding: 8pt 11pt;
+    margin: 0 0 12pt 0;
+    break-inside: avoid;
+  }
+  .findings-box h3 {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 8.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #0F172A;
+    margin: 0 0 4pt 0;
+  }
+  .findings-box ol {
+    margin: 0;
+    padding-left: 15pt;
+    font-size: 8.4pt;
+    line-height: 1.35;
+  }
+  .findings-box li { margin-bottom: 2.5pt; }
+
+  h2 {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 12pt;
+    font-weight: 700;
+    color: #0F172A;
+    border-bottom: 0.75pt solid #E2E8F0;
+    padding-bottom: 3pt;
+    margin: 16pt 0 7pt 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 10.2pt;
+    font-weight: 600;
+    color: #0F172A;
+    margin: 11pt 0 5pt 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 7.5pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  ul.academic-list, ol.academic-list {
+    margin: 4pt 0 9pt 0;
+    padding-left: 18pt;
+  }
+  ul.academic-list li, ol.academic-list li {
+    margin-bottom: 4pt;
+    text-align: justify;
+  }
+
+  .equation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #F8FAFC;
+    border: 0.5pt solid #E2E8F0;
+    padding: 6pt 10pt;
+    margin: 8pt 0;
+    font-family: 'Cambria Math', 'Georgia', serif;
+    font-size: 9.3pt;
+    break-inside: avoid;
+  }
+  .eq-body { flex: 1; text-align: center; color: #0F172A; }
+  .eq-num {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 8.2pt;
+    color: #64748B;
+    margin-left: 10pt;
+  }
+
+  figure {
+    margin: 11pt 0 13pt 0;
+    padding: 8pt 8pt 6pt 8pt;
+    border: 0.6pt solid #E2E8F0;
+    background: #FFFFFF;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .fig-label {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4pt;
+  }
+  figcaption {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 7.8pt;
+    line-height: 1.38;
+    color: #475569;
+    margin-top: 5pt;
+  }
+
+  .table-wrap {
+    margin: 11pt 0 13pt 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .table-caption {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 4pt;
+    break-after: avoid;
+  }
+  .table-note {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 7.4pt;
+    line-height: 1.35;
+    color: #475569;
+    margin-top: 4pt;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    font-size: 7.7pt;
+    font-variant-numeric: tabular-nums;
+    border-top: 1.4pt solid #0F172A;
+    border-bottom: 1.4pt solid #0F172A;
+  }
+  thead th {
+    text-align: left;
+    font-weight: 600;
+    color: #0F172A;
+    padding: 4.5pt 4pt;
+    border-bottom: 0.8pt solid #334155;
+    background: #F8FAFC;
+    vertical-align: bottom;
+  }
+  thead th.num, tbody td.num { text-align: right; }
+  tbody td {
+    padding: 3.6pt 4pt;
+    border-bottom: 0.4pt solid #E2E8F0;
+    color: #1E293B;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr.emph td { font-weight: 600; background: #F8FAFC; }
+  .amber { color: #B45309; font-weight: 600; }
+  .teal { color: #0F766E; font-weight: 600; }
+
+  .refs {
+    font-size: 8.2pt;
+    line-height: 1.4;
+    padding-left: 16pt;
+    text-indent: -16pt;
+  }
+  .refs p { margin-bottom: 4.5pt; text-align: left; }
+  a { color: #0F766E; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="header-block">
+  <div class="doc-kicker">Empirical Working Paper &middot; Environmental Economics &amp; Industrial Organization</div>
+  <h1 class="title">The Political Economy of U.S. Packaging Waste: Split Incentives, Unpriced Externalities, and the 2027 Statutory Pricing Regime</h1>
+  <div class="author-meta"><span class="author-name">Conner Kupferberg</span> &middot; Independent Researcher (<a href="mailto:connerkup@gmail.com">connerkup@gmail.com</a>)</div>
+  <div class="meta-line">
+    <strong>Version:</strong> Working Paper 1.0 (December 2026) &middot;
+    <strong>JEL Codes:</strong> Q53, Q58, L65, H23, D22 &middot;
+    <strong>Code &amp; Data:</strong> <a href="https://github.com/connerkup/ecometrics">github.com/connerkup/ecometrics</a> &middot;
+    <strong>Interactive Audit:</strong> <a href="https://ecometrics.connerkupferberg.com/">ecometrics.connerkupferberg.com</a><br/>
+    <strong>Keywords:</strong> Extended Producer Responsibility, Plastic Packaging, Social Cost of Greenhouse Gases, Inflation Adjustment, Deposit Return Systems, Material Recovery Facilities
+  </div>
+</div>
+
+<div class="abstract-box">
+  <div class="abstract-title">Abstract</div>
+  <p>Between 1960 and 2018, the United States expanded real GDP by 472.7% while decoupling landfill mass for fiber, ferrous metal, and glass packaging; paperboard landfilling per $1 billion of real GDP fell 87.7% after 1980, whereas plastic landfilling per unit of output rose 9.2%. Why did markets clear corrugated fiber and metals while leaving 37.7 million metric tonnes (41.6 million short tons) of post-consumer plastic in landfills annually? Linking 11 federal, corporate, and statutory datasets across 72 Ellen MacArthur Foundation (EMF) signatories, 26 SEC EDGAR 10-K/20-F filers, 305 active EPA GHGRP industrial plants, 1,333 municipal landfills, and 226 Circular Action Alliance (CAA) 2027 Extended Producer Responsibility (EPR) rate items yields four core results. First, deflating SEC revenues by firm-specific U.S. BLS CPI windows flips 4 of 9 major U.S. consumer brands from apparent plastic intensity reductions to real increases. Second, value-chain margins are structurally inverted: Big-3 landfill operators earn a 18.1% median operating margin versus 9.3% for packaging converters and 3.5% for sorting-heavy haulers, while quarterly MRF net bale revenue tracks spot recovered paper (r = 0.91, p < 0.0001) and fell to $52.49/ton against $89.73/ton sorting costs. Third, valuing EPA Nov 2023 social costs at a 2.0% discount rate in 2025 USD ($261.2/t CO2, $2487.9/t CH4) shows matched Scope 1 damages of $3.39 billion across 81 converter-owned plants (45.8% of converter operating profit) and $8.43 billion across U.S. landfills. Fourth, 2027 EPR schedules reverse historic subsidies but diverge sharply across states, compressing resin spreads in California (+$0.29/lb flat surcharge plus $0.001/component), penalizing EPS at $2.09/lb in Colorado, and taxing compostable PLA above PET despite 0.0006% adoption.</p>
+</div>
+
+<div class="findings-box">
+  <h3>Summary of Core Empirical Findings</h3>
+  <ol>
+    <li><strong>The 58-Year Substrate Split:</strong> Since 1980, recycling absorbed 171.6% of new paperboard generation (removing 12.3M short tons from landfills), while 60.8% of incremental plastic generation entered landfills.</li>
+    <li><strong>Inflation Illusion in Corporate Pledges:</strong> Among 9 public U.S. CPGs with matched multi-year 10-K and EMF disclosures, CPI-U and Grocery CPI adjustments flip 4 firms (KO, SBUX, MKC, TGT) from nominal decoupling to worsening real packaging intensity.</li>
+    <li><strong>Value-Chain Margin Inversion &amp; Tipping-Fee Erosion:</strong> National landfill gate fees rose 18.4% nominally (2018 to 2024) but fell 5.3% in CPI-U real dollars, while Big-3 landfill margins (18.06%) nearly double converter margins (9.29%).</li>
+    <li><strong>Entity-Matched Carbon &amp; Climate Asymmetry:</strong> Removing 71 zero-emission EPA sites leaves 305 active plants ($13.63B Scope 1 damages at 2.0%, 2025 USD), with 71 chemical resin plants emitting 39.4x the fossil CO2e of downstream plastic packaging plants.</li>
+    <li><strong>Policy Incidence &amp; Statutory Calibration:</strong> Ten-cent bottle deposits average 78.5% redemption excluding Connecticut (83.0% all-in) versus 26% without deposits, whereas published 2027 CAA EPR rates place 1.56x to 6.40x manufacturing carbon multiples across bio-polymers and foamed resins.</li>
+  </ol>
+</div>
+
+<h2>1. Introduction and the Split-Incentive Puzzle</h2>
+<p>Over nearly six decades, the United States demonstrated that rising aggregate consumption need not expand municipal landfill tonnage proportionally across all packaging materials. Following a 1980 peak, total U.S. containers and packaging mass buried in landfills declined 29.6% by 2018 even as real GDP grew 472.7% from 1960 onward. Corrugated cardboard achieved an 80.9% recovery rate, aluminum cans commanded high industrial scrap value, and steel cans reached 73.8% recycling. Plastics represent the conspicuous anomaly: plastic packaging generation multiplied rapidly after 1980, yet post-consumer plastic recycling hovered near 5% in National Renewable Energy Laboratory (NREL) national accounts while 86.0% was landfilled (Milbrandt et al., 2022).</p>
+
+<p>This paper evaluates why voluntary corporate commitments and decentralized municipal collection failed to close the plastic loop and how newly enacted U.S. Extended Producer Responsibility (EPR) statutes alter the economic equilibrium starting in 2027. Rather than treating packaging waste as a behavioral failure by households or an undifferentiated "all packaging" sustainability problem, the empirical record points to a textbook split-incentive market failure. Consumer Packaged Goods (CPG) firms and converters capture private unit-cost, barrier-shelf-life, and freight cube savings when adopting multi-layer films, foamed polystyrene, and lightweight polyolefins. Municipal Material Recovery Facilities (MRFs) and local governments absorb contamination penalties and volatile secondary scrap revenue when those formats enter residential carts, while vertically integrated landfill operators monetize scarce permitted disposal capacity at nearly twice converters' operating margins.</p>
+
+<p>Our analysis makes four contributions relative to prior life-cycle and policy literature. First, we integrate 11 live or audited primary datasets into a single normalized schema connecting physical mass flows, corporate revenue deflators, facility-level greenhouse gas inventories, and statutory fee schedules. Second, we identify an inflation illusion in corporate intensity metrics: deflating nominal revenue by Bureau of Labor Statistics (BLS) consumer price series reverses claimed progress at 4 of 9 U.S. public CPGs. Third, we impose strict entity-boundary and unit hygiene: separating converter-owned EPA facilities from independent chemical resin producers, translating AR4 methane CO2e into physical CH4 tonnes priced under EPA's Nov 2023 gas-specific Social Cost of Greenhouse Gases (SC-GHG) adjusted to 2025 USD, and converting NREL metric tonnes to U.S. short tons before computing tipping costs. Fourth, we evaluate the first 226 verbatim statutory line items published in October 2026 by Circular Action Alliance (CAA) for 2027 across California, Colorado, Oregon, and Washington against empirical scrap bale prices, WARM v16 manufacturing carbon values, and multi-echelon Total Cost of Ownership (TCO) break-even freight curves.</p>
+
+<h2>2. Data Architecture, Measurement Definitions, and Methodology</h2>
+<p>All quantitative claims in this working paper derive from reproducible ingestion scripts compiled into a 13-table analytical warehouse (see repository <code>scripts/</code> and <code>src/packagingco_insights/</code>). No confidential firm records, paid consultant forecasts, or interpolated missing quarters are used. Table 1 documents the scope, period, and system of record for each dataset.</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 1. Primary Empirical Data Sources and Normalization Boundaries</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%">Source &amp; System of Record</th>
+        <th style="width:36%">Empirical Scope &amp; Observations</th>
+        <th style="width:14%">Period</th>
+        <th style="width:26%">Key Harmonization Applied</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>EMF Global Commitment</strong></td>
+        <td>72 disclosing signatories (weight, PCR %, D4R %, recyclable %, 17-resin portfolio mix)</td>
+        <td>2018-2025</td>
+        <td>Trailing zero-placeholder scrubbing; merger cohort separation; 17-to-6 resin crosswalk</td>
+      </tr>
+      <tr>
+        <td><strong>SEC EDGAR XBRL 10-K/20-F</strong></td>
+        <td>26 public issuers (12 converters, 10 CPGs, 4 waste operators)</td>
+        <td>2018-2025</td>
+        <td>Matches CPG EMF reporting year; GAAP EBIT fallback tagged when OperatingIncomeLoss omitted</td>
+      </tr>
+      <tr>
+        <td><strong>US EPA GHGRP (Plants &amp; Landfills)</strong></td>
+        <td>305 active US plants (71 zero-emission excluded); 1,333 MSW landfills (Subpart HH)</td>
+        <td>2019-2023</td>
+        <td>Separates fossil CO2e from BIO-CO2 (gas_id=8); separates AR4 CH4 CO2e (GWP=25)</td>
+      </tr>
+      <tr>
+        <td><strong>US EPA SMM &amp; WARM v16</strong></td>
+        <td>8 C&amp;P material fate tables; 12 WARM v16 packaging GHG &amp; energy factors</td>
+        <td>1960-2018; 2023</td>
+        <td>Curbside denominator excludes Wood (6,780 kt) &amp; Other (270 kt); pure mfg SR carbon value</td>
+      </tr>
+      <tr>
+        <td><strong>World Bank, OWID &amp; BLS APIs</strong></td>
+        <td>Real 2015-USD GDP &amp; household cons.; trade CO2; 6 monthly PPI/CPI series</td>
+        <td>1960-2025</td>
+        <td>CPI-U (CUUR0000SA0) &amp; Grocery CPI (CUUR0000SAF11) deflators aligned to firm windows</td>
+      </tr>
+      <tr>
+        <td><strong>NERC, EREF, NREL &amp; TRP</strong></td>
+        <td>12 MRF quarters; EREF gate rates; NREL 7 polymers; TRP 2024 capture audit</td>
+        <td>2018-2025</td>
+        <td>2023 NERC missing quarters omitted (not interpolated); NREL MT converted to short tons</td>
+      </tr>
+      <tr>
+        <td><strong>EPA SC-GHG &amp; CAA 2027 Schedules</strong></td>
+        <td>Nov 2023 SC-CO2/SC-CH4 (1.5%/2.0%/2.5%); 226 CAA line items; 10 DRS states; Census 2024</td>
+        <td>2023-2027</td>
+        <td>SC-GHG inflated 2020-to-2025 USD via CPI-U (1.2439x); verbatim CA/CO/OR/WA PDF rows</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-note">Notes: All datasets are open-access institutional releases stored as validated static JSON/DuckDB artifacts in the accompanying repository. Zero-emission GHGRP facilities (71 of 376 raw directory matches) are excluded from active emission totals.</div>
+</div>
+
+<h3>2.1 Macroeconomic Elasticities and Deflated Intensity</h3>
+<p>To measure long-run decoupling across substrates <em>m</em> without inducing spurious Kronmal (1993) ratio correlations by regressing intensity (tonnes/GDP) against intensity (CO2/GDP), we report exact log-arc elasticities of packaging generation <em>G<sub>m,t</sub></em> and landfill disposal <em>L<sub>m,t</sub></em> with respect to constant-2015 USD GDP <em>Y<sub>t</sub></em> over intervals [<em>t</em><sub>0</sub>, <em>t</em><sub>1</sub>]:</p>
+
+<div class="equation">
+  <div class="eq-body">&epsilon;<sub>m</sub><sup>gen,Y</sup> = ln(G<sub>m,t1</sub> / G<sub>m,t0</sub>) / ln(Y<sub>t1</sub> / Y<sub>t0</sub>), &nbsp;&nbsp; &epsilon;<sub>m</sub><sup>lf,Y</sup> = ln(L<sub>m,t1</sub> / L<sub>m,t0</sub>) / ln(Y<sub>t1</sub> / Y<sub>t0</sub>)</div>
+  <div class="eq-num">(1)</div>
+</div>
+
+<p>An elasticity above unity indicates faster-than-GDP material growth, values between zero and unity reflect relative decoupling, and negative values represent absolute decoupling. For public CPGs observed over firm-specific windows [<em>y</em><sub>0</sub>, <em>y</em><sub>1</sub>], real inflation-adjusted revenue and real plastic intensity <em>I<sub>i,t</sub><sup>real</sup></em> (kg plastic per $1,000 constant-dollar sales) are defined via index <em>P<sub>t</sub></em> &isin; {CPI-U, Grocery CPI}:</p>
+
+<div class="equation">
+  <div class="eq-body">I<sub>i,y1</sub><sup>real</sup> = W<sub>i,y1</sub> / [ R<sub>i,y1</sub> &middot; (P<sub>y0</sub> / P<sub>y1</sub>) ], &nbsp;&nbsp; &Delta;%I<sub>i</sub><sup>real</sup> = ( I<sub>i,y1</sub><sup>real</sup> / I<sub>i,y0</sub><sup>nom</sup> &minus; 1 ) &times; 100</div>
+  <div class="eq-num">(2)</div>
+</div>
+
+<h3>2.2 Gas-Specific Social Cost Accounting and CAA Statutory Valuation</h3>
+<p>EPA GHGRP reports facility methane in CO<sub>2</sub>-equivalent units using IPCC AR4 GWP-100 = 25. Pricing CO<sub>2</sub>e directly at SC-CO<sub>2</sub> systematically overstates landfill damages because methane exhibits high radiative forcing over a short atmospheric lifetime relative to persistent CO<sub>2</sub>. We first recover physical methane tonnes <em>M<sub>CH4</sub></em> = <em>E<sub>CH4,CO2e</sub></em> / 25, then apply EPA's Nov 2023 gas-specific valuation adjusted from 2020 USD to 2025 USD via BLS CPI-U factor <em>&phi;</em> = 1.2439 (2020 annual 258.811 to 2025 annual 321.943):</p>
+
+<div class="equation">
+  <div class="eq-body">D<sub>2025</sub><sup>2.0%</sup> = M<sub>CO2</sub> &middot; ($210 &middot; &phi;) + (E<sub>CH4,CO2e</sub> / 25) &middot; ($2,000 &middot; &phi;) = M<sub>CO2</sub> &middot; $261.2 + M<sub>CH4</sub> &middot; $2487.9</div>
+  <div class="eq-num">(3)</div>
+</div>
+
+<p>To prevent double-counting or invalid eco-modulation discounts on statutory charges, effective EPR fees isolate California SB 54's non-modulatable flat plastic surcharges (+$0.03/lb Reuse + $0.26/lb Plastic Pollution Mitigation Fund = $0.29/lb) plus its $0.001 per plastic component charge:</p>
+
+<div class="equation">
+  <div class="eq-body">r<sub>CA,eff</sub>(c) = min(r<sub>base</sub>, 0.29) + max(0, r<sub>base</sub> &minus; 0.29) &middot; f<sub>eco</sub>(PCR, D4R), &nbsp;&nbsp; Fee<sub>CA</sub> = LB &middot; r<sub>CA,eff</sub> + 0.001 &middot; Units<sub>plastic</sub></div>
+  <div class="eq-num">(4)</div>
+</div>
+
+<p>Colorado Final 2027 dues (which bake passive detriments directly into published rates) and Washington 2027 startup dues hold <em>f<sub>eco</sub></em> = 1.0, while negative Oregon reserve-credit rates (-$0.09/lb aluminum, -$0.04/lb HDPE) remain unmodulated. Finally, to avoid both mixing MRF processing costs with upstream WARM values and rewarding compostable PLA for anaerobic non-degradation in landfills, polymer carbon internalization compares annual EPR dues per short ton against pure WARM v16 manufacturing carbon intensity (|GHGRP<sub>SR</sub>| &middot; $261.2/t):</p>
+
+<div class="equation">
+  <div class="eq-body">&rho;<sub>p,j</sub><sup>C</sup> = (2,000 &middot; r<sub>p,j</sub>) / (|WARM<sub>p,SR</sub>| &middot; SC-CO<sub>2,2025</sub>), &nbsp;&nbsp; &rho;<sub>p,j</sub><sup>scrap</sup> = (2,204.62 &middot; r<sub>p,j</sub>) / Price<sub>p,NREL</sub></div>
+  <div class="eq-num">(5)</div>
+</div>
+
+<h2>3. Fifty-Eight Years of Packaging Divergence (1960-2018)</h2>
+<p>Standard public debate portrays total packaging growth as monotonically linked to economic growth. EPA Sustainable Materials Management (SMM) records crossed with World Bank constant-dollar GDP refute that premise for every curbside substrate except plastics. Per-capita U.S. containers and packaging generation peaked in 2000 at 537.6 lb per person per year and declined thereafter. Across 1980 to 2018, while U.S. real GDP grew 178.3%, paperboard landfilled per $1B of real GDP fell 87.7% (12.3 million short tons net removed from annual landfilling as recycling captured 171.6% of incremental production). Plastic moved in the opposite direction: incremental capture reached just 17.7%, sending 60.8% of every incremental ton straight into landfills and raising plastic landfilled per $1B GDP by 9.2% (Figure 1).</p>
+
+<figure>
+  <div class="fig-label">Figure 1. U.S. Paperboard vs. Plastic Packaging Landfilled per $1B Constant-2015 USD GDP (1960-2018)</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="100%" role="img" aria-label="U.S. Paperboard vs. Plastic Packaging Landfilled per $1B Real GDP (1960-2018)" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<line x1="58" y1="278.0" x2="690" y2="278.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="50" y="281.5" text-anchor="end" font-size="10" fill="#64748B">0</text>
+<line x1="58" y1="213.0" x2="690" y2="213.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="50" y="216.5" text-anchor="end" font-size="10" fill="#64748B">1,000</text>
+<line x1="58" y1="148.0" x2="690" y2="148.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="50" y="151.5" text-anchor="end" font-size="10" fill="#64748B">2,000</text>
+<line x1="58" y1="83.0" x2="690" y2="83.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="50" y="86.5" text-anchor="end" font-size="10" fill="#64748B">3,000</text>
+<text x="58" y="28" font-size="10" font-weight="600" fill="#64748B">SHORT TONS LANDFILLED / $1B CONSTANT-2015 USD GDP</text>
+<line x1="58" y1="278" x2="690" y2="278" stroke="#94A3B8" stroke-width="1"/>
+<line x1="58.0" y1="278" x2="58.0" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="58.0" y="296" text-anchor="middle" font-size="10" fill="#334155">1960</text>
+<line x1="128.2" y1="278" x2="128.2" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="128.2" y="296" text-anchor="middle" font-size="10" fill="#334155">1970</text>
+<line x1="198.4" y1="278" x2="198.4" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="198.4" y="296" text-anchor="middle" font-size="10" fill="#334155">1980</text>
+<line x1="268.7" y1="278" x2="268.7" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="268.7" y="296" text-anchor="middle" font-size="10" fill="#334155">1990</text>
+<line x1="338.9" y1="278" x2="338.9" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="338.9" y="296" text-anchor="middle" font-size="10" fill="#334155">2000</text>
+<line x1="409.1" y1="278" x2="409.1" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="409.1" y="296" text-anchor="middle" font-size="10" fill="#334155">2005</text>
+<line x1="479.3" y1="278" x2="479.3" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="479.3" y="296" text-anchor="middle" font-size="10" fill="#334155">2010</text>
+<line x1="549.6" y1="278" x2="549.6" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="549.6" y="296" text-anchor="middle" font-size="10" fill="#334155">2015</text>
+<line x1="619.8" y1="278" x2="619.8" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="619.8" y="296" text-anchor="middle" font-size="10" fill="#334155">2017</text>
+<line x1="690.0" y1="278" x2="690.0" y2="282" stroke="#94A3B8" stroke-width="1"/>
+<text x="690.0" y="296" text-anchor="middle" font-size="10" fill="#334155">2018</text>
+<line x1="198.4" y1="44" x2="198.4" y2="278" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="203.4" y="56" font-size="9.5" fill="#64748B">1980 landfill peak</text>
+<polyline fill="none" stroke="#0F766E" stroke-width="2.4" points="58.0,62.6 128.2,49.1 198.4,105.3 268.7,164.3 338.9,205.8 409.1,223.2 479.3,242.6 549.6,253.1 619.8,248.0 690.0,256.7"/>
+<polyline fill="none" stroke="#B45309" stroke-width="2.4" points="58.0,275.7 128.2,251.7 198.4,247.4 268.7,241.4 338.9,239.1 409.1,239.9 479.3,239.3 549.6,242.2 619.8,243.5 690.0,244.6"/>
+<circle cx="58.0" cy="62.6" r="3" fill="#0F766E"/>
+<circle cx="128.2" cy="49.1" r="3" fill="#0F766E"/>
+<circle cx="198.4" cy="105.3" r="3" fill="#0F766E"/>
+<circle cx="268.7" cy="164.3" r="3" fill="#0F766E"/>
+<circle cx="338.9" cy="205.8" r="3" fill="#0F766E"/>
+<circle cx="409.1" cy="223.2" r="3" fill="#0F766E"/>
+<circle cx="479.3" cy="242.6" r="3" fill="#0F766E"/>
+<circle cx="549.6" cy="253.1" r="3" fill="#0F766E"/>
+<circle cx="619.8" cy="248.0" r="3" fill="#0F766E"/>
+<circle cx="690.0" cy="256.7" r="3" fill="#0F766E"/>
+<circle cx="58.0" cy="275.7" r="3" fill="#B45309"/>
+<circle cx="128.2" cy="251.7" r="3" fill="#B45309"/>
+<circle cx="198.4" cy="247.4" r="3" fill="#B45309"/>
+<circle cx="268.7" cy="241.4" r="3" fill="#B45309"/>
+<circle cx="338.9" cy="239.1" r="3" fill="#B45309"/>
+<circle cx="409.1" cy="239.9" r="3" fill="#B45309"/>
+<circle cx="479.3" cy="239.3" r="3" fill="#B45309"/>
+<circle cx="549.6" cy="242.2" r="3" fill="#B45309"/>
+<circle cx="619.8" cy="243.5" r="3" fill="#B45309"/>
+<circle cx="690.0" cy="244.6" r="3" fill="#B45309"/>
+<text x="682.0" y="270.7" text-anchor="end" font-size="10" font-weight="600" fill="#0F766E">Paperboard: 328 t (-87.7% vs 1980)</text>
+<text x="682.0" y="235.6" text-anchor="end" font-size="10" font-weight="600" fill="#B45309">Plastic: 513 t (+9.2% vs 1980)</text>
+<rect x="460" y="12" width="10" height="3" fill="#0F766E"/>
+<text x="475" y="17" font-size="10" fill="#334155">Paperboard</text>
+<rect x="565" y="12" width="10" height="3" fill="#B45309"/>
+<text x="580" y="17" font-size="10" fill="#334155">Plastic</text>
+</svg>
+  <figcaption>Source: Author calculations merging U.S. EPA Sustainable Materials Management (SMM) Containers &amp; Packaging tables (1960-2018) with World Bank real GDP (constant 2015 USD). Paperboard landfilling collapsed after the 1980 peak (-87.7% per unit output), whereas plastic disposal intensity rose +9.2% over the same 38-year horizon.</figcaption>
+</figure>
+
+<p>Table 2 decomposes this divergence into formal generation and landfill elasticities. Between 2000 and 2018, total containers and packaging exhibited strong relative decoupling in generation (&epsilon; = 0.225) and strong absolute decoupling in landfilling (&epsilon; = -0.604). Steel, paperboard, and glass all achieved negative landfill elasticities ranging from -2.394 for paperboard to -0.535 for glass. Plastics and wood pallets stand alone with positive 2000-2018 landfill elasticities (&epsilon; = +0.577 and +0.415). Crucially, Our World in Data trade-adjusted emissions confirm that industrial offshoring cannot explain domestic substrate divergence: the U.S. consumption-minus-territorial CO2 trade share rose from -1.55% in 1990 to +10.89% in 2024, yet U.S. domestic paper and metal recovery absorbed existing domestic waste streams through clear industrial buyers while domestic plastic disposal kept climbing.</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 2. U.S. Packaging Mass Flows and GDP/Consumption Elasticities by Material (1960-2018)</div>
+  <table>
+    <thead>
+      <tr>
+        <th>EPA Material Category</th>
+        <th class="num">2018 Gen (kt)</th>
+        <th class="num">2018 Recyc %</th>
+        <th class="num">2018 LF (kt)</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>gen</sub><br/>60-18</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>lf</sub><br/>60-18</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>lf</sub><br/>80-18</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>gen</sub><br/>00-18</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>lf</sub><br/>00-18</th>
+        <th class="num" style="white-space:nowrap">&epsilon;<sub>cons</sub><br/>00-18</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr class="emph">
+        <td>Total Containers & Packaging</td>
+        <td class="num">82,220</td>
+        <td class="num">53.9%</td>
+        <td class="num">30,470</td>
+        <td class="num">0.630</td>
+        <td class="num">0.125</td>
+        <td class="num">-0.343</td>
+        <td class="num">0.225</td>
+        <td class="num teal">-0.604</td>
+        <td class="num">0.203</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>Paper & Paperboard</td>
+        <td class="num">41,900</td>
+        <td class="num">80.9%</td>
+        <td class="num">6,440</td>
+        <td class="num">0.624</td>
+        <td class="num">-0.326</td>
+        <td class="num">-1.045</td>
+        <td class="num">0.133</td>
+        <td class="num teal">-2.394</td>
+        <td class="num">0.120</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>Plastic</td>
+        <td class="num">14,530</td>
+        <td class="num">13.6%</td>
+        <td class="num">10,090</td>
+        <td class="num">2.748</td>
+        <td class="num">2.539</td>
+        <td class="num">1.086</td>
+        <td class="num">0.727</td>
+        <td class="num amber">0.577</td>
+        <td class="num">0.655</td>
+      </tr>
+      
+      <tr>
+        <td>Aluminum</td>
+        <td class="num">1,920</td>
+        <td class="num">34.9%</td>
+        <td class="num">1,000</td>
+        <td class="num">1.389</td>
+        <td class="num">1.015</td>
+        <td class="num">0.071</td>
+        <td class="num">-0.043</td>
+        <td class="num amber">0.356</td>
+        <td class="num">-0.039</td>
+      </tr>
+      
+      <tr>
+        <td>Glass</td>
+        <td class="num">9,790</td>
+        <td class="num">31.3%</td>
+        <td class="num">5,420</td>
+        <td class="num">0.263</td>
+        <td class="num">-0.067</td>
+        <td class="num">-0.851</td>
+        <td class="num">-0.334</td>
+        <td class="num teal">-0.535</td>
+        <td class="num">-0.302</td>
+      </tr>
+      
+      <tr>
+        <td>Steel</td>
+        <td class="num">2,210</td>
+        <td class="num">73.8%</td>
+        <td class="num">470</td>
+        <td class="num">-0.427</td>
+        <td class="num">-1.311</td>
+        <td class="num">-1.919</td>
+        <td class="num">-0.727</td>
+        <td class="num teal">-1.958</td>
+        <td class="num">-0.656</td>
+      </tr>
+      
+      <tr>
+        <td>Wood (Pallets & Crates)</td>
+        <td class="num">11,530</td>
+        <td class="num">26.9%</td>
+        <td class="num">6,780</td>
+        <td class="num">1.004</td>
+        <td class="num">0.700</td>
+        <td class="num">0.550</td>
+        <td class="num">0.812</td>
+        <td class="num amber">0.415</td>
+        <td class="num">0.733</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="table-note">Notes: Tonnages in thousand U.S. short tons (EPA SMM). Real GDP and household consumption from World Bank constant-2015 USD series. Negative elasticities denote absolute decoupling; plastic (&epsilon;<sub>lf</sub> = +0.577 in 2000-2018) is the sole major consumer packaging material still positively coupled to growth in landfills.</div>
+</div>
+
+<h2>4. Voluntary Corporate Pledges, Merger Artifacts, and Inflation Illusion (2018-2025)</h2>
+<p>Between 2018 and 2025, major brand owners pledged voluntary virgin plastic reductions under the Ellen MacArthur Foundation (EMF) Global Commitment. Evaluating headline progress requires separating three confounding mechanisms: sample attrition, merger-and-acquisition entity inflation, and revenue-denominator price effects.</p>
+
+<p>First, among all 24 EMF signatories reporting continuous numeric tonnage and Post-Consumer Recycled (PCR) content from 2018 to 2025, aggregate plastic weight appears to climb +16.29% (13.26M to 15.42M metric tonnes) and virgin resin increases +2.00%. Removing packaging converter signatories leaves 18 consistent consumer brands and retailers: Amcor's consolidation with Berry Global inflated upstream converter totals inside the pooled EMF ledger, masking brand behavior. Across the 18 consistent brands, total plastic mass stayed virtually flat at -0.99% (9.08M to 8.99M MT), while weighted PCR content quadrupled from 5.01% to 20.36%, yielding a real -17.0% net virgin plastic reduction driven disproportionately by European-headquartered firms (Unilever -36.0%, Nestle -28.0%, Henkel -45.7%, plus PepsiCo -26.3%) rather than U.S. volume cuts at Coca-Cola (+0.8% virgin).</p>
+
+<p>Second, corporate ESG disclosures routinely normalize packaging tonnage against nominal revenue ("grams per dollar of revenue"). During the 2021-2024 inflationary surge, grocery and consumer prices rose roughly 25% to 30% without a corresponding physical contraction in shipped containers. Figure 2 and Table 3 apply Equation (2) across all 9 U.S. SEC-listed CPGs with multi-year matched EMF tonnage and 10-K revenues (plus Coty Inc., newly matched in 2025 at 15,766 MT across a single year). Nominally, all 9 CPGs report sharp intensity declines between -9.8% and -37.6%. Deflating each firm's revenue over its exact reporting window flips 4 of 9 brands (Coca-Cola, Starbucks, McCormick, and Target) from negative nominal intensity to positive real packaging intensity growth under both overall CPI-U and Grocery CPI. For example, McCormick &amp; Company posted a -9.81% nominal intensity drop over 2019-2025, yet adding +15.37% physical plastic mass against +1.58% real CPI-U sales growth yields a +16.85% real Grocery-CPI plastic intensity increase.</p>
+
+<figure>
+  <div class="fig-label">Figure 2. Nominal vs. BLS Grocery-CPI Deflated Packaging Intensity Across 9 U.S. Public CPGs</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 355" width="100%" role="img" aria-label="Nominal versus Grocery-CPI deflated plastic intensity change across 9 SEC CPGs" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<line x1="190.2" y1="42" x2="190.2" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="190.2" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">-40%</text>
+<line x1="266.3" y1="42" x2="266.3" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="266.3" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">-30%</text>
+<line x1="342.4" y1="42" x2="342.4" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="342.4" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">-20%</text>
+<line x1="418.5" y1="42" x2="418.5" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="418.5" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">-10%</text>
+<line x1="494.6" y1="42" x2="494.6" y2="321" stroke="#64748B" stroke-width="1.2"/>
+<text x="494.6" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">+0%</text>
+<line x1="570.7" y1="42" x2="570.7" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="570.7" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">+10%</text>
+<line x1="646.8" y1="42" x2="646.8" y2="321" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="646.8" y="337" text-anchor="middle" font-size="9.5" fill="#64748B">+20%</text>
+<text x="167" y="60.5" text-anchor="end" font-size="10" font-weight="600" fill="#0F172A">McCormick (2019-25) *</text>
+<rect x="419.9" y="46.9" width="74.6" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="494.6" y="58.5" width="128.2" height="9.6" fill="#B45309" rx="1"/>
+<text x="627.8" y="67.6" text-anchor="start" font-size="9" font-weight="600" fill="#B45309">+16.9%</text>
+<text x="167" y="91.5" text-anchor="end" font-size="10" font-weight="600" fill="#0F172A">Coca-Cola (2019-25) *</text>
+<rect x="407.4" y="77.9" width="87.2" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="494.6" y="89.5" width="112.0" height="9.6" fill="#B45309" rx="1"/>
+<text x="611.6" y="98.6" text-anchor="start" font-size="9" font-weight="600" fill="#B45309">+14.7%</text>
+<text x="167" y="122.5" text-anchor="end" font-size="10" font-weight="600" fill="#0F172A">Starbucks (2019-25) *</text>
+<rect x="357.7" y="108.9" width="136.9" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="494.6" y="120.5" width="47.6" height="9.6" fill="#B45309" rx="1"/>
+<text x="547.2" y="129.6" text-anchor="start" font-size="9" font-weight="600" fill="#B45309">+6.3%</text>
+<text x="167" y="153.5" text-anchor="end" font-size="10" font-weight="600" fill="#0F172A">Target (2020-25) *</text>
+<rect x="361.4" y="139.9" width="133.2" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="494.6" y="151.5" width="24.9" height="9.6" fill="#B45309" rx="1"/>
+<text x="524.5" y="160.6" text-anchor="start" font-size="9" font-weight="600" fill="#B45309">+3.3%</text>
+<text x="167" y="184.5" text-anchor="end" font-size="10" font-weight="400" fill="#334155">Walmart (2019-22)</text>
+<rect x="346.6" y="170.9" width="148.0" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="464.9" y="182.5" width="29.7" height="9.6" fill="#0F766E" rx="1"/>
+<text x="459.9" y="191.6" text-anchor="end" font-size="9" font-weight="600" fill="#0F766E">-3.9%</text>
+<text x="167" y="215.5" text-anchor="end" font-size="10" font-weight="400" fill="#334155">Colgate (2019-25)</text>
+<rect x="242.0" y="201.9" width="252.6" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="392.3" y="213.5" width="102.3" height="9.6" fill="#0F766E" rx="1"/>
+<text x="387.3" y="222.6" text-anchor="end" font-size="9" font-weight="600" fill="#0F766E">-13.4%</text>
+<text x="167" y="246.5" text-anchor="end" font-size="10" font-weight="400" fill="#334155">Mondelez (2019-25)</text>
+<rect x="221.0" y="232.9" width="273.6" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="365.2" y="244.5" width="129.4" height="9.6" fill="#0F766E" rx="1"/>
+<text x="360.2" y="253.6" text-anchor="end" font-size="9" font-weight="600" fill="#0F766E">-17.0%</text>
+<text x="167" y="277.5" text-anchor="end" font-size="10" font-weight="400" fill="#334155">Keurig Dr Pepper (2020-25)</text>
+<rect x="230.8" y="263.9" width="263.8" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="356.0" y="275.5" width="138.6" height="9.6" fill="#0F766E" rx="1"/>
+<text x="351.0" y="284.6" text-anchor="end" font-size="9" font-weight="600" fill="#0F766E">-18.2%</text>
+<text x="167" y="308.5" text-anchor="end" font-size="10" font-weight="400" fill="#334155">PepsiCo (2019-25)</text>
+<rect x="208.2" y="294.9" width="286.4" height="9.6" fill="#CBD5E1" rx="1"/>
+<rect x="348.5" y="306.5" width="146.1" height="9.6" fill="#0F766E" rx="1"/>
+<text x="343.5" y="315.6" text-anchor="end" font-size="9" font-weight="600" fill="#0F766E">-19.2%</text>
+<rect x="175" y="12" width="10" height="8" fill="#CBD5E1" rx="1"/>
+<text x="190" y="20" font-size="9.5" fill="#334155">Nominal intensity chg (kg/$1k)</text>
+<rect x="370" y="12" width="10" height="8" fill="#B45309" rx="1"/>
+<text x="385" y="20" font-size="9.5" fill="#334155">After Grocery CPI: rose (* sign-flipped)</text>
+<rect x="590" y="12" width="10" height="8" fill="#0F766E" rx="1"/>
+<text x="605" y="20" font-size="9.5" fill="#334155">After Grocery CPI: cut</text>
+</svg>
+  <figcaption>Source: Author calculations merging SEC EDGAR 10-K revenues, EMF 2026 plastic tonnage, and U.S. BLS Food-at-Home CPI (CUUR0000SAF11) over each company's exact disclosed window (2019-2025, 2019-2022 for WMT, 2020-2025 for KDP and TGT). Asterisks (*) denote the 4 firms whose decoupling sign flipped from apparent improvement to real worsening.</figcaption>
+</figure>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 3. Real CPI-Deflated Packaging Intensity, Profit Intensity, and Portfolio Statutory EPR Rates (U.S. CPG Panel)</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Ticker</th>
+        <th>Window</th>
+        <th class="num">Plastic Wt</th>
+        <th class="num">Nom. Rev</th>
+        <th class="num">Nom. kg/$1k</th>
+        <th class="num">CPI-U kg/$1k</th>
+        <th class="num">Food kg/$1k</th>
+        <th class="num">Virgin t/$1M EBIT</th>
+        <th class="num">CA $/lb</th>
+        <th class="num">CO $/lb</th>
+        <th class="num">OR $/lb</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr class="emph">
+        <td>KO</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">+13.9%</td>
+        <td class="num">+28.6%</td>
+        <td class="num">-11.5%</td>
+        <td class="num amber">+11.5%</td>
+        <td class="num amber">+14.7%*</td>
+        <td class="num">197.4</td>
+        <td class="num">$0.41</td>
+        <td class="num">$0.18</td>
+        <td class="num">$0.19</td>
+      </tr>
+      
+      <tr>
+        <td>PEP</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">-12.8%</td>
+        <td class="num">+39.9%</td>
+        <td class="num">-37.6%</td>
+        <td class="num teal">-21.5%</td>
+        <td class="num teal">-19.2%</td>
+        <td class="num">143.1</td>
+        <td class="num">$0.44</td>
+        <td class="num">$0.30</td>
+        <td class="num">$0.23</td>
+      </tr>
+      
+      <tr>
+        <td>CL</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">-13.2%</td>
+        <td class="num">+29.9%</td>
+        <td class="num">-33.2%</td>
+        <td class="num teal">-15.9%</td>
+        <td class="num teal">-13.4%</td>
+        <td class="num">53.6</td>
+        <td class="num">$0.43</td>
+        <td class="num">$0.30</td>
+        <td class="num">$0.20</td>
+      </tr>
+      
+      <tr>
+        <td>WMT</td>
+        <td style="white-space:nowrap">2019-22</td>
+        <td class="num">-6.1%</td>
+        <td class="num">+16.5%</td>
+        <td class="num">-19.4%</td>
+        <td class="num teal">-7.8%</td>
+        <td class="num teal">-3.9%</td>
+        <td class="num">51.8</td>
+        <td class="num">$0.47</td>
+        <td class="num">$0.47</td>
+        <td class="num">$0.30</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>SBUX</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">+15.0%</td>
+        <td class="num">+40.3%</td>
+        <td class="num">-18.0%</td>
+        <td class="num amber">+3.3%</td>
+        <td class="num amber">+6.3%*</td>
+        <td class="num">50.4</td>
+        <td class="num">$0.46</td>
+        <td class="num">$0.37</td>
+        <td class="num">$0.29</td>
+      </tr>
+      
+      <tr>
+        <td>MDLZ</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">-4.6%</td>
+        <td class="num">+49.0%</td>
+        <td class="num">-36.0%</td>
+        <td class="num teal">-19.3%</td>
+        <td class="num teal">-17.0%</td>
+        <td class="num">49.5</td>
+        <td class="num">$0.46</td>
+        <td class="num">$0.37</td>
+        <td class="num">$0.29</td>
+      </tr>
+      
+      <tr>
+        <td>KDP</td>
+        <td style="white-space:nowrap">2020-25</td>
+        <td class="num">-6.6%</td>
+        <td class="num">+42.9%</td>
+        <td class="num">-34.7%</td>
+        <td class="num teal">-18.7%</td>
+        <td class="num teal">-18.2%</td>
+        <td class="num">48.8</td>
+        <td class="num">$0.46</td>
+        <td class="num">$0.37</td>
+        <td class="num">$0.29</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>MKC</td>
+        <td style="white-space:nowrap">2019-25</td>
+        <td class="num">+15.4%</td>
+        <td class="num">+27.9%</td>
+        <td class="num">-9.8%</td>
+        <td class="num amber">+13.6%</td>
+        <td class="num amber">+16.9%*</td>
+        <td class="num">34.6</td>
+        <td class="num">$0.44</td>
+        <td class="num">$0.32</td>
+        <td class="num">$0.20</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>TGT</td>
+        <td style="white-space:nowrap">2020-25</td>
+        <td class="num">-7.6%</td>
+        <td class="num">+12.0%</td>
+        <td class="num">-17.5%</td>
+        <td class="num amber">+2.6%</td>
+        <td class="num amber">+3.3%*</td>
+        <td class="num">10.7</td>
+        <td class="num">$0.48</td>
+        <td class="num">$0.61</td>
+        <td class="num">$0.37</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="table-note">Notes: Cohort excludes Coty Inc. (COTY), linked in 2025 cross-sectional EMF disclosures (15,766 MT plastic; FY2025 $5.89B revenue) due to single-year weight reporting. All CA/CO/OR rates weight disclosed 17-resin mixes where available (KO, PEP, CL, MKC, TGT) and fall back to the symmetric 4-bucket blended plastic rate otherwise. * Denotes CPI sign-flip.</div>
+</div>
+
+<h2>5. Value-Chain Margin Inversion and MRF Spot-Price Exposure</h2>
+<p>If upstream brands experience little real penalty from plastic growth, downstream economics reveal why disposal dominates recovery. Figure 3 reconciles FY2025 SEC EDGAR operating margins across four value-chain tiers alongside Northeast Recycling Council (NERC) quarterly MRF net commodity bale revenues. National waste and landfill operators (Waste Management, Republic Services, Waste Connections; combined revenue $51.26B) generate a 18.06% median GAAP operating margin (18.18% weighted), nearly double the 9.29% median margin of the 12 packaging converters ($141.06B revenue) and 5.2 times the 3.47% margin of Northeast sorting-exposed hauler Casella Waste Systems (CWST).</p>
+
+<p>Two structural asymmetries drive this margin inversion. First, permitted landfill airspace commands durable pricing power across regional oligopolies, even though real inflation-adjusted gate rates barely budged: EREF national average tipping fees climbed 18.4% nominally from $52.62 in 2018 to $62.28/short ton in 2024, equal to -5.3% in CPI-U constant dollars (and reaching $84.44/t in the Northeast). Second, sorting plants absorb full commodity spot-price and contamination risk. Across the 12 reported NERC quarters (2020-2025, excluding omitted 2023 quarters without interpolation), MRF net bale revenue covaries tightly with BLS Wastepaper PPI (r = 0.9083, p < 0.0001; quarterly first-difference r = 0.6848, p = 0.0201) and Plastic Resins PPI (r = 0.8621, p = 0.0003; first-difference r = 0.5777, p = 0.0627), while exhibiting no correlation with downstream finished corrugated box prices (r = -0.1078, p = 0.7388). From a 2021-Q3 peak of $175.95/ton, MRF net resale dropped to $52.49/ton in 2025-Q4 as residual trash drag consumed 23.3% of gross bale value, leaving a -$37.24/ton operating deficit against NERC's $89.73/ton processing cost benchmark.</p>
+
+<figure>
+  <div class="fig-label">Figure 3. Value-Chain Operating Profit Margins (FY2025) and Quarterly MRF Resale Revenue Deficit</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 290" width="100%" role="img" aria-label="FY2025 value chain operating margins and quarterly NERC MRF net bale value" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<text x="44" y="20" font-size="10.5" font-weight="600" fill="#0F172A">A. FY2025 Median Operating Margin (SEC 10-K)</text>
+<line x1="44" y1="232.0" x2="349" y2="232.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="38" y="235.0" text-anchor="end" font-size="9" fill="#64748B">0%</text>
+<line x1="44" y1="187.9" x2="349" y2="187.9" stroke="#E2E8F0" stroke-width="1"/>
+<text x="38" y="190.9" text-anchor="end" font-size="9" fill="#64748B">5%</text>
+<line x1="44" y1="143.8" x2="349" y2="143.8" stroke="#E2E8F0" stroke-width="1"/>
+<text x="38" y="146.8" text-anchor="end" font-size="9" fill="#64748B">10%</text>
+<line x1="44" y1="99.7" x2="349" y2="99.7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="38" y="102.7" text-anchor="end" font-size="9" fill="#64748B">15%</text>
+<line x1="44" y1="55.6" x2="349" y2="55.6" stroke="#E2E8F0" stroke-width="1"/>
+<text x="38" y="58.6" text-anchor="end" font-size="9" fill="#64748B">20%</text>
+<rect x="60.8" y="72.7" width="42.7" height="159.3" fill="#0F766E" rx="1.5"/>
+<text x="82.1" y="67.7" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0F766E">18.1%</text>
+<text x="82.1" y="248" text-anchor="middle" font-size="9" fill="#334155">Big-3 Waste</text>
+<rect x="137.0" y="137.4" width="42.7" height="94.6" fill="#64748B" rx="1.5"/>
+<text x="158.4" y="132.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">10.7%</text>
+<text x="158.4" y="248" text-anchor="middle" font-size="9" fill="#334155">Brand CPGs</text>
+<rect x="213.3" y="150.1" width="42.7" height="81.9" fill="#64748B" rx="1.5"/>
+<text x="234.6" y="145.1" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B">9.3%</text>
+<text x="234.6" y="248" text-anchor="middle" font-size="9" fill="#334155">Converters</text>
+<rect x="289.5" y="201.4" width="42.7" height="30.6" fill="#B45309" rx="1.5"/>
+<text x="310.9" y="196.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#B45309">3.5%</text>
+<text x="310.9" y="248" text-anchor="middle" font-size="9" fill="#334155">NE MRF (CWST)</text>
+<text x="415" y="20" font-size="10.5" font-weight="600" fill="#0F172A">B. NERC MRF Net Bale Revenue vs. Cost (n=12)</text>
+<line x1="415" y1="232.0" x2="704" y2="232.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="409" y="235.0" text-anchor="end" font-size="9" fill="#64748B">$0</text>
+<line x1="415" y1="183.5" x2="704" y2="183.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="409" y="186.5" text-anchor="end" font-size="9" fill="#64748B">$50</text>
+<line x1="415" y1="135.0" x2="704" y2="135.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="409" y="138.0" text-anchor="end" font-size="9" fill="#64748B">$100</text>
+<line x1="415" y1="86.5" x2="704" y2="86.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="409" y="89.5" text-anchor="end" font-size="9" fill="#64748B">$150</text>
+<line x1="415" y1="38.0" x2="704" y2="38.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="409" y="41.0" text-anchor="end" font-size="9" fill="#64748B">$200</text>
+<line x1="415" y1="145.0" x2="704" y2="145.0" stroke="#B45309" stroke-width="1.4" stroke-dasharray="4,3"/>
+<text x="702" y="139.0" text-anchor="end" font-size="8.5" font-weight="600" fill="#B45309">Sorting cost: $89.73/t</text>
+<polyline fill="none" stroke="#0F766E" stroke-width="2.2" points="423.0,195.2 447.8,182.3 472.6,146.2 497.5,110.6 522.3,61.3 547.1,97.5 571.9,134.9"/>
+<polyline fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2,3" points="571.9,134.9 596.7,131.9"/>
+<polyline fill="none" stroke="#0F766E" stroke-width="2.2" points="596.7,131.9 621.5,145.1 646.4,151.8 671.2,173.6 696.0,181.1"/>
+<circle cx="423.0" cy="195.2" r="2.8" fill="#0F766E"/>
+<text x="423.0" y="248" text-anchor="middle" font-size="8.5" fill="#334155">2020-Q1</text>
+<circle cx="447.8" cy="182.3" r="2.8" fill="#0F766E"/>
+<circle cx="472.6" cy="146.2" r="2.8" fill="#0F766E"/>
+<circle cx="497.5" cy="110.6" r="2.8" fill="#0F766E"/>
+<circle cx="522.3" cy="61.3" r="2.8" fill="#0F766E"/>
+<text x="522.3" y="248" text-anchor="middle" font-size="8.5" fill="#334155">2021-Q3</text>
+<circle cx="547.1" cy="97.5" r="2.8" fill="#0F766E"/>
+<circle cx="571.9" cy="134.9" r="2.8" fill="#0F766E"/>
+<circle cx="596.7" cy="131.9" r="2.8" fill="#0F766E"/>
+<text x="596.7" y="248" text-anchor="middle" font-size="8.5" fill="#334155">2024-Q1</text>
+<circle cx="621.5" cy="145.1" r="2.8" fill="#0F766E"/>
+<circle cx="646.4" cy="151.8" r="2.8" fill="#0F766E"/>
+<circle cx="671.2" cy="173.6" r="2.8" fill="#0F766E"/>
+<circle cx="696.0" cy="181.1" r="2.8" fill="#0F766E"/>
+<text x="696.0" y="248" text-anchor="middle" font-size="8.5" fill="#334155">2025-Q4</text>
+<text x="529.3" y="64.3" text-anchor="start" font-size="9" font-weight="600" fill="#0F766E">Peak $176/t</text>
+<text x="692.0" y="195.1" text-anchor="end" font-size="9" font-weight="600" fill="#B45309">Q4 25: $52.49/t</text>
+<text x="584.3" y="226" text-anchor="middle" font-size="8" fill="#64748B">2023 omitted</text>
+</svg>
+  <figcaption>Source: Author calculations from SEC EDGAR 10-K/20-F filings (Panel A) and NERC Blended MRF Commodity Value Reports across 12 published quarters, 2020-Q1 through 2025-Q4 with 2023 omitted rather than interpolated (Panel B).</figcaption>
+</figure>
+
+<h2>6. Climate Externalities, Entity Boundaries, and Material Carbon Leverage</h2>
+<p>Evaluating packaging climate externalities requires enforcing strict physical gas differentiation, constant-dollar alignment, and entity-boundary matching. A widespread analytical error values EPA GHGRP landfill methane (reported in AR4 CO<sub>2</sub>e) at SC-CO<sub>2</sub>, which overstates true gas-specific landfill climate damage by 2.55x ($21.52B versus $8.43B under 2025-USD SC-CH<sub>4</sub>). Equally critical, cross-matching corporate profits against national emissions demands separating firm-owned sites from industry aggregates: of 305 active U.S. GHGRP packaging-chain sites emitting 52.19 MMT CO<sub>2</sub>e, exactly 81 sites belong to the 12 SEC packaging converters (emitting 12.97 MMT), while 71 independent chemical resin plants account for 20.25 MMT, or 39.4 times the fossil emissions of downstream plastic packaging and foam converters (0.51 MMT).</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 4. Entity-Matched Unpriced Climate Externalities and Material Losses (2025 USD Basis &amp; Discount-Rate Sensitivity)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%">System Layer &amp; Entity Boundary</th>
+        <th style="width:27%">Physical Burden (Verified Scope)</th>
+        <th class="num" style="width:12%">2.5% Rate</th>
+        <th class="num" style="width:12%">2.0% Central</th>
+        <th class="num" style="width:12%">1.5% Rate</th>
+        <th style="width:9%">Matched EBIT</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="emph">
+        <td><strong>Matched Converter Plants</strong> (81 active sites)</td>
+        <td>12.97 MMT fossil CO2e</td>
+        <td class="num">$2.10B</td>
+        <td class="num amber">$3.39B</td>
+        <td class="num">$5.81B</td>
+        <td>$7.39B (45.8%)</td>
+      </tr>
+      <tr>
+        <td>All Active U.S. Chain Plants (305 sites; incl. 71 resin)</td>
+        <td>52.19 MMT fossil CO2e (excl. 71 zero sites)</td>
+        <td class="num">$8.44B</td>
+        <td class="num amber">$13.63B</td>
+        <td class="num">$23.37B</td>
+        <td>Industry scope</td>
+      </tr>
+      <tr>
+        <td>U.S. Municipal Landfills (1,333 sites, Subpart HH)</td>
+        <td>3.237 MMT phys. CH4 + 1.46 MMT CO2</td>
+        <td class="num">$6.68B</td>
+        <td class="num amber">$8.43B</td>
+        <td class="num">$11.53B</td>
+        <td>Big-3: $9.32B</td>
+      </tr>
+      <tr>
+        <td>NREL Landfilled Plastics (37,719 kt MT / 41.6M st)</td>
+        <td>$7.2B lost scrap (2019 USD); $2.59B gate (2024 USD)</td>
+        <td class="num">-</td>
+        <td class="num">-</td>
+        <td class="num">-</td>
+        <td>CPGs: $74.9B</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="table-note">Notes: EPA Nov 2023 SC-GHG (2025 emission year) inflated from 2020 USD to 2025 USD via BLS CPI-U (1.2439x): SC-CO2 = $161.7 (2.5%), $261.2 (2.0%), $447.8 (1.5%); SC-CH4 = $1990.3, $2487.9, $3358.6/MT. Municipal landfills include public/private sites outside Big-3 SEC perimeter; NREL scrap (2019 USD) and tipping fees (2024 USD) are reported unsummed.</div>
+</div>
+
+<p>On the landfill side, WARM v16 reveals two counter-intuitive carbon asymmetries illustrated in Figure 4. First, buried plastics sit virtually inert inside landfills (0.02 MTCO<sub>2</sub>e/short ton across PET, HDPE, LDPE, PP, and PS); the 3.24 million tonnes of physical methane emitted by U.S. landfills originate overwhelmingly from organic food scraps and paper decomposition. Plastics' true climate penalty resides upstream in chemical polymerization and embodied hydrocarbon feedstocks. Second, mass-based diversion metrics badly misallocate abatement capital across curbside materials. Across the five curbside-modeled EPA C&amp;P streams (76.9% of the 30,470 kt total after setting aside wood pallets at 6,780 kt and residual packaging at 270 kt), aluminum accounts for just 4.3% of curbside landfill weight (1,000 kt) yet 21.5% of total uncaptured WARM v16 recycling carbon savings (5.04x leverage). Recycling those 1 million tons of landfilled aluminum captures 9.15 MMTCO<sub>2</sub>e annually, nearly matching the 9.54 MMTCO<sub>2</sub>e from all 10.1 million tons of landfilled plastics (0.52x leverage), while glass registers 0.16x carbon-to-mass leverage.</p>
+
+<figure>
+  <div class="fig-label">Figure 4. Share of Curbside Landfill Mass vs. Share of Missed WARM v16 Recycling Carbon Savings</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 295" width="100%" role="img" aria-label="Curbside landfill weight share versus missed climate savings share across 5 EPA materials" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<line x1="52" y1="247.0" x2="696" y2="247.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="44" y="250.0" text-anchor="end" font-size="9.5" fill="#64748B">0%</text>
+<line x1="52" y1="195.8" x2="696" y2="195.8" stroke="#E2E8F0" stroke-width="1"/>
+<text x="44" y="198.8" text-anchor="end" font-size="9.5" fill="#64748B">15%</text>
+<line x1="52" y1="144.5" x2="696" y2="144.5" stroke="#E2E8F0" stroke-width="1"/>
+<text x="44" y="147.5" text-anchor="end" font-size="9.5" fill="#64748B">30%</text>
+<line x1="52" y1="93.2" x2="696" y2="93.2" stroke="#E2E8F0" stroke-width="1"/>
+<text x="44" y="96.2" text-anchor="end" font-size="9.5" fill="#64748B">45%</text>
+<line x1="52" y1="42.0" x2="696" y2="42.0" stroke="#E2E8F0" stroke-width="1"/>
+<text x="44" y="45.0" text-anchor="end" font-size="9.5" fill="#64748B">60%</text>
+<rect x="78.3" y="232.3" width="36.1" height="14.7" fill="#CBD5E1" rx="1.5"/>
+<text x="96.4" y="228.3" text-anchor="middle" font-size="8.5" fill="#64748B">4.3%</text>
+<rect x="118.4" y="173.5" width="36.1" height="73.5" fill="#0F766E" rx="1.5"/>
+<text x="136.4" y="169.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0F766E">21.5%</text>
+<text x="116.4" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Aluminum</text>
+<text x="116.4" y="275" text-anchor="middle" font-size="8.5" fill="#0F766E">(5.04x leverage)</text>
+<rect x="207.1" y="153.0" width="36.1" height="94.0" fill="#CBD5E1" rx="1.5"/>
+<text x="225.2" y="149.0" text-anchor="middle" font-size="8.5" fill="#64748B">27.5%</text>
+<rect x="247.2" y="75.5" width="36.1" height="171.5" fill="#0F766E" rx="1.5"/>
+<text x="265.2" y="71.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0F766E">50.2%</text>
+<text x="245.2" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Paper &amp; Paperboard</text>
+<text x="245.2" y="275" text-anchor="middle" font-size="8.5" fill="#0F766E">(1.83x leverage)</text>
+<rect x="335.9" y="240.2" width="36.1" height="6.8" fill="#CBD5E1" rx="1.5"/>
+<text x="354.0" y="236.2" text-anchor="middle" font-size="8.5" fill="#64748B">2.0%</text>
+<rect x="376.0" y="240.2" width="36.1" height="6.8" fill="#0F766E" rx="1.5"/>
+<text x="394.0" y="236.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0F766E">2.0%</text>
+<text x="374.0" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Steel</text>
+<text x="374.0" y="275" text-anchor="middle" font-size="8.5" fill="#0F766E">(1.02x leverage)</text>
+<rect x="464.7" y="99.7" width="36.1" height="147.3" fill="#CBD5E1" rx="1.5"/>
+<text x="482.8" y="95.7" text-anchor="middle" font-size="8.5" fill="#64748B">43.1%</text>
+<rect x="504.8" y="170.5" width="36.1" height="76.5" fill="#B45309" rx="1.5"/>
+<text x="522.8" y="166.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#B45309">22.4%</text>
+<text x="502.8" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Plastic</text>
+<text x="502.8" y="275" text-anchor="middle" font-size="8.5" fill="#B45309">(0.52x leverage)</text>
+<rect x="593.5" y="168.1" width="36.1" height="78.9" fill="#CBD5E1" rx="1.5"/>
+<text x="611.6" y="164.1" text-anchor="middle" font-size="8.5" fill="#64748B">23.1%</text>
+<rect x="633.6" y="234.0" width="36.1" height="13.0" fill="#B45309" rx="1.5"/>
+<text x="651.6" y="230.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#B45309">3.8%</text>
+<text x="631.6" y="262" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">Glass</text>
+<text x="631.6" y="275" text-anchor="middle" font-size="8.5" fill="#B45309">(0.16x leverage)</text>
+<rect x="52" y="12" width="10" height="8" fill="#CBD5E1" rx="1"/>
+<text x="67" y="20" font-size="9.5" fill="#334155">Share of curbside landfill tonnage (23.4M st)</text>
+<rect x="327" y="12" width="10" height="8" fill="#0F766E" rx="1"/>
+<text x="342" y="20" font-size="9.5" fill="#334155">Share of missed WARM v16 carbon savings (>=1.0x teal, &lt;1.0x amber)</text>
+</svg>
+  <figcaption>Source: Author calculations merging 2018 EPA SMM landfilled C&amp;P tonnage (five curbside-modeled streams totaling 23,420 kt, or 76.9% of 30,470 kt total C&amp;P; Wood pallets at 6,780 kt [22.3%] and Other at 270 kt [0.9%] lack curbside MRF pathways) with EPA WARM v16 recycling-minus-landfill emission factors.</figcaption>
+</figure>
+
+<h2>7. Statutory Policy Mechanisms: 2027 CAA EPR Schedules vs. Deposit Return Systems</h2>
+<p>Public policy has deployed two primary instruments to correct split packaging incentives: consumer-facing Deposit Return Systems (DRS) and producer-facing EPR fee schedules. Across the 10 U.S. bottle bill states (91.26M residents, 26.8% of the U.S. population), Container Recycling Institute (CRI) audits indicate a 64% average beverage container recycling rate versus 26% in non-deposit states (a 2.46x multiple), directly addressing The Recycling Partnership's finding that 76% of U.S. residential recyclables never reach the curbside bin (Figure 5). Deposit size exerts sharp price elasticity: 5-cent states average 58.2% in 2025 (from Maine 69% and New York 68% down to Massachusetts 33%), whereas 10-cent states average 78.5% excluding Connecticut (Oregon 88%, Michigan 69%). Raising Connecticut's deposit from 5 cents to 10 cents in January 2024 pushed reported redemption from 44% (2023) to 65% (2024) and 92% (2025), yielding an all-in 10-cent mean of 83.0%; however, CRI cautions that Connecticut's 92% figure reflects substantial cross-border arbitrage from 5-cent New York, underscoring why deposit levels must be harmonized across state borders.</p>
+
+<figure>
+  <div class="fig-label">Figure 5. 2025 U.S. Beverage Container Redemption Rates by Statutory Deposit Value</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="100%" role="img" aria-label="2025 beverage container redemption rates across 9 reporting US bottle bill states" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<line x1="148.0" y1="48" x2="148.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="148.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">0%</text>
+<line x1="254.0" y1="48" x2="254.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="254.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">20%</text>
+<line x1="360.0" y1="48" x2="360.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="360.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">40%</text>
+<line x1="466.0" y1="48" x2="466.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="466.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">60%</text>
+<line x1="572.0" y1="48" x2="572.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="572.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">80%</text>
+<line x1="678.0" y1="48" x2="678.0" y2="286" stroke="#E2E8F0" stroke-width="1"/>
+<text x="678.0" y="302" text-anchor="middle" font-size="9.5" fill="#64748B">100%</text>
+<text x="140" y="64.7" text-anchor="end" font-size="10" fill="#334155">Connecticut (10c) *</text>
+<rect x="148" y="53.6" width="487.6" height="15.3" fill="#0F766E" rx="1.5"/>
+<text x="641.6" y="64.7" font-size="9.5" font-weight="600" fill="#0F766E">92%</text>
+<text x="140" y="91.2" text-anchor="end" font-size="10" fill="#334155">Oregon (10c)</text>
+<rect x="148" y="80.0" width="466.4" height="15.3" fill="#0F766E" rx="1.5"/>
+<text x="620.4" y="91.2" font-size="9.5" font-weight="600" fill="#0F766E">88%</text>
+<text x="140" y="117.6" text-anchor="end" font-size="10" fill="#334155">Maine (5c)</text>
+<rect x="148" y="106.4" width="365.7" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="519.7" y="117.6" font-size="9.5" font-weight="600" fill="#64748B">69%</text>
+<text x="140" y="144.1" text-anchor="end" font-size="10" fill="#334155">Michigan (10c)</text>
+<rect x="148" y="132.9" width="365.7" height="15.3" fill="#0F766E" rx="1.5"/>
+<text x="519.7" y="144.1" font-size="9.5" font-weight="600" fill="#0F766E">69%</text>
+<text x="140" y="170.5" text-anchor="end" font-size="10" fill="#334155">Vermont (5c)</text>
+<rect x="148" y="159.3" width="360.4" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="514.4" y="170.5" font-size="9.5" font-weight="600" fill="#64748B">68%</text>
+<text x="140" y="196.9" text-anchor="end" font-size="10" fill="#334155">New York (5c)</text>
+<rect x="148" y="185.8" width="360.4" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="514.4" y="196.9" font-size="9.5" font-weight="600" fill="#64748B">68%</text>
+<text x="140" y="223.4" text-anchor="end" font-size="10" fill="#334155">California (5c)</text>
+<rect x="148" y="212.2" width="312.7" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="466.7" y="223.4" font-size="9.5" font-weight="600" fill="#64748B">59%</text>
+<text x="140" y="249.8" text-anchor="end" font-size="10" fill="#334155">Hawaii (5c)</text>
+<rect x="148" y="238.7" width="275.6" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="429.6" y="249.8" font-size="9.5" font-weight="600" fill="#64748B">52%</text>
+<text x="140" y="276.3" text-anchor="end" font-size="10" fill="#334155">Massachusetts (5c)</text>
+<rect x="148" y="265.1" width="174.9" height="15.3" fill="#64748B" rx="1.5"/>
+<text x="328.9" y="276.3" font-size="9.5" font-weight="600" fill="#64748B">33%</text>
+<line x1="285.8" y1="48" x2="285.8" y2="286" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4,3"/>
+<text x="285.8" y="42" text-anchor="middle" font-size="9" font-weight="600" fill="#B45309">No-deposit US avg: 26%</text>
+<line x1="564.0" y1="48" x2="564.0" y2="286" stroke="#0F766E" stroke-width="1.4" stroke-dasharray="4,3"/>
+<text x="564.0" y="42" text-anchor="middle" font-size="9" font-weight="600" fill="#0F766E">10c Ex-CT avg: 78.5%</text>
+<rect x="14" y="12" width="10" height="8" fill="#0F766E" rx="1"/>
+<text x="29" y="20" font-size="9.5" fill="#334155">10-cent states</text>
+<rect x="14" y="25" width="10" height="8" fill="#64748B" rx="1"/>
+<text x="29" y="33" font-size="9.5" fill="#334155">5-cent states (IA omitted)</text>
+</svg>
+  <figcaption>Source: Container Recycling Institute (CRI) 2023-2025 state audits across 9 reporting bottle bill states (Iowa omitted due to direct reporting variance). *Connecticut raised its deposit from $0.05 to $0.10 in Jan 2024; 2025 92% reflects cross-border 5c NY arbitrage.</figcaption>
+</figure>
+
+<h3>7.1 Cross-State Anatomy of the 2027 CAA EPR Schedules</h3>
+<p>Seven U.S. states covering 71.08M residents (20.9% U.S. share; 34.5% combined with bottle bills) have enacted packaging EPR statutes. By late 2026, CAA published 226 statutory line items for 2027 across California Preliminary (95 categories), Colorado Final (61), Oregon Final and Base (62), and Washington Early Startup (8), while Maine (LD 1541 RFP pending), Minnesota (HF 3911, 2029 launch), and Maryland (SB 901, plans due 2028) remain unpublished. To provide balanced regional context without Sunbelt selection bias, EREF tipping-fee benchmarks show non-EPR states spanning both low-fee markets (Texas $38-$43/t, Florida $52-$53/t) and high-fee Northeast/Midwest markets (Pennsylvania $83.98-$85.45/t, Ohio $52.28-$62.00/t), proving high landfill fees alone did not trigger EPR.</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 5. Official 2027 CAA Statutory Producer Fee Matrix Across 11 Canonical Packaging Formats ($/lb)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%">Canonical Packaging Format</th>
+        <th style="width:22%">Compliance Boundary</th>
+        <th class="num">CA Base</th>
+        <th class="num">CA All-In</th>
+        <th class="num">CO Final</th>
+        <th class="num">OR Base</th>
+        <th class="num">OR Final</th>
+        <th class="num">WA Early</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>Aluminum Cans</td>
+        <td style="color:#64748B">Plastic-free container</td>
+        <td class="num">$0.01</td>
+        <td class="num">$0.01</td>
+        <td class="num ">$0.05</td>
+        <td class="num">-$0.03</td>
+        <td class="num teal">-$0.09</td>
+        <td class="num">$0.009</td>
+      </tr>
+      
+      <tr>
+        <td>Glass Bottles</td>
+        <td style="color:#64748B">Plastic-free bottle/jar</td>
+        <td class="num">$0.02</td>
+        <td class="num">$0.02</td>
+        <td class="num ">$0.05</td>
+        <td class="num">$0.04</td>
+        <td class="num teal">$0.00</td>
+        <td class="num">$0.002</td>
+      </tr>
+      
+      <tr>
+        <td>Corrugated Cardboard</td>
+        <td style="color:#64748B">Uncoated box/case</td>
+        <td class="num">$0.03</td>
+        <td class="num">$0.03</td>
+        <td class="num ">$0.10</td>
+        <td class="num">$0.07</td>
+        <td class="num ">$0.02</td>
+        <td class="num">$0.005</td>
+      </tr>
+      
+      <tr>
+        <td>Uncoated Molded Fiber</td>
+        <td style="color:#64748B">CA all forms; CO/OR foodserviceware</td>
+        <td class="num">$0.02</td>
+        <td class="num">$0.02</td>
+        <td class="num ">$0.35</td>
+        <td class="num">$0.43</td>
+        <td class="num ">$0.43</td>
+        <td class="num">$0.005</td>
+      </tr>
+      
+      <tr>
+        <td>Clear PET Bottles (#1)</td>
+        <td style="color:#64748B">Beverage bottle</td>
+        <td class="num">$0.12</td>
+        <td class="num">$0.41</td>
+        <td class="num ">$0.18</td>
+        <td class="num">$0.28</td>
+        <td class="num ">$0.19</td>
+        <td class="num">$0.011</td>
+      </tr>
+      
+      <tr>
+        <td>Clear HDPE Bottles (#2)</td>
+        <td style="color:#64748B">Dairy / household jug</td>
+        <td class="num">$0.10</td>
+        <td class="num">$0.39</td>
+        <td class="num ">$0.22</td>
+        <td class="num">$0.11</td>
+        <td class="num teal">-$0.04</td>
+        <td class="num">$0.011</td>
+      </tr>
+      
+      <tr>
+        <td>PP Rigid Containers (#5)</td>
+        <td style="color:#64748B">Tub / cup / tray</td>
+        <td class="num">$0.12</td>
+        <td class="num">$0.41</td>
+        <td class="num ">$0.21</td>
+        <td class="num">$0.32</td>
+        <td class="num ">$0.21</td>
+        <td class="num">$0.011</td>
+      </tr>
+      
+      <tr>
+        <td>PE Flexible Film (#2/#4)</td>
+        <td style="color:#64748B">Film / bag / wrap</td>
+        <td class="num">$0.24</td>
+        <td class="num">$0.53</td>
+        <td class="num ">$0.62</td>
+        <td class="num">$0.29</td>
+        <td class="num ">$0.12</td>
+        <td class="num">$0.025</td>
+      </tr>
+      
+      <tr>
+        <td>Multi-Layer Laminate Pouches</td>
+        <td style="color:#64748B">Barrier stand-up pouch</td>
+        <td class="num">$0.25</td>
+        <td class="num">$0.54</td>
+        <td class="num amber">$0.78</td>
+        <td class="num">$0.97</td>
+        <td class="num ">$0.56</td>
+        <td class="num">$0.025</td>
+      </tr>
+      
+      <tr>
+        <td>EPS Foam Packaging (#6)</td>
+        <td style="color:#64748B">Foamed container / tray</td>
+        <td class="num">$0.14</td>
+        <td class="num">$0.43</td>
+        <td class="num amber">$2.09</td>
+        <td class="num">$1.13</td>
+        <td class="num ">$0.74</td>
+        <td class="num">$0.011</td>
+      </tr>
+      
+      <tr>
+        <td>Compostable Plastic (PLA / ASTM D6400)</td>
+        <td style="color:#64748B">Bio-polymer rigid/film</td>
+        <td class="num">$0.08</td>
+        <td class="num">$0.37</td>
+        <td class="num ">$0.27</td>
+        <td class="num">$0.81</td>
+        <td class="num ">$0.44</td>
+        <td class="num">$0.017</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="table-note">Source: Circular Action Alliance official October 2026 PDFs. CA All-In layers +$0.03/lb Reuse + $0.26/lb PPMF weight fee on plastics (excluding $0.001/component fee). OR Final reflects ~$80M returned reserves. Uncoated Molded Fiber reflects CA all-forms ($0.02/lb) vs. CO/OR foodserviceware ($0.35-$0.43/lb).</div>
+</div>
+
+<p>Table 5 and Figure 6 reveal three starkly different statutory philosophies. Colorado invests 92 cents per producer dollar into collection and MRF sorting and enforces the steepest recyclability spread: corrugated ($0.10/lb) and clear PET ($0.18/lb) sit below flexible PE film ($0.62/lb), multi-layer laminates ($0.78/lb), and foamed polystyrene ($2.09/lb). Consequently, Target faces a 3.4x higher portfolio fee rate than Coca-Cola in Colorado ($0.61/lb vs. $0.18/lb; Table 3). Oregon invests 88 cents directly into MRF operations and sorting, returning roughly $80 million in one-time reserves in 2027 so net invoiced dues turn negative for aluminum (-$0.09/lb) and clear HDPE (-$0.04/lb), while keeping PE film at $0.12/lb ($0.29/lb base). By contrast, California directs 59 cents of every dollar to state regulatory funds (PPMF, CalRecycle, closure), layering a flat +$0.29/lb weight surcharge plus $0.001 per plastic component across all plastic resins regardless of recyclability. As a result, clear PET ($0.41/lb) and HDPE ($0.39/lb) pay roughly four times more than plastic-free corrugated ($0.03/lb), uncoated molded fiber ($0.02/lb), and aluminum ($0.01/lb), yet lightweight flexible wrappers absorb an additional hidden penalty: CA's $0.001/component fee adds +$0.0907/lb to a 5 g sachet (90.72 units/lb) and +$0.0454/lb to a 10 g snack pouch, versus +$0.0012/lb on a 380 g rigid shipper.</p>
+
+<figure>
+  <div class="fig-label">Figure 6. Cross-State Statutory 2027 EPR Producer Fee Rates Across Selected Packaging Formats ($/lb)</div>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="100%" role="img" aria-label="Official 2027 CAA statutory EPR producer fees across 8 packaging formats" style="background:#FFFFFF;font-family:'Inter', 'Segoe UI', Arial, sans-serif;display:block;">
+<line x1="175.0" y1="42" x2="175.0" y2="326" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="175.0" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">-$0.2/lb</text>
+<line x1="216.1" y1="42" x2="216.1" y2="326" stroke="#64748B" stroke-width="1.2"/>
+<text x="216.1" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">$0.0/lb</text>
+<line x1="318.7" y1="42" x2="318.7" y2="326" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="318.7" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">$0.5/lb</text>
+<line x1="421.4" y1="42" x2="421.4" y2="326" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="421.4" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">$1.0/lb</text>
+<line x1="524.0" y1="42" x2="524.0" y2="326" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="524.0" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">$1.5/lb</text>
+<line x1="626.7" y1="42" x2="626.7" y2="326" stroke="#E2E8F0" stroke-width="1.0"/>
+<text x="626.7" y="342" text-anchor="middle" font-size="9.5" fill="#64748B">$2.0/lb</text>
+<text x="167" y="61.2" text-anchor="end" font-size="9.5" fill="#334155">Aluminum Cans</text>
+<rect x="216.1" y="47.0" width="2.1" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="53.4" width="10.3" height="5.4" fill="#B45309" rx="1"/>
+<rect x="209.9" y="59.8" width="6.2" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="197.6" y="66.1" width="18.5" height="5.4" fill="#0F172A" rx="1"/>
+<text x="231.3" y="61.2" font-size="8.5" fill="#64748B">max $0.05</text>
+<text x="167" y="96.7" text-anchor="end" font-size="9.5" fill="#334155">Corrugated Cardboard</text>
+<rect x="216.1" y="82.5" width="6.2" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="88.9" width="20.5" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="95.2" width="14.4" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="101.6" width="4.1" height="5.4" fill="#0F172A" rx="1"/>
+<text x="241.6" y="96.7" font-size="8.5" fill="#64748B">max $0.10</text>
+<text x="167" y="132.2" text-anchor="end" font-size="9.5" fill="#334155">Uncoated Molded Fiber</text>
+<rect x="216.1" y="118.0" width="4.1" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="124.4" width="71.9" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="130.8" width="88.3" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="137.1" width="88.3" height="5.4" fill="#0F172A" rx="1"/>
+<text x="309.3" y="132.2" font-size="8.5" fill="#64748B">max $0.43</text>
+<text x="167" y="167.7" text-anchor="end" font-size="9.5" fill="#334155">Clear PET Bottles (#1)</text>
+<rect x="216.1" y="153.5" width="84.2" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="159.9" width="37.0" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="166.2" width="57.5" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="172.6" width="39.0" height="5.4" fill="#0F172A" rx="1"/>
+<text x="305.2" y="167.7" font-size="8.5" fill="#64748B">max $0.41</text>
+<text x="167" y="203.2" text-anchor="end" font-size="9.5" fill="#334155">PE Flexible Film (#2/#4)</text>
+<rect x="216.1" y="189.0" width="108.8" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="195.4" width="127.3" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="201.8" width="59.5" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="208.1" width="24.6" height="5.4" fill="#0F172A" rx="1"/>
+<text x="348.4" y="203.2" font-size="8.5" fill="#64748B">max $0.62</text>
+<text x="167" y="238.7" text-anchor="end" font-size="9.5" fill="#334155">Multi-Layer Laminates</text>
+<rect x="216.1" y="224.5" width="110.9" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="230.9" width="160.1" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="237.2" width="199.1" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="243.6" width="115.0" height="5.4" fill="#0F172A" rx="1"/>
+<text x="420.2" y="238.7" font-size="8.5" fill="#64748B">max $0.97</text>
+<text x="167" y="274.2" text-anchor="end" font-size="9.5" fill="#334155">EPS Foam (#6)</text>
+<rect x="216.1" y="260.0" width="88.3" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="266.4" width="429.1" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="272.8" width="232.0" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="279.1" width="151.9" height="5.4" fill="#0F172A" rx="1"/>
+<text x="650.2" y="274.2" font-size="8.5" fill="#64748B">max $2.09</text>
+<text x="167" y="309.7" text-anchor="end" font-size="9.5" fill="#334155">Compostable PLA</text>
+<rect x="216.1" y="295.5" width="76.0" height="5.4" fill="#0F766E" rx="1"/>
+<rect x="216.1" y="301.9" width="55.4" height="5.4" fill="#B45309" rx="1"/>
+<rect x="216.1" y="308.2" width="166.3" height="5.4" fill="#94A3B8" rx="1"/>
+<rect x="216.1" y="314.6" width="90.3" height="5.4" fill="#0F172A" rx="1"/>
+<text x="387.4" y="309.7" font-size="8.5" fill="#64748B">max $0.81</text>
+<rect x="175" y="12" width="10" height="8" fill="#0F766E" rx="1"/>
+<text x="189" y="20" font-size="9.5" fill="#334155">CA 2027 All-In</text>
+<rect x="301" y="12" width="10" height="8" fill="#B45309" rx="1"/>
+<text x="315" y="20" font-size="9.5" fill="#334155">CO 2027 Final</text>
+<rect x="427" y="12" width="10" height="8" fill="#94A3B8" rx="1"/>
+<text x="441" y="20" font-size="9.5" fill="#334155">OR 2027 Base</text>
+<rect x="553" y="12" width="10" height="8" fill="#0F172A" rx="1"/>
+<text x="567" y="20" font-size="9.5" fill="#334155">OR 2027 Final</text>
+</svg>
+  <figcaption>Source: Verbatim line items parsed from CAA 2027 state PDF schedules (CA Prelim All-In, CO Final, OR Base Pre-Reserve, and OR Final Net of Reserves). Plastic-free fiber and metals sit at or below $0.10/lb (with OR negative credits), whereas plastic surcharges and recyclability maluses push films, laminates, EPS, and PLA up to $0.41-$2.09/lb.</figcaption>
+</figure>
+
+<h3>7.2 Polymer Pricing Relative to Scrap Markets and Bio-Polymer Distortions</h3>
+<p>Comparing verbatim CAA 2027 polymer rates against NREL bale midpoint values and pure WARM v16 manufacturing carbon values via Equation (5) demonstrates both EPR's market-clearing potential and a striking blind spot for bio-polymers (Table 6). In Colorado, fees on difficult polymers dramatically exceed secondary market values (17.09x scrap value on LDPE film, 104.72x on EPS foam) and exceed manufacturing carbon damages on EPS (6.40x). In Oregon Final, returning reserves pulls PE film to $0.12/lb (3.31x NREL midpoint, 0.51x carbon) and HDPE negative, yet compostable PLA faces $0.50/lb net of reserves ($0.89/lb base), equal to 1.56x to 2.78x manufacturing carbon damages and more than double PET ($0.19/lb). Across 19.94 million metric tonnes of disclosed corporate plastic in EMF 2026, bio-polymers represent only 118.7 MT (0.0006%), lack U.S. industrial sorting loops, and remain penalized across all active 2027 schedules, while polycoated paperboard (plastic-lined cartons) triggers California's plastic surcharge at $0.36/lb compared with $0.02/lb on uncoated molded fiber.</p>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 6. 2027 CAA Polymer Rates Relative to NREL Bale Values and 2025-USD Manufacturing Carbon Damages</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Polymer Reference Row</th>
+        <th class="num">NREL LF (kt)</th>
+        <th class="num">Scrap ($/MT)</th>
+        <th class="num">Mfg C ($/st)</th>
+        <th class="num">CA $/lb</th>
+        <th class="num">CA C-Mult</th>
+        <th class="num">CO $/lb</th>
+        <th class="num">CO Scrap-X</th>
+        <th class="num">CO C-Mult</th>
+        <th class="num">OR Fin</th>
+        <th class="num">OR Fin C-X</th>
+        <th class="num">OR Base</th>
+        <th class="num">OR Base C-X</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>PET</td>
+        <td class="num">4,554</td>
+        <td class="num">$294</td>
+        <td class="num">$568</td>
+        <td class="num">$0.41</td>
+        <td class="num">1.44x</td>
+        <td class="num">$0.18</td>
+        <td class="num">1.4x</td>
+        <td class="num ">0.63x</td>
+        <td class="num ">$0.19</td>
+        <td class="num">0.67x</td>
+        <td class="num">$0.28</td>
+        <td class="num ">0.99x</td>
+      </tr>
+      
+      <tr>
+        <td>HDPE</td>
+        <td class="num">6,448</td>
+        <td class="num">$416</td>
+        <td class="num">$371</td>
+        <td class="num">$0.39</td>
+        <td class="num">2.10x</td>
+        <td class="num">$0.22</td>
+        <td class="num">1.2x</td>
+        <td class="num ">1.19x</td>
+        <td class="num teal">-$0.04</td>
+        <td class="num">-0.22x</td>
+        <td class="num">$0.11</td>
+        <td class="num ">0.59x</td>
+      </tr>
+      
+      <tr>
+        <td>PVC</td>
+        <td class="num">614</td>
+        <td class="num">None</td>
+        <td class="num">None</td>
+        <td class="num">$0.55</td>
+        <td class="num">-</td>
+        <td class="num">$0.81</td>
+        <td class="num">-</td>
+        <td class="num ">-</td>
+        <td class="num ">$0.44</td>
+        <td class="num">-</td>
+        <td class="num">$0.81</td>
+        <td class="num ">-</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>LDPE / LLDPE Film</td>
+        <td class="num">13,290</td>
+        <td class="num">$80</td>
+        <td class="num">$469</td>
+        <td class="num">$0.53</td>
+        <td class="num">2.26x</td>
+        <td class="num">$0.62</td>
+        <td class="num">17.1x</td>
+        <td class="num amber">2.64x</td>
+        <td class="num ">$0.12</td>
+        <td class="num">0.51x</td>
+        <td class="num">$0.29</td>
+        <td class="num ">1.24x</td>
+      </tr>
+      
+      <tr>
+        <td>PP</td>
+        <td class="num">7,202</td>
+        <td class="num">$244</td>
+        <td class="num">$398</td>
+        <td class="num">$0.41</td>
+        <td class="num">2.06x</td>
+        <td class="num">$0.21</td>
+        <td class="num">1.9x</td>
+        <td class="num ">1.05x</td>
+        <td class="num ">$0.21</td>
+        <td class="num">1.05x</td>
+        <td class="num">$0.32</td>
+        <td class="num ">1.61x</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>PS / EPS</td>
+        <td class="num">2,815</td>
+        <td class="num">$44</td>
+        <td class="num">$653</td>
+        <td class="num">$0.43</td>
+        <td class="num">1.32x</td>
+        <td class="num">$2.09</td>
+        <td class="num">104.7x</td>
+        <td class="num amber">6.40x</td>
+        <td class="num ">$0.74</td>
+        <td class="num">2.27x</td>
+        <td class="num">$1.13</td>
+        <td class="num amber">3.46x</td>
+      </tr>
+      
+      <tr class="emph">
+        <td>Compostable PLA</td>
+        <td class="num">-</td>
+        <td class="num">None</td>
+        <td class="num">$641</td>
+        <td class="num">$0.45</td>
+        <td class="num">1.40x</td>
+        <td class="num">$0.27</td>
+        <td class="num">-</td>
+        <td class="num ">0.84x</td>
+        <td class="num ">$0.50</td>
+        <td class="num">1.56x</td>
+        <td class="num">$0.89</td>
+        <td class="num amber">2.78x</td>
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="table-note">Notes: Polymer rates map directly to verbatim CAA rows rather than broad bucket averages (e.g., OR Final PE Film = $0.12/lb vs. $0.56/lb for multi-layer laminates). Mfg C ($/st) equals WARM v16 |source_reduction| MTCO2e/st multiplied by $261.2/MT (2025 USD, 2.0% rate); WARM v16 omits PVC. PLA rates use the CAA Compostable bucket ($0.45 CA, $0.27 CO, $0.50 OR Final, $0.89 OR Base).</div>
+</div>
+
+<h3>7.3 Unit-Level Substitution Economics: Landed TCO and Nesting Freight Break-Even</h3>
+<p>Evaluating producer material switching requires incorporating Bill of Materials (BOM), freight cube density, warehousing, and statutory EPR inside a unified Landed TCO model at 1,000 units. Modeling three illustrative packaging transitions over a 600-mile truckload haul ($3.25/mile, 26 pallets/truckload) highlights the operational role of pallet nesting density. Replacing a rigid EPS insulated cold shipper (50 units/pallet, 0.38 kg, 0% PCR) with a nestable uncoated molded fiber shipper (220 units/pallet, 0.55 kg, 85% PCR) achieves origin cost savings (0-mile break-even) despite higher material BOM ($1.95 vs. $1.80) and mass, yielding net TCO savings of $1,478/1k units in California, $2,751/1k in Colorado, and $1,783/1k in Oregon while reducing CO<sub>2</sub>e by 68.2%. Swapping a flint glass bottle for an aluminum can similarly breaks even at origin ($208-$199/1k savings, -57.7% CO<sub>2</sub>e). Conversely, transitioning a dense 32 oz virgin PP container to an uncoated high-PCR molded fiber tub with a modest BOM premium and slight cube improvement breaks even immediately in California ($16.52/1k savings at 600 mi due to CA's plastic surcharge and $0.001/component fee) but requires longer hauls of 1461 mi in Colorado and 900 mi in Oregon to overcome unit BOM differentials.</p>
+
+<h2>8. Policy Recommendations, Supply-Chain Implications, and Limitations</h2>
+<p>The empirical evidence converges on a structural conclusion: U.S. packaging waste persists not from consumer apathy or technological impossibility, as 80.9% corrugated recovery already proves, but from asymmetric pricing across production, municipal sorting, and disposal.</p>
+
+<ul class="academic-list">
+  <li><strong>For Policymakers:</strong> First, pair universal 10-cent deposit return systems (78.5% ex-CT capture vs. 26% baseline) with packaging EPR rather than treating curbside recycling alone as sufficient, and harmonize deposits across adjacent states to eliminate cross-border arbitrage observed between New York and Connecticut. Second, channel EPR dues toward municipal sorting operations and closed-loop infrastructure (following Colorado's 92c/$1 and Oregon's 88c/$1 operational allocation rather than California's 59c regulatory split) while indexing modulation explicitly to WARM lifecycle carbon leverage so high-leverage aluminum (5.04x) receives priority over low-leverage glass (0.16x) and bio-polymer fee distortions are corrected. Third, keep legal producer compliance liability on brand owners rather than upstream converters, and mandate CPI-adjusted reporting alongside absolute virgin resin tonnages.</li>
+  <li><strong>For Corporate Supply Chains and Investors:</strong> First, treat 2027 EPR exposure as a balance-sheet design problem centered on resin and format selection: high-film retailers face a 3.4x per-pound penalty over clear-PET beverage bottlers in Colorado, while California's flat surcharge + component fee penalizes lightweight plastic-lined composites ($0.36/lb) and sachets (+$0.091/lb component adder at 5 g). Second, prioritize uncoated mono-material repulpable fiber, aluminum, and clear PET/HDPE with verified nesting cube efficiency rather than unrecyclable bio-polymers or fiber-plastic laminates. Third, transition MRF relationships from volatile spot-scrap revenue sharing to producer-funded fee-for-service sorting contracts.</li>
+  <li><strong>For Consumers and Municipal Programs:</strong> First, consumer recycling compliance follows financial incentives rather than moral suasion: 76% of household recyclables miss the bin under uncompensated curbside collection. Second, prioritizing recovery of aluminum cans (5.04x WARM carbon leverage per ton) and clean corrugated cardboard (80.9% recovery loop) yields orders-of-magnitude greater climate abatement than lightweight low-value films. Third, keeping plastic film and bags out of single-stream curbside bins directly prevents the 23.3% MRF contamination tax observed in 2025-Q4.</li>
+</ul>
+
+<div class="table-wrap">
+  <div class="table-caption">Table 7. Explicit Identification Boundaries, Caveats, and Methodological Scope</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%">Analytical Dimension</th>
+        <th style="width:72%">Boundary, Caveat, and Non-Extrapolation Guardrail</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Municipal vs. SEC Boundary</strong></td>
+        <td>EPA GHGRP covers all 1,333 U.S. MSW landfills (public and private); Big-3 SEC EBIT ($9.32B) represents only WM, RSG, and WCN and is contextual rather than an exact matched firm denominator.</td>
+      </tr>
+      <tr>
+        <td><strong>State Rate Extrapolation</strong></td>
+        <td>ME, MN, and MD have not published per-pound schedules; ME is omitted due to stalled RFP. All statutory rates derive strictly from published CA, CO, OR, and WA 2027 documents.</td>
+      </tr>
+      <tr>
+        <td><strong>NERC Sparse Sample</strong></td>
+        <td>NERC reports 12 available Northeast MRF quarters (2023 omitted rather than interpolated); correlations report exact two-tailed p-values alongside quarterly first differences to guard against trend confounding.</td>
+      </tr>
+      <tr>
+        <td><strong>CT Before/After Deposit Caveat</strong></td>
+        <td>Connecticut's 44%-to-92% jump reflects a single-state pre/post comparison contaminated by 5c-to-10c NY cross-border arbitrage rather than a causal Difference-in-Differences estimate.</td>
+      </tr>
+      <tr>
+        <td><strong>Global Footprint Share</strong></td>
+        <td>EMF discloses global corporate plastic mass; U.S. EPR modeling assumes an explicit user-editable U.S./covered share (active 7-state EPR population = 20.9% of U.S.; brand geographic shares vary).</td>
+      </tr>
+      <tr>
+        <td><strong>WARM v16 Domain Limits</strong></td>
+        <td>WARM v16 reflects U.S. national grid assumptions, assigns zero landfilling methane decay to inert fossil polymers, lacks PVC factors, and is applied on a pure source-reduction basis for polymer carbon comparisons.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>References</h2>
+<div class="refs">
+  <p>Bureau of Labor Statistics (BLS). 2026. <em>Producer Price Index and Consumer Price Index Public API v1 (Series WPU066, WPU0912, WPU091503, WPU0561, CUUR0000SA0, CUUR0000SAF11, 2006-2025)</em>. U.S. Department of Labor. https://www.bls.gov/data/</p>
+  <p>Circular Action Alliance (CAA). 2026a. <em>California SB 54 Preliminary 2027 Producer Fee Schedule</em>. Circular Action Alliance. https://circularactionalliance.org/ca-2027-producer-fees/</p>
+  <p>Circular Action Alliance (CAA). 2026b. <em>Colorado HB 22-1355 Final 2027 Producer Dues Schedule</em>. Circular Action Alliance. https://circularactionalliance.org/co-2027-producer-dues/</p>
+  <p>Circular Action Alliance (CAA). 2026c. <em>Oregon SB 582 Final 2027 Producer Fee Schedule (Base and Net of Reserves)</em>. Circular Action Alliance. https://circularactionalliance.org/or-2027-producer-fees/</p>
+  <p>Circular Action Alliance (CAA). 2026d. <em>Washington SB 5284 Early 2027 Producer Fee Schedule</em>. Circular Action Alliance. https://circularactionalliance.org/wa-2027-early-fees/</p>
+  <p>Container Recycling Institute (CRI). 2025. <em>Bottle Bill Resource Guide: State Beverage Container Redemption Audits (2023-2025)</em>. https://www.container-recycling.org/</p>
+  <p>Ellen MacArthur Foundation (EMF). 2026. <em>The Global Commitment 2026 Progress Report Data Sheet</em>. https://gc-data.emf.org/</p>
+  <p>Environmental Research &amp; Education Foundation (EREF). 2024. <em>Analysis of MSW Landfill Tipping Fees (2018-2024)</em>. https://erefdn.org/analyzing-msw-landfill-tipping-fees/</p>
+  <p>Kronmal, Richard A. 1993. "Spurious Correlation and the Fallacy of the Ratio Standard Revisited." <em>Journal of the Royal Statistical Society Series A</em> 156 (3): 379-392.</p>
+  <p>Milbrandt, Anelia, Kamyria Coney, Alex Badgett, and Gregg T. Beckham. 2022. "Quantification and Evaluation of Plastic Waste in the United States." <em>Resources, Conservation and Recycling</em> 183: 106363.</p>
+  <p>Northeast Recycling Council (NERC). 2020-2025. <em>Blended Value of a Ton of Recyclables Reports (Quarterly Series)</em>. https://nerc.org/news-and-updates/press-releases</p>
+  <p>Our World in Data (OWID). 2025. <em>CO2 and Greenhouse Gas Emissions Dataset (Territorial and Consumption-Based CO2, 1960-2024)</em>. https://ourworldindata.org/co2-emissions</p>
+  <p>The Recycling Partnership (TRP). 2024. <em>State of Recycling: Present and Future of Residential Recycling in the U.S.</em> https://recyclingpartnership.org/residential-recycling-report/</p>
+  <p>U.S. Census Bureau. 2025. <em>Annual Estimates of the Resident Population for the United States and States (NST-EST2024-ALLDATA)</em>.</p>
+  <p>U.S. Environmental Protection Agency (EPA). 2020. <em>Advancing Sustainable Materials Management: 2018 Fact Sheet and Containers and Packaging Data Tables (1960-2018)</em>. Washington, D.C.</p>
+  <p>U.S. Environmental Protection Agency (EPA). 2023a. <em>Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances</em>. Washington, D.C. https://www.epa.gov/environmental-economics/scghg</p>
+  <p>U.S. Environmental Protection Agency (EPA). 2023b. <em>Waste Reduction Model (WARM) Version 16 Emission Factors and Documentation</em>. Washington, D.C.</p>
+  <p>U.S. Environmental Protection Agency (EPA). 2024. <em>Greenhouse Gas Reporting Program (GHGRP) Envirofacts Facility and Sector Emissions API (2019-2023)</em>. https://data.epa.gov/efservice/</p>
+  <p>U.S. Securities and Exchange Commission (SEC). 2026. <em>EDGAR XBRL CompanyFacts Financial Statements API (Forms 10-K and 20-F)</em>. https://data.sec.gov/api/xbrl/companyfacts/</p>
+  <p>World Bank. 2025. <em>World Development Indicators API (Constant 2015 USD GDP, Household Consumption, Population, 1960-2025)</em>. https://data.worldbank.org/</p>
+</div>
+
+</body>
+</html>
