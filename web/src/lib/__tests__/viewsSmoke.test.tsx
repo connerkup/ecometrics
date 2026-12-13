@@ -3,9 +3,20 @@ import fs from "fs";
 import path from "path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { EprConfig, EsgRow, FinanceRow, SupplyChainRow } from "@/lib/types";
+import type {
+  EmfDataset,
+  EpaDataset,
+  ResinEprRatesConfig,
+  SecDataset,
+  SourcesCatalog,
+} from "@/lib/realTypes";
+import type { EprConfig } from "@/lib/types";
+import { ConvertersView } from "@/views/ConvertersView";
+import { CpgEprView } from "@/views/CpgEprView";
+import { FacilitiesView } from "@/views/FacilitiesView";
 import { OverviewView } from "@/views/OverviewView";
-import { SwapTcoTab } from "@/views/epr/SwapTcoTab";
+import { SourcesView } from "@/views/SourcesView";
+import { TcoBomView } from "@/views/TcoBomView";
 
 vi.mock("@/components/charts/EChart", () => ({
   EChart: ({ ariaLabel }: { ariaLabel?: string }) => (
@@ -23,41 +34,64 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 
 const dataDir = path.resolve(__dirname, "../../../public/data");
 
-function loadJson<T>(filename: string): T {
-  return JSON.parse(fs.readFileSync(path.join(dataDir, filename), "utf-8")) as T;
+function loadJson<T>(relPath: string): T {
+  return JSON.parse(fs.readFileSync(path.join(dataDir, relPath), "utf-8")) as T;
 }
 
-describe("Core views smoke render", () => {
-  const finance = loadJson<FinanceRow[]>("finance.json");
-  const esg = loadJson<EsgRow[]>("esg.json");
-  const supplyChain = loadJson<SupplyChainRow[]>("supply_chain.json");
+describe("Real-data views smoke render", () => {
+  const emf = loadJson<EmfDataset>("real/emf_cpg.json");
+  const sec = loadJson<SecDataset>("real/sec_financials.json");
+  const epa = loadJson<EpaDataset>("real/epa_facilities.json");
+  const resinRates = loadJson<ResinEprRatesConfig>("real/resin_epr_rates.json");
+  const catalog = loadJson<SourcesCatalog>("real/sources_catalog.json");
   const eprConfig = loadJson<EprConfig>("epr_config.json");
 
-  it("renders unified OverviewView with MetricStrip, charts, and product summary table", () => {
+  it("renders OverviewView with real EMF, SEC, and EPA coverage", () => {
     render(
       <OverviewView
-        finance={finance}
-        esg={esg}
-        supplyChain={supplyChain}
-        eprConfig={eprConfig}
+        emf={emf}
+        sec={sec}
+        epa={epa}
+        resinRates={resinRates}
+        catalog={catalog}
         onNavigate={() => {}}
       />
     );
-
     expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
-    expect(screen.getByText("Statutory EPR Exposure")).toBeTruthy();
-    expect(screen.getByText("Product Line Summary")).toBeTruthy();
+    expect(screen.getByText("Disclosed Plastic (EMF)")).toBeTruthy();
+    expect(screen.getByText("US Facility Fossil CO2e")).toBeTruthy();
+    expect(screen.getByText("Real Dataset Coverage")).toBeTruthy();
   });
 
-  it("renders SwapTcoTab collapsed by default and toggles progressive specs panel", () => {
-    render(<SwapTcoTab eprConfig={eprConfig} />);
+  it("renders CpgEprView with matched SEC CPGs and 17-resin benchmark", () => {
+    render(<CpgEprView emf={emf} sec={sec} resinRates={resinRates} />);
+    expect(screen.getByRole("heading", { name: "CPG EPR Benchmark" })).toBeTruthy();
+    expect(screen.getAllByText("The Coca-Cola Company").length).toBeGreaterThan(0);
+  });
 
+  it("renders ConvertersView with SEC 10-K peer financials", () => {
+    render(<ConvertersView sec={sec} />);
+    expect(screen.getByRole("heading", { name: "Packaging Converters" })).toBeTruthy();
+    expect(screen.getByText("Amcor plc")).toBeTruthy();
+  });
+
+  it("renders FacilitiesView with EPA GHGRP fossil vs biogenic split", () => {
+    render(<FacilitiesView epa={epa} />);
+    expect(screen.getByRole("heading", { name: "US Facilities (EPA GHGRP)" })).toBeTruthy();
+    expect(screen.getByText("EPA GHGRP Facility Registry")).toBeTruthy();
+  });
+
+  it("renders TcoBomView collapsed by default and toggles Swap specs", () => {
+    render(<TcoBomView eprConfig={eprConfig} activeTab="swap" onTabChange={() => {}} />);
+    expect(screen.getByRole("heading", { name: "TCO & Custom BOM" })).toBeTruthy();
     expect(screen.queryByText("Incumbent Format")).toBeNull();
-    expect(screen.getByText("Landed TCO Cost Stack ($ per 1,000 Units)")).toBeTruthy();
-
     fireEvent.click(screen.getByRole("button", { name: "Edit Specs" }));
     expect(screen.getByText("Incumbent Format")).toBeTruthy();
-    expect(screen.getByText("Alternative Format")).toBeTruthy();
-    expect(screen.getByText("Lane & Demand")).toBeTruthy();
+  });
+
+  it("renders SourcesView with methodology boundary and DuckDB schema explorer", () => {
+    render(<SourcesView catalog={catalog} resinRates={resinRates} />);
+    expect(screen.getByRole("heading", { name: "Data & Sources" })).toBeTruthy();
+    expect(screen.getByText("Audited vs. Modeled Boundary")).toBeTruthy();
   });
 });

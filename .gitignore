@@ -209,7 +209,7 @@ credentials.json
 *.model
 
 # Large data files (keep small sample data)
-data/raw/large_*.csv
+data/raw/
 data/processed/large_*.csv
 data/*.duckdb
 
@@ -237,5 +237,7 @@ web/dist/
 !web/tsconfig.app.json
 !web/tsconfig.node.json
 !web/public/data/*.json
+!web/public/data/real/
+!web/public/data/real/*.json
 !web/src/lib/
 !web/src/lib/**

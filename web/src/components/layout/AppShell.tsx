@@ -1,28 +1,24 @@
 import { useState, type ReactNode } from "react";
 import {
   BarChart3,
+  Building2,
   Database,
-  DollarSign,
   ExternalLink,
-  Leaf,
+  Factory,
   Menu,
   Scale,
-  TrendingUp,
-  Truck,
-  Users,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type ViewId =
   | "overview"
-  | "epr"
-  | "esg"
-  | "finance"
-  | "supply-chain"
-  | "customers"
-  | "forecasting"
-  | "data-browser";
+  | "cpg-epr"
+  | "converters"
+  | "facilities"
+  | "tco-bom"
+  | "sources";
 
 export interface NavItem {
   id: ViewId;
@@ -33,13 +29,11 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: "overview", label: "Overview", group: "primary", icon: BarChart3 },
-  { id: "epr", label: "EPR & TCO", group: "primary", icon: Scale },
-  { id: "esg", label: "ESG & Materials", group: "primary", icon: Leaf },
-  { id: "finance", label: "Financials", group: "primary", icon: DollarSign },
-  { id: "supply-chain", label: "Supply Chain", group: "primary", icon: Truck },
-  { id: "customers", label: "Customers", group: "primary", icon: Users },
-  { id: "forecasting", label: "Forecasting", group: "secondary", icon: TrendingUp },
-  { id: "data-browser", label: "Data Catalog", group: "secondary", icon: Database },
+  { id: "cpg-epr", label: "CPG EPR Benchmark", group: "primary", icon: Scale },
+  { id: "converters", label: "Packaging Converters", group: "primary", icon: Building2 },
+  { id: "facilities", label: "US Facilities", group: "primary", icon: Factory },
+  { id: "tco-bom", label: "TCO & Custom BOM", group: "secondary", icon: SlidersHorizontal },
+  { id: "sources", label: "Data & Sources", group: "secondary", icon: Database },
 ];
 
 interface AppShellProps {
@@ -102,7 +96,7 @@ export function AppShell({ activeView, onSelectView, children }: AppShellProps) 
         </div>
         <div className="flex-1 overflow-y-auto">{renderNav()}</div>
         <div className="border-t border-slate-200 px-4 py-3 flex items-center justify-between text-[11px] text-slate-500">
-          <span>PackagingCo</span>
+          <span>Public Filings · EPA · EMF</span>
           <a
             href="https://github.com/connerkup/ecometrics"
             target="_blank"

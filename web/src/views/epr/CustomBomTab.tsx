@@ -55,10 +55,14 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
   const stateChartOption = useMemo(
     () => ({
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      grid: { left: 102, right: 64, top: 16, bottom: 24 },
+      grid: { left: 12, right: 56, top: 16, bottom: 24, containLabel: true },
       xAxis: {
         type: "value",
-        axisLabel: { formatter: (val: number) => `$${(val / 1000).toFixed(0)}K` },
+        splitNumber: 4,
+        axisLabel: {
+          hideOverlap: true,
+          formatter: (val: number) => (val === 0 ? "$0" : `$${(val / 1000).toFixed(0)}K`),
+        },
       },
       yAxis: {
         type: "category",

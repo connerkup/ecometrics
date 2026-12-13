@@ -1,42 +1,43 @@
-# EcoMetrics - Packaging ESG, Financial Intelligence & EPR Simulator
+# EcoMetrics - Packaging ESG, Financial Benchmarking & US EPR Simulator
 
 [![CI](https://github.com/connerkup/ecometrics/actions/workflows/ci.yml/badge.svg)](https://github.com/connerkup/ecometrics/actions/workflows/ci.yml)
 
-Integrated business intelligence and statutory Extended Producer Responsibility (EPR) economics platform combining dbt, DuckDB, Python, React, shadcn/ui, and Apache ECharts.
+Public-data packaging sustainability, financial benchmarking, and statutory Extended Producer Responsibility (EPR) economics platform combining real Ellen MacArthur Foundation disclosures, SEC EDGAR 10-K/20-F XBRL filings, US EPA GHGRP facility data, DuckDB, Python, React, and Apache ECharts.
 
-- **Primary Web App (Cloudflare Pages):** [https://ecometrics.connerkupferberg.com](https://ecometrics.connerkupferberg.com)
+- **Live Web App (Cloudflare Pages):** [https://ecometrics.connerkupferberg.com](https://ecometrics.connerkupferberg.com)
 - **Quickstart:** [QUICKSTART.md](./QUICKSTART.md)
-- **Legacy Streamlit Mirror:** `ecometrics/Home.py` ([https://ecometrics.streamlit.app](https://ecometrics.streamlit.app))
+- **Legacy Synthetic Streamlit App:** `ecometrics/Home.py` (`ecometrics/portfolio.duckdb` + `scripts/export_web_data.py` preserved for backward compatibility)
 
-## Data & Model Scope
+## Real Public Data Pipeline (`scripts/fetch_real_data.py`)
 
-- **Operations dataset:** `PackagingCo` in `ecometrics/portfolio.duckdb` is a synthetic multi-plant packaging warehouse built through dbt staging, fact, and mart models (`73,000` synthetic sales rows and `36,500` production batch rows across 5 product lines) and exported via `scripts/export_web_data.py` into compact static JSON files (`web/public/data/`).
-- **Statutory EPR & landed-TCO engine:** `src/packagingco_insights/analysis/epr_economics.py` (parity-tested against `web/src/lib/eprEconomics.ts`) pairs the synthetic operations warehouse with public CAA Oregon 2026, CAA Colorado 2026, and modeled California SB 54 reference fee schedules (all rates editable in-app) plus generic packaging swap archetypes and a browser-local SKU BOM CSV analyzer. Zero proprietary or confidential company pricing data is included.
+Running `python scripts/fetch_real_data.py` ingests verifiable public sources into DuckDB (`data/ecometrics_real.duckdb`) and compact static JSON bundles (`web/public/data/real/`):
+
+- **Ellen MacArthur Foundation Global Commitment 2026 (`emf_cpg.json`):** `2018-2025` plastic packaging tonnage, post-consumer recycled (PCR) %, design-for-recycling (D4R) %, and 17-resin portfolio mix mapped into 6 statutory EPR plastic tiers across 72 disclosing brand owners, retailers, and packaging producers.
+- **SEC EDGAR CompanyFacts XBRL (`sec_financials.json`):** `2019-2025` annual USD 10-K / 20-F revenue, COGS, operating income (or GAAP EBIT fallback), and net income across 12 public packaging converters (`AMCR`, `BALL`, `GPK`, `PKG`, `IP`, `CCK`, `SW`, `SON`, `OI`, `SLGN`, `GEF`, `ATR`) and 10 public EMF-disclosing CPG/retail issuers (`KO`, `PEP`, `CL`, `MDLZ`, `KDP`, `SBUX`, `TGT`, `WMT`, `MKC`, `COTY`).
+- **US EPA GHGRP Envirofacts (`epa_facilities.json`):** `2019-2023` direct Scope 1 GHG emissions across 376 US paperboard, paper, glass container, aluminum sheet/foil, plastics packaging/foam, and resin facilities, separating Fossil Scope 1 CO2e from Biogenic `BIOCO2`.
+- **Statutory US EPR & Landed-TCO Engine (`resin_epr_rates.json`, `src/packagingco_insights/analysis/real_benchmarks.py`, `epr_economics.py`):** Models CAA Oregon 2026, CAA Colorado 2026, modeled California SB 54, and 3-state blended dues alongside packaging swap freight break-even analysis and browser-local custom BOM CSV uploads.
 
 ## Web Views & Modules
 
 | View / Module | Location | What It Does |
 |---|---|---|
-| Statutory EPR & Landed-TCO Simulator | `web/src/views/EprTcoView.tsx` | Portfolio EPR exposure, editable `$/lb` schedules, Logistics Radius crossover, 2D Distance x BOM heatmap, Migration EBITDA bridge, and browser-local CSV BOM upload |
-| Executive Overview | `web/src/views/OverviewView.tsx` | Revenue vs CO2e monthly trajectory, margin vs PCR scatter, and product line scorecard |
-| ESG & Material Flow | `web/src/views/EsgView.tsx` | Facility emissions, PCR vs virgin material balances, water recycling, and sustainability scores |
-| Financial Performance | `web/src/views/FinanceView.tsx` | Monthly revenue/margin trends, regional revenue distribution, and P&L breakdown |
-| Supply Chain & Quality | `web/src/views/SupplyChainView.tsx` | Supplier on-time delivery, defect rates, variance, and ESG ratings |
-| Customer Segments | `web/src/views/CustomerView.tsx` | Segment/tier contribution, net margins, and sustainable SKU mix |
-| Time-Series Forecasting | `web/src/views/ForecastingView.tsx` | Client-side Holt Exponential Smoothing, OLS Trend + 12m Seasonality, and Moving Average with 90% confidence bands |
-| dbt / DuckDB Catalog | `web/src/views/DataBrowserView.tsx` | Schema, column null-rate, and sample-row explorer across all 15 warehouse tables |
-| Python Core Library | `src/packagingco_insights/` | Single-source Python analytics, `epr_economics.py`, and JSON exporter `scripts/export_web_data.py` |
+| Overview | `web/src/views/OverviewView.tsx` | Unified EMF plastic, CPG EPR pressure, converter margins, and EPA facility snapshot |
+| CPG EPR Benchmark | `web/src/views/CpgEprView.tsx` | 17-resin tier EPR fee simulator, covered-share sensitivity, and `2018-2025` trajectory explorer |
+| Packaging Converters | `web/src/views/ConvertersView.tsx` | Audited SEC 10-K / 20-F peer financials (`2019-2025`) by primary packaging substrate |
+| US Facilities | `web/src/views/FacilitiesView.tsx` | Real EPA GHGRP US plant emissions (`2019-2023`) with Fossil vs. Biogenic CO2 separation |
+| TCO & Custom BOM | `web/src/views/TcoBomView.tsx` | Material swap freight-radius break-even TCO model and browser-local SKU BOM CSV calculator |
+| Data & Sources | `web/src/views/SourcesView.tsx` | Source citations, audited vs. modeled methodology notes, and DuckDB schema explorer |
 
 ## Architecture
 
 | Directory | Role |
 |---|---|
-| `web/` | 100% client-side Vite + React + TypeScript + Tailwind v4 + shadcn/ui + Apache ECharts application + Vitest parity tests |
-| `dbt/` | dbt SQL models (`finance`, `sustainability`, `supply_chain`), seeds, macros, and integrity tests targeting DuckDB |
-| `src/packagingco_insights/` | Installable Python analytics package and golden-reference EPR/TCO math |
-| `scripts/` | `export_web_data.py` static warehouse/parity exporter and environment helpers |
-| `tests/` | Automated Python `pytest` unit, DuckDB integration, and exporter checks |
-| `.github/workflows/ci.yml` | Dual-job CI running Python 3.11/3.12 `pytest` + Node 22 `tsc` / `vitest` / `vite build` |
+| `web/` | 100% client-side Vite + React + TypeScript + Tailwind v4 + shadcn/ui + Apache ECharts app + Vitest tests |
+| `src/packagingco_insights/` | Python analytics library (`real_benchmarks.py`, `epr_economics.py`) |
+| `scripts/` | `fetch_real_data.py` public-data pipeline and legacy `export_web_data.py` |
+| `tests/` | Automated Python `pytest` checks covering real datasets, EPR parity, and legacy dbt marts |
+| `dbt/` & `ecometrics/` | Preserved synthetic `PackagingCo` dbt warehouse and Streamlit Cloud app |
+| `.github/workflows/ci.yml` | Dual-job CI running Python 3.11/3.12 `pytest` and Node 22 `typecheck` / `vitest` / `vite build` |
 
 ## Local Development
 
@@ -50,12 +51,12 @@ Integrated business intelligence and statutory Extended Producer Responsibility 
    npm run dev
    ```
 
-2. **Python warehouse, exporter, and pytest suite (repo root):**
+2. **Refresh real public datasets & run Python tests (repo root):**
 
    ```bash
    pip install --no-deps -e .
    pytest -v
-   python scripts/export_web_data.py
+   python scripts/fetch_real_data.py --refresh-emf
    ```
 
 ## License

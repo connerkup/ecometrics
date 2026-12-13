@@ -13,171 +13,151 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { calculatePortfolioEprExposure } from "@/lib/eprEconomics";
 import { formatCompactCurrency, formatCompactNumber, formatPct } from "@/lib/format";
-import type { EprConfig, EsgRow, FinanceRow, SupplyChainRow } from "@/lib/types";
-import type { EprTabId } from "@/views/EprTcoView";
+import { calculateCpgEprExposure } from "@/lib/realBenchmarks";
+import type {
+  EmfDataset,
+  EpaDataset,
+  ResinEprRatesConfig,
+  SecDataset,
+  SourcesCatalog,
+} from "@/lib/realTypes";
+import type { TcoTabId } from "@/views/TcoBomView";
 
 interface OverviewViewProps {
-  finance: FinanceRow[];
-  esg: EsgRow[];
-  supplyChain: SupplyChainRow[];
-  eprConfig: EprConfig;
-  onNavigate: (view: ViewId, eprTab?: EprTabId) => void;
+  emf: EmfDataset;
+  sec: SecDataset;
+  epa: EpaDataset;
+  resinRates: ResinEprRatesConfig;
+  catalog: SourcesCatalog;
+  onNavigate: (view: ViewId, tcoTab?: TcoTabId) => void;
 }
 
-const SHORT_NAMES: Record<string, string> = {
-  "Plastic Containers": "Plastics",
-  "Glass Bottles": "Glass",
-  "Aluminum Cans": "Aluminum",
-  "Paper Packaging": "Paper",
-  "Biodegradable Packaging": "Biodeg.",
-};
-
 export function OverviewView({
-  finance,
-  esg,
-  supplyChain,
-  eprConfig,
+  emf,
+  sec,
+  epa,
+  resinRates,
+  catalog,
   onNavigate,
 }: OverviewViewProps) {
   const [jurisdiction, setJurisdiction] = useState("oregon_2026");
-  const schedule = eprConfig.schedules[jurisdiction] ?? Object.values(eprConfig.schedules)[0];
+  const schedule = resinRates.schedules[jurisdiction] ?? Object.values(resinRates.schedules)[0];
 
-  const exposure = useMemo(
-    () => calculatePortfolioEprExposure(finance, esg, eprConfig, jurisdiction, true, undefined, 1.0),
-    [finance, esg, eprConfig, jurisdiction]
+  const cpgExposure = useMemo(
+    () =>
+      calculateCpgEprExposure(
+        emf.companies,
+        sec.companies,
+        resinRates,
+        jurisdiction,
+        30,
+        true,
+        true
+      ),
+    [emf.companies, sec.companies, resinRates, jurisdiction]
   );
 
   const summary = useMemo(() => {
-    const rev = exposure.reduce((s, r) => s + r.total_revenue, 0);
-    const preProfit = exposure.reduce((s, r) => s + r.total_profit_margin, 0);
-    const eprFee = exposure.reduce((s, r) => s + r.net_epr_fee_usd, 0);
-    const postProfit = exposure.reduce((s, r) => s + r.post_epr_profit_usd, 0);
-    const preMarginPct = rev > 0 ? (preProfit / rev) * 100 : 0;
-    const postMarginPct = rev > 0 ? (postProfit / rev) * 100 : 0;
-    const eprBps = rev > 0 ? (eprFee / rev) * 10000 : 0;
-    const emissions = esg.reduce((s, r) => s + r.total_emissions_kg_co2, 0);
-    const avgPcr =
-      esg.length > 0 ? esg.reduce((s, r) => s + r.avg_recycled_material_pct, 0) / esg.length : 0;
-    const onTimePct =
-      supplyChain.length > 0
-        ? (supplyChain.filter((r) => r.on_time_delivery).length / supplyChain.length) * 100
-        : 0;
-    const topRisk = [...exposure].sort(
-      (a, b) => b.margin_compression_bps - a.margin_compression_bps
-    )[0];
+    const totalEmfMt = emf.companies.reduce((a, c) => a + (c.latest_weight_mt || 0), 0);
+    const secCpgRows = cpgExposure.filter(
+      (r) => r.sec_cohort === "cpg" && r.operating_income_usd && r.operating_income_usd > 0
+    );
+    const secCpgFee = secCpgRows.reduce((a, r) => a + r.modeled_epr_fee_usd, 0);
+
+    const converters = sec.companies.filter((c) => c.cohort === "converter");
+    const convLatest = converters
+      .map((c) => c.annuals[c.annuals.length - 1])
+      .filter((a) => Boolean(a));
+    const convRev = convLatest.reduce((a, aRow) => a + (aRow.revenue_usd ?? 0), 0);
+    const convMargins = convLatest
+      .map((aRow) => aRow.operating_margin_pct)
+      .filter((m): m is number => m !== null)
+      .sort((a, b) => a - b);
+    const medianMargin =
+      convMargins.length > 0 ? convMargins[Math.floor(convMargins.length / 2)] : 0;
+
+    const epaFossilMt = epa.facilities.reduce((a, f) => a + f.fossil_co2e_mt, 0);
 
     return {
-      rev,
-      preMarginPct,
-      postMarginPct,
-      eprFee,
-      eprBps,
-      emissions,
-      avgPcr,
-      onTimePct,
-      topRisk,
+      totalEmfMt,
+      secCpgFee,
+      secCpgCount: secCpgRows.length,
+      convRev,
+      convCount: converters.length,
+      medianMargin,
+      epaFossilMt,
+      secCpgRows,
+      converters,
     };
-  }, [exposure, esg, supplyChain]);
+  }, [emf.companies, cpgExposure, sec.companies, epa.facilities]);
 
-  const marginBarOption = useMemo(() => {
-    const ordered = [...exposure].sort(
-      (a, b) => b.margin_compression_bps - a.margin_compression_bps
-    );
+  const cpgOpIncomeOption = useMemo(() => {
+    const shortCompany = (name: string) => {
+      const cleaned = name.replace(/^The\s+/i, "").split(/[\s,]+/)[0];
+      return cleaned.split("-")[0];
+    };
+    const top = [...summary.secCpgRows]
+      .filter((r) => r.epr_pct_of_op_income !== null)
+      .sort((a, b) => (b.epr_pct_of_op_income ?? 0) - (a.epr_pct_of_op_income ?? 0))
+      .slice(0, 8);
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 78, right: 20, top: 40, bottom: 26 },
+      grid: { left: 12, right: 24, top: 14, bottom: 26, containLabel: true },
       xAxis: { type: "value", axisLabel: { formatter: "{value}%" } },
       yAxis: {
         type: "category",
         inverse: true,
-        data: ordered.map((r) => SHORT_NAMES[r.product_line] ?? r.product_line),
+        data: top.map((r) => (r.ticker ? `${r.ticker} · ${shortCompany(r.company_name)}` : r.company_name)),
         axisLabel: { fontSize: 11 },
       },
       series: [
         {
-          name: "Pre-EPR Margin %",
+          name: "Modeled EPR % of Op. Income",
           type: "bar",
-          data: ordered.map((r) => Number(r.pre_epr_margin_pct.toFixed(2))),
-          itemStyle: { color: "#CBD5E1", borderRadius: [0, 2, 2, 0] },
-        },
-        {
-          name: "Post-EPR Margin %",
-          type: "bar",
-          data: ordered.map((r) => Number(r.post_epr_margin_pct.toFixed(2))),
+          data: top.map((r) => r.epr_pct_of_op_income ?? 0),
           itemStyle: { color: "#0F766E", borderRadius: [0, 2, 2, 0] },
         },
       ],
     };
-  }, [exposure]);
+  }, [summary.secCpgRows]);
 
-  const monthlyTrendOption = useMemo(() => {
-    const map = new Map<string, { rev: number; co2: number }>();
-    for (const r of finance) {
-      const m = r.date.slice(0, 7);
-      const cur = map.get(m) ?? { rev: 0, co2: 0 };
-      cur.rev += r.total_revenue;
-      map.set(m, cur);
-    }
-    for (const r of esg) {
-      const m = r.date.slice(0, 7);
-      const cur = map.get(m) ?? { rev: 0, co2: 0 };
-      cur.co2 += r.total_emissions_kg_co2;
-      map.set(m, cur);
-    }
-    const months = Array.from(map.keys()).sort();
+  const converterMarginOption = useMemo(() => {
+    const rows = summary.converters
+      .map((c) => {
+        const lat = c.annuals[c.annuals.length - 1];
+        return {
+          label: `${c.ticker} (${c.substrate.split(" ")[0]})`,
+          margin: lat?.operating_margin_pct ?? 0,
+        };
+      })
+      .sort((a, b) => b.margin - a.margin);
+
     return {
-      tooltip: { trigger: "axis" },
-      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 56, right: 56, top: 44, bottom: 26 },
-      xAxis: { type: "category", data: months },
-      yAxis: [
-        {
-          type: "value",
-          name: "Revenue",
-          nameGap: 12,
-          nameTextStyle: { fontSize: 11 },
-          axisLabel: { formatter: (v: number) => `$${(v / 1e6).toFixed(1)}M` },
-        },
-        {
-          type: "value",
-          name: "t CO2e",
-          nameGap: 12,
-          nameTextStyle: { fontSize: 11 },
-          axisLabel: { formatter: (v: number) => `${v.toFixed(0)}t` },
-        },
-      ],
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+      grid: { left: 12, right: 24, top: 14, bottom: 26, containLabel: true },
+      xAxis: { type: "value", axisLabel: { formatter: "{value}%" } },
+      yAxis: {
+        type: "category",
+        inverse: true,
+        data: rows.map((r) => r.label),
+        axisLabel: { fontSize: 11 },
+      },
       series: [
         {
-          name: "Revenue ($)",
+          name: "FY2025 Operating Margin %",
           type: "bar",
-          data: months.map((m) => Math.round(map.get(m)?.rev ?? 0)),
-          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
-        },
-        {
-          name: "Emissions (t CO2e)",
-          type: "line",
-          yAxisIndex: 1,
-          data: months.map((m) => Number(((map.get(m)?.co2 ?? 0) / 1000).toFixed(1))),
-          itemStyle: { color: "#0F766E" },
-          lineStyle: { width: 2 },
+          data: rows.map((r) => ({
+            value: Number(r.margin.toFixed(2)),
+            itemStyle: {
+              color: r.margin >= 0 ? "#334155" : "#DC2626",
+              borderRadius: [0, 2, 2, 0],
+            },
+          })),
         },
       ],
     };
-  }, [finance, esg]);
-
-  const pcrByLine = useMemo(() => {
-    const map = new Map<string, { sum: number; count: number }>();
-    for (const r of esg) {
-      const cur = map.get(r.product_line) ?? { sum: 0, count: 0 };
-      cur.sum += r.avg_recycled_material_pct;
-      cur.count += 1;
-      map.set(r.product_line, cur);
-    }
-    return map;
-  }, [esg]);
+  }, [summary.converters]);
 
   return (
     <div className="space-y-5">
@@ -185,7 +165,7 @@ export function OverviewView({
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-slate-900">Overview</h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Synthetic PackagingCo dbt/DuckDB warehouse with US statutory EPR schedules.
+            Public corporate packaging disclosures (EMF 2026), SEC 10-K financials, and US EPA GHGRP facilities.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -194,14 +174,14 @@ export function OverviewView({
               aria-label="EPR schedule"
               value={jurisdiction}
               onValueChange={setJurisdiction}
-              options={Object.values(eprConfig.schedules).map((s) => ({
+              options={Object.values(resinRates.schedules).map((s) => ({
                 value: s.key,
                 label: s.label,
               }))}
             />
           </div>
-          <Button variant="outline" size="sm" onClick={() => onNavigate("epr", "exposure")}>
-            EPR Simulator
+          <Button variant="outline" size="sm" onClick={() => onNavigate("cpg-epr")}>
+            CPG Benchmark
           </Button>
         </div>
       </div>
@@ -209,28 +189,25 @@ export function OverviewView({
       <MetricStrip
         items={[
           {
-            label: "Revenue",
-            value: formatCompactCurrency(summary.rev),
-            detail: `${formatPct(summary.preMarginPct)} pre-EPR margin`,
+            label: "Disclosed Plastic (EMF)",
+            value: formatCompactNumber(summary.totalEmfMt, " t"),
+            detail: `${emf.company_count} reporting signatories`,
           },
           {
-            label: "Statutory EPR Exposure",
-            value: formatCompactCurrency(summary.eprFee),
-            detail: `-${summary.eprBps.toFixed(0)} bps (${schedule.label.split(" ")[0]})`,
+            label: "Modeled CPG EPR Exposure",
+            value: formatCompactCurrency(summary.secCpgFee),
+            detail: `${summary.secCpgCount} SEC CPGs · 30% covered (${schedule.label.split(" ")[0]})`,
             tone: "amber",
           },
           {
-            label: "Post-EPR Net Margin",
-            value: formatPct(summary.postMarginPct),
-            detail: summary.topRisk
-              ? `Worst line: ${summary.topRisk.product_line} (-${summary.topRisk.margin_compression_bps.toFixed(0)} bps)`
-              : "No exposure rows",
-            tone: "negative",
+            label: "Public Converters Revenue",
+            value: formatCompactCurrency(summary.convRev),
+            detail: `${summary.convCount} SEC 10-K issuers · ${formatPct(summary.medianMargin, 1)} median EBIT`,
           },
           {
-            label: "Production CO2e",
-            value: formatCompactNumber(summary.emissions / 1000, " t"),
-            detail: `${formatPct(summary.avgPcr, 1)} avg PCR · ${formatPct(summary.onTimePct, 1)} on-time`,
+            label: "US Facility Fossil CO2e",
+            value: formatCompactNumber(summary.epaFossilMt, " t"),
+            detail: `${epa.facility_count} EPA GHGRP sites (${epa.latest_year})`,
           },
         ]}
       />
@@ -238,78 +215,80 @@ export function OverviewView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Pre- vs Post-EPR Net Margin</CardTitle>
+            <CardTitle>SEC-Filing CPGs: Modeled EPR % of Op. Income</CardTitle>
             <CardDescription>
-              Ranked by margin compression: {schedule.label}
+              30% covered share · {schedule.label}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <EChart
-              option={marginBarOption}
-              height={310}
-              ariaLabel="Pre vs Post EPR net margin horizontal bar chart"
+              option={cpgOpIncomeOption}
+              height={320}
+              ariaLabel="Top SEC-filing CPGs modeled EPR share of operating income"
             />
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Monthly Revenue &amp; Emissions</CardTitle>
-            <CardDescription>PackagingCo warehouse time series</CardDescription>
+            <CardTitle>Packaging Converters: Operating Margin (FY2025)</CardTitle>
+            <CardDescription>Reported or derived GAAP EBIT margin across 12 public peers</CardDescription>
           </CardHeader>
           <CardContent>
             <EChart
-              option={monthlyTrendOption}
-              height={310}
-              ariaLabel="Monthly revenue vs CO2e chart"
+              option={converterMarginOption}
+              height={320}
+              ariaLabel="Public packaging converters FY2025 operating margin bar chart"
             />
           </CardContent>
         </Card>
       </div>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Product Line Summary</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle>Real Dataset Coverage</CardTitle>
+            <CardDescription>Verifiable public filings and environmental registries loaded client-side</CardDescription>
+          </div>
+          <Button variant="ghost" size="sm" onClick={() => onNavigate("sources")}>
+            Inspect Schemas
+          </Button>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Product Line</TableHead>
-                <TableHead className="text-right">Revenue</TableHead>
-                <TableHead className="text-right">Pre-EPR Margin</TableHead>
-                <TableHead className="text-right">Net EPR Fee</TableHead>
-                <TableHead className="text-right">Post-EPR Margin</TableHead>
-                <TableHead className="text-right">Avg PCR %</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>Coverage Scope</TableHead>
+                <TableHead className="text-right">Period</TableHead>
+                <TableHead className="text-right">Records</TableHead>
+                <TableHead className="text-right">Reference</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {exposure.map((row) => {
-                const pcrEntry = pcrByLine.get(row.product_line);
-                const avgPcr =
-                  pcrEntry && pcrEntry.count > 0 ? pcrEntry.sum / pcrEntry.count : 0;
-                return (
-                  <TableRow key={row.product_line}>
-                    <TableCell className="font-medium text-slate-900">
-                      {row.product_line}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {formatCompactCurrency(row.total_revenue)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {formatPct(row.pre_epr_margin_pct)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {formatCompactCurrency(row.net_epr_fee_usd)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular font-semibold">
-                      {formatPct(row.post_epr_margin_pct)}
-                    </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      {formatPct(avgPcr, 1)}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
+              {catalog.sources.map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell className="font-medium text-slate-900 whitespace-normal max-w-[240px]">
+                    {s.name}
+                  </TableCell>
+                  <TableCell className="text-slate-600 whitespace-normal max-w-[420px]">
+                    {s.scope}
+                  </TableCell>
+                  <TableCell className="text-right font-mono-tabular">{s.period}</TableCell>
+                  <TableCell className="text-right font-mono-tabular">
+                    {s.record_count.toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <a
+                      href={s.portal_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-medium text-teal-700 hover:underline"
+                    >
+                      Source
+                    </a>
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </CardContent>

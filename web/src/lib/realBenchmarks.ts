@@ -1,0 +1,124 @@
+import { computeEcoModulationFactor, KG_TO_LB } from "./eprEconomics";
+import type {
+  CpgEprExposureRow,
+  EmfCompanyRow,
+  ResinEprRatesConfig,
+  SecCompanyRow,
+} from "./realTypes";
+
+function clamp(val: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, val));
+}
+
+function roundTo(val: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(val * factor) / factor;
+}
+
+export function calculateCpgEprExposure(
+  emfCompanies: EmfCompanyRow[],
+  secCompanies: SecCompanyRow[],
+  resinRates: ResinEprRatesConfig,
+  jurisdiction = "oregon_2026",
+  coveredSharePct = 30.0,
+  applyEcoMod = true,
+  useResinMix = true
+): CpgEprExposureRow[] {
+  const schedule = resinRates.schedules[jurisdiction];
+  if (!schedule) {
+    throw new Error(`Unknown jurisdiction '${jurisdiction}'`);
+  }
+  const rates = schedule.rates_per_lb;
+  const blendedRate = rates.blended_plastic;
+
+  const secLatestByTicker = new Map<
+    string,
+    {
+      fiscal_year: number;
+      revenue_usd: number | null;
+      operating_income_usd: number | null;
+      filing_url: string;
+    }
+  >();
+
+  for (const comp of secCompanies) {
+    if (!comp.annuals.length) continue;
+    const latest = [...comp.annuals].sort((a, b) => a.fiscal_year - b.fiscal_year).at(-1);
+    if (!latest) continue;
+    secLatestByTicker.set(comp.ticker, {
+      fiscal_year: latest.fiscal_year,
+      revenue_usd: latest.revenue_usd,
+      operating_income_usd: latest.operating_income_usd,
+      filing_url: comp.filing_url,
+    });
+  }
+
+  const share = clamp(coveredSharePct / 100.0, 0, 1);
+  const rows: CpgEprExposureRow[] = [];
+
+  for (const c of emfCompanies) {
+    const totalMt = c.latest_weight_mt;
+    if (!Number.isFinite(totalMt) || totalMt <= 0) continue;
+
+    const coveredMt = totalMt * share;
+    const coveredLb = coveredMt * 1000.0 * KG_TO_LB;
+    const portDisclosed = Boolean(c.portfolio_disclosed && c.resin_mix);
+
+    let weightedRate = blendedRate;
+    let method: "17-Resin Mix" | "Blended Plastic" = "Blended Plastic";
+
+    if (useResinMix && portDisclosed && c.resin_mix) {
+      let sum = 0;
+      for (const b of resinRates.buckets) {
+        const pct = c.resin_mix[b.key] ?? 0;
+        const rate = rates[b.rate_key] ?? blendedRate;
+        sum += (pct / 100.0) * rate;
+      }
+      weightedRate = sum;
+      method = "17-Resin Mix";
+    }
+
+    const pcrPct = c.latest_pcr_pct ?? 0;
+    const recyclabilityProxy = c.latest_d4r_pct ?? c.latest_recyclable_pct ?? 50.0;
+    const ecoMod = applyEcoMod ? computeEcoModulationFactor(pcrPct, recyclabilityProxy) : 1.0;
+    const effRate = weightedRate * ecoMod;
+    const feeUsd = coveredLb * effRate;
+
+    const fin = c.ticker ? secLatestByTicker.get(c.ticker) : undefined;
+    const revUsd = fin?.revenue_usd ?? null;
+    const opUsd = fin?.operating_income_usd ?? null;
+
+    const eprBps = revUsd && revUsd > 0 ? (feeUsd / revUsd) * 10000.0 : null;
+    const eprPctOp = opUsd && opUsd > 0 ? (feeUsd / opUsd) * 100.0 : null;
+
+    rows.push({
+      company_name: c.company_name,
+      category: c.category,
+      sector: c.sector,
+      hq: c.hq,
+      ticker: c.ticker,
+      sec_cohort: c.sec_cohort,
+      latest_year: c.latest_year,
+      total_weight_mt: roundTo(totalMt, 1),
+      covered_weight_mt: roundTo(coveredMt, 1),
+      covered_weight_lb: roundTo(coveredLb, 1),
+      latest_pcr_pct: roundTo(pcrPct, 2),
+      latest_d4r_pct: c.latest_d4r_pct !== null ? roundTo(c.latest_d4r_pct, 2) : null,
+      portfolio_disclosed: portDisclosed,
+      method,
+      weighted_base_rate_per_lb: roundTo(weightedRate, 4),
+      eco_mod_factor: roundTo(ecoMod, 4),
+      effective_rate_per_lb: roundTo(effRate, 4),
+      modeled_epr_fee_usd: roundTo(feeUsd, 2),
+      fiscal_year: fin?.fiscal_year ?? null,
+      revenue_usd: revUsd,
+      operating_income_usd: opUsd,
+      epr_bps_of_revenue: eprBps !== null ? roundTo(eprBps, 2) : null,
+      epr_pct_of_op_income: eprPctOp !== null ? roundTo(eprPctOp, 2) : null,
+      filing_url: fin?.filing_url ?? null,
+    });
+  }
+
+  rows.sort((a, b) => b.modeled_epr_fee_usd - a.modeled_epr_fee_usd);
+  return rows;
+}

@@ -1,0 +1,371 @@
+import { useMemo, useState } from "react";
+import { EChart } from "@/components/charts/EChart";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { MetricStrip } from "@/components/ui/metric-strip";
+import { Select } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { formatCompactCurrency, formatCompactNumber, formatPct } from "@/lib/format";
+import { calculateCpgEprExposure } from "@/lib/realBenchmarks";
+import type { EmfDataset, ResinEprRatesConfig, SecDataset } from "@/lib/realTypes";
+
+interface CpgEprViewProps {
+  emf: EmfDataset;
+  sec: SecDataset;
+  resinRates: ResinEprRatesConfig;
+}
+
+export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
+  const [jurisdiction, setJurisdiction] = useState("oregon_2026");
+  const [coveredSharePct, setCoveredSharePct] = useState(30);
+  const [useResinMix, setUseResinMix] = useState(true);
+  const [applyEcoMod, setApplyEcoMod] = useState(true);
+  const [cohortFilter, setCohortFilter] = useState<"sec-cpg" | "sec-all" | "all-emf">("sec-cpg");
+  const [search, setSearch] = useState("");
+  const [selectedCompany, setSelectedCompany] = useState("The Coca-Cola Company");
+
+  const allExposure = useMemo(
+    () =>
+      calculateCpgEprExposure(
+        emf.companies,
+        sec.companies,
+        resinRates,
+        jurisdiction,
+        coveredSharePct,
+        applyEcoMod,
+        useResinMix
+      ),
+    [emf.companies, sec.companies, resinRates, jurisdiction, coveredSharePct, applyEcoMod, useResinMix]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allExposure.filter((r) => {
+      if (cohortFilter === "sec-cpg" && r.sec_cohort !== "cpg") return false;
+      if (cohortFilter === "sec-all" && !r.ticker) return false;
+      if (!q) return true;
+      return (
+        r.company_name.toLowerCase().includes(q) ||
+        (r.ticker ?? "").toLowerCase().includes(q) ||
+        r.sector.toLowerCase().includes(q)
+      );
+    });
+  }, [allExposure, cohortFilter, search]);
+
+  const metrics = useMemo(() => {
+    const coveredMt = filtered.reduce((a, r) => a + r.covered_weight_mt, 0);
+    const totalFee = filtered.reduce((a, r) => a + r.modeled_epr_fee_usd, 0);
+    const coveredLb = filtered.reduce((a, r) => a + r.covered_weight_lb, 0);
+    const weightedRate = coveredLb > 0 ? totalFee / coveredLb : 0;
+    const avgPcr =
+      filtered.length > 0
+        ? filtered.reduce((a, r) => a + r.latest_pcr_pct, 0) / filtered.length
+        : 0;
+    return { coveredMt, totalFee, weightedRate, avgPcr };
+  }, [filtered]);
+
+  const activeCompanyObj = useMemo(() => {
+    return (
+      emf.companies.find((c) => c.company_name === selectedCompany) ??
+      emf.companies.find((c) => c.company_name === filtered[0]?.company_name) ??
+      emf.companies[0]
+    );
+  }, [emf.companies, selectedCompany, filtered]);
+
+  const barOption = useMemo(() => {
+    const top = filtered.slice(0, 10);
+    return {
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
+      grid: { left: 12, right: 20, top: 16, bottom: 26, containLabel: true },
+      xAxis: {
+        type: "value",
+        splitNumber: 4,
+        axisLabel: {
+          hideOverlap: true,
+          formatter: (v: number) => (v === 0 ? "$0" : `$${(v / 1_000_000).toFixed(0)}M`),
+        },
+      },
+      yAxis: {
+        type: "category",
+        inverse: true,
+        data: top.map((r) => (r.ticker ? `${r.ticker}` : r.company_name.slice(0, 16))),
+        axisLabel: { fontSize: 11 },
+      },
+      series: [
+        {
+          name: "Modeled EPR Fee ($)",
+          type: "bar",
+          data: top.map((r) => ({
+            value: Math.round(r.modeled_epr_fee_usd),
+            itemStyle: {
+              color: r.company_name === activeCompanyObj?.company_name ? "#0F766E" : "#94A3B8",
+              borderRadius: [0, 2, 2, 0],
+            },
+          })),
+        },
+      ],
+    };
+  }, [filtered, activeCompanyObj]);
+
+  const historyOption = useMemo(() => {
+    if (!activeCompanyObj) return {};
+    const hist = activeCompanyObj.history;
+    return {
+      tooltip: { trigger: "axis" },
+      legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
+      grid: { left: 56, right: 48, top: 44, bottom: 26 },
+      xAxis: { type: "category", data: hist.map((h) => String(h.year)) },
+      yAxis: [
+        {
+          type: "value",
+          name: "Weight (MT)",
+          nameTextStyle: { fontSize: 10 },
+          axisLabel: {
+            formatter: (v: number) =>
+              v === 0
+                ? "0"
+                : v >= 1_000_000
+                  ? `${(v / 1_000_000).toFixed(1)}M`
+                  : `${(v / 1000).toFixed(0)}k`,
+          },
+        },
+        {
+          type: "value",
+          name: "PCR %",
+          max: 100,
+          nameTextStyle: { fontSize: 10 },
+          axisLabel: { formatter: "{value}%" },
+        },
+      ],
+      series: [
+        {
+          name: "Plastic Weight (MT)",
+          type: "bar",
+          data: hist.map((h) => h.weight_mt),
+          itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
+        },
+        {
+          name: "PCR Content (%)",
+          type: "line",
+          yAxisIndex: 1,
+          data: hist.map((h) => h.pcr_pct),
+          itemStyle: { color: "#0F766E" },
+          lineStyle: { width: 2 },
+        },
+      ],
+    };
+  }, [activeCompanyObj]);
+
+  const selectableNames = useMemo(
+    () => (filtered.length > 0 ? filtered : allExposure).slice(0, 40).map((r) => r.company_name),
+    [filtered, allExposure]
+  );
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-lg font-semibold tracking-tight text-slate-900">CPG EPR Benchmark</h1>
+        <p className="mt-0.5 text-xs text-slate-500">
+          EMF 2026 plastic tonnage &amp; 17-resin disclosures joined with SEC 10-K financials across US EPR schedules.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pb-4 border-b border-slate-200">
+        <div className="md:col-span-3">
+          <Select
+            label="Statutory EPR Schedule"
+            value={jurisdiction}
+            onValueChange={setJurisdiction}
+            options={Object.values(resinRates.schedules).map((s) => ({
+              value: s.key,
+              label: s.label,
+            }))}
+          />
+        </div>
+        <div className="md:col-span-3">
+          <Select
+            label="Company Cohort"
+            value={cohortFilter}
+            onValueChange={(v) => setCohortFilter(v as "sec-cpg" | "sec-all" | "all-emf")}
+            options={[
+              { value: "sec-cpg", label: "SEC-Matched Public CPGs" },
+              { value: "sec-all", label: "All SEC-Matched (CPGs + Converters)" },
+              { value: "all-emf", label: `All EMF 2026 Signatories (${emf.company_count})` },
+            ]}
+          />
+        </div>
+        <div className="md:col-span-3 space-y-1">
+          <div className="flex justify-between text-xs text-slate-600">
+            <span>Modeled US / Covered Share</span>
+            <span className="font-mono-tabular text-slate-900">{coveredSharePct}%</span>
+          </div>
+          <Slider
+            aria-label="Modeled Covered Share Percentage"
+            min={5}
+            max={100}
+            step={5}
+            value={[coveredSharePct]}
+            onValueChange={([v]) => setCoveredSharePct(v)}
+          />
+        </div>
+        <div className="md:col-span-3 flex items-center justify-between gap-4 pb-1">
+          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <span>Resin Mix</span>
+            <Switch checked={useResinMix} onCheckedChange={setUseResinMix} />
+          </label>
+          <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <span>Eco-Mod</span>
+            <Switch checked={applyEcoMod} onCheckedChange={setApplyEcoMod} />
+          </label>
+        </div>
+      </div>
+
+      <MetricStrip
+        items={[
+          {
+            label: "Covered Plastic Volume",
+            value: formatCompactNumber(metrics.coveredMt, " t"),
+            detail: `${filtered.length} companies at ${coveredSharePct}% global share`,
+          },
+          {
+            label: "Modeled Annual EPR Fee",
+            value: formatCompactCurrency(metrics.totalFee),
+            detail: useResinMix ? "17-resin tier weighting where disclosed" : "Uniform blended plastic rate",
+            tone: "amber",
+          },
+          {
+            label: "Weighted Effective Rate",
+            value: `$${metrics.weightedRate.toFixed(3)} / lb`,
+            detail: applyEcoMod ? "After PCR & D4R eco-modulation" : "Unmodulated base fees",
+          },
+          {
+            label: "Avg Disclosed PCR %",
+            value: formatPct(metrics.avgPcr, 1),
+            detail: "FY2025 EMF reported mean",
+            tone: "positive",
+          },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card>
+          <CardHeader>
+            <CardTitle>Modeled Annual EPR Fee Ranking</CardTitle>
+            <CardDescription>Click any table row below to inspect its 2018-2025 trajectory</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <EChart option={barOption} height={310} ariaLabel="CPG modeled annual EPR fee ranking chart" />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <CardTitle>2018-2025 Weight &amp; PCR Trajectory</CardTitle>
+              <CardDescription>
+                {activeCompanyObj?.portfolio_disclosed && activeCompanyObj.resin_mix
+                  ? `PET Bottles ${activeCompanyObj.resin_mix.pet_bottles_pct.toFixed(1)}% · Rigid HDPE/PP ${activeCompanyObj.resin_mix.rigid_hdpe_pp_pct.toFixed(1)}% · Flex ${activeCompanyObj.resin_mix.flexible_film_pct.toFixed(1)}%`
+                  : "17-resin breakdown not publicly disaggregated"}
+              </CardDescription>
+            </div>
+            <div className="w-full sm:w-52">
+              <Select
+                aria-label="Inspect company history"
+                value={activeCompanyObj?.company_name ?? ""}
+                onValueChange={setSelectedCompany}
+                options={selectableNames.map((n) => ({ value: n, label: n }))}
+              />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <EChart option={historyOption} height={310} ariaLabel="Selected company 2018 to 2025 plastic weight and PCR chart" />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <CardTitle>Company EPR &amp; Portfolio Table</CardTitle>
+            <CardDescription>Click a row to load its 2018-2025 EMF trajectory</CardDescription>
+          </div>
+          <div className="w-full sm:w-64">
+            <Input
+              aria-label="Search CPG companies"
+              placeholder="Filter company, ticker, sector..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Company</TableHead>
+                <TableHead className="text-right">2025 Plastic</TableHead>
+                <TableHead className="text-right">PCR %</TableHead>
+                <TableHead>Fee Basis</TableHead>
+                <TableHead className="text-right">Eff. $/lb</TableHead>
+                <TableHead className="text-right">Modeled Fee</TableHead>
+                <TableHead className="text-right">10-K Rev</TableHead>
+                <TableHead className="text-right">EPR % OpInc</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filtered.slice(0, 40).map((row) => {
+                const isSelected = row.company_name === activeCompanyObj?.company_name;
+                return (
+                  <TableRow
+                    key={row.company_name}
+                    onClick={() => setSelectedCompany(row.company_name)}
+                    className={isSelected ? "bg-teal-50/50 cursor-pointer" : "cursor-pointer"}
+                  >
+                    <TableCell className="font-medium text-slate-900">
+                      {row.company_name}
+                      {row.ticker && (
+                        <span className="ml-1.5 font-mono-tabular text-[11px] text-slate-500">
+                          ({row.ticker})
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatCompactNumber(row.total_weight_mt, " t")}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {formatPct(row.latest_pcr_pct, 1)}
+                    </TableCell>
+                    <TableCell className="text-xs text-slate-600">{row.method}</TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      ${row.effective_rate_per_lb.toFixed(3)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular font-semibold">
+                      {formatCompactCurrency(row.modeled_epr_fee_usd)}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {row.revenue_usd ? formatCompactCurrency(row.revenue_usd) : "-"}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {row.epr_pct_of_op_income !== null
+                        ? `${row.epr_pct_of_op_income.toFixed(2)}%`
+                        : "-"}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
