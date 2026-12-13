@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import fs from "fs";
 import path from "path";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
+  CompositeMetricsDataset,
+  DownstreamEconomicsDataset,
   EmfDataset,
   EpaDataset,
+  EpaPackagingFateDataset,
+  PoliticalEconomyDataset,
   ResinEprRatesConfig,
   SecDataset,
   SourcesCatalog,
@@ -39,14 +43,21 @@ function loadJson<T>(relPath: string): T {
 }
 
 describe("Real-data views smoke render", () => {
+  afterEach(() => {
+    cleanup();
+  });
   const emf = loadJson<EmfDataset>("real/emf_cpg.json");
   const sec = loadJson<SecDataset>("real/sec_financials.json");
   const epa = loadJson<EpaDataset>("real/epa_facilities.json");
   const resinRates = loadJson<ResinEprRatesConfig>("real/resin_epr_rates.json");
   const catalog = loadJson<SourcesCatalog>("real/sources_catalog.json");
   const eprConfig = loadJson<EprConfig>("epr_config.json");
+  const epaFate = loadJson<EpaPackagingFateDataset>("real/epa_packaging_fate.json");
+  const downstream = loadJson<DownstreamEconomicsDataset>("real/downstream_economics.json");
+  const policy = loadJson<PoliticalEconomyDataset>("real/political_economy.json");
+  const composite = loadJson<CompositeMetricsDataset>("real/composite_metrics.json");
 
-  it("renders OverviewView with consistent Volume Paradox thesis and chapter index", () => {
+  it("renders plain-English 5-act OverviewView with interactive toggles and navigation", () => {
     const onNavigate = vi.fn();
     render(
       <OverviewView
@@ -54,36 +65,73 @@ describe("Real-data views smoke render", () => {
         sec={sec}
         epa={epa}
         resinRates={resinRates}
+        epaFate={epaFate}
+        downstream={downstream}
+        policy={policy}
+        composite={composite}
         onNavigate={onNavigate}
       />
     );
-    expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
-    expect(screen.getAllByText(/Recycled content rose from/i).length).toBeGreaterThan(0);
-    expect(screen.getByText("Key Findings Across the Packaging Chain")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: /CPG EPR Benchmark/i })[0]);
-    expect(onNavigate).toHaveBeenCalledWith("cpg-epr");
+    expect(
+      screen.getByRole("heading", {
+        name: "Why America Throws Away $7 Billion in Plastic Every Year",
+      })
+    ).toBeTruthy();
+    expect(screen.getByText(/Act 1 · The 58-Year Split/i)).toBeTruthy();
+    expect(screen.getByText(/Act 5 · What Actually Fixes the Incentives/i)).toBeTruthy();
+    expect(screen.getAllByTestId("mock-echart").length).toBe(6);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Total Tons" }));
+    fireEvent.click(screen.getByRole("button", { name: /Open TCO & BOM Calculator/i }));
+    expect(onNavigate).toHaveBeenCalledWith("tco-bom", "swap");
   });
 
-  it("renders CpgEprView with matched SEC CPGs, StoryNext link, and honest year tags", () => {
+  it("renders CpgEprView with CPI inflation audit and honest year tags", () => {
     const onNavigate = vi.fn();
-    render(<CpgEprView emf={emf} sec={sec} resinRates={resinRates} onNavigate={onNavigate} />);
+    render(
+      <CpgEprView
+        emf={emf}
+        sec={sec}
+        resinRates={resinRates}
+        composite={composite}
+        onNavigate={onNavigate}
+      />
+    );
     expect(screen.getByRole("heading", { name: "CPG EPR Benchmark" })).toBeTruthy();
     expect(screen.getAllByText("The Coca-Cola Company").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Inflation-Adjusted Plastic Intensity Audit/i)).toBeTruthy();
     expect(screen.getByText("(2022)")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Packaging Converters/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Converters & Waste/i }));
     expect(onNavigate).toHaveBeenCalledWith("converters");
   });
 
-  it("renders ConvertersView with SEC 10-K peer financials", () => {
-    render(<ConvertersView sec={sec} />);
-    expect(screen.getByRole("heading", { name: "Packaging Converters" })).toBeTruthy();
+  it("renders ConvertersView with both converter and waste operator tabs", () => {
+    render(
+      <ConvertersView
+        sec={sec}
+        wasteOperators={downstream.sec_waste_operators}
+      />
+    );
+    expect(
+      screen.getByRole("heading", { name: "Converters & Waste Operators" })
+    ).toBeTruthy();
     expect(screen.getByText("Amcor plc")).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Waste & Landfill Operators/i })).toBeTruthy();
   });
 
-  it("renders FacilitiesView with EPA GHGRP fossil vs biogenic split", () => {
-    render(<FacilitiesView epa={epa} />);
-    expect(screen.getByRole("heading", { name: "US Facilities (EPA GHGRP)" })).toBeTruthy();
+  it("renders FacilitiesView with both plants and landfills/WARM tabs", () => {
+    render(
+      <FacilitiesView
+        epa={epa}
+        ghgrpWaste={downstream.epa_ghgrp_waste}
+        warmV16={downstream.epa_warm_v16}
+      />
+    );
+    expect(screen.getByRole("heading", { name: "US Plants & Landfills" })).toBeTruthy();
     expect(screen.getByText("EPA GHGRP Facility Registry")).toBeTruthy();
+    expect(
+      screen.getByRole("tab", { name: /US Landfills & Lifecycle Carbon/i })
+    ).toBeTruthy();
   });
 
   it("renders TcoBomView collapsed by default with live swap verdict and specs toggle", () => {
@@ -103,9 +151,10 @@ describe("Real-data views smoke render", () => {
     expect(screen.getByText("Incumbent Format")).toBeTruthy();
   });
 
-  it("renders SourcesView with methodology boundary and DuckDB schema explorer", () => {
+  it("renders SourcesView with 12-table DuckDB warehouse and 10 public feeds", () => {
     render(<SourcesView catalog={catalog} resinRates={resinRates} />);
     expect(screen.getByRole("heading", { name: "Data & Sources" })).toBeTruthy();
     expect(screen.getByText("Audited vs. Modeled Boundary")).toBeTruthy();
+    expect(screen.getByText(/12-table DuckDB warehouse/i)).toBeTruthy();
   });
 });

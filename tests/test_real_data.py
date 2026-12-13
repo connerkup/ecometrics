@@ -6,6 +6,11 @@ import json
 import math
 from pathlib import Path
 
+from packagingco_insights.analysis.political_economy import (
+    compute_cpg_real_decoupling_panel,
+    compute_externality_ledger,
+    compute_mrf_macro_correlations,
+)
 from packagingco_insights.analysis.real_benchmarks import calculate_cpg_epr_exposure
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +42,7 @@ def test_real_datasets_integrity_and_bounds() -> None:
     assert sec["company_count"] >= 20
     assert epa["facility_count"] >= 300
     assert epa["latest_year"] == 2023
-    assert catalog["table_count"] == 5
+    assert catalog["table_count"] == 12
 
     # Verify SEC cohorts have both converters and CPGs with FY2025 revenue
     cohorts = {c["cohort"] for c in sec["companies"]}
@@ -79,3 +84,123 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
     assert mdlz["ticker"] == "MDLZ"
     assert mdlz["method"] == "Blended Plastic"
     assert mdlz["weighted_base_rate_per_lb"] == 0.38
+
+
+def test_downstream_datasets_integrity_and_bounds() -> None:
+    fate = json.loads((REAL_DIR / "epa_packaging_fate.json").read_text(encoding="utf-8"))
+    econ = json.loads((REAL_DIR / "downstream_economics.json").read_text(encoding="utf-8"))
+
+    _assert_no_nan(fate)
+    _assert_no_nan(econ)
+
+    # EPA SMM 1960-2018 Containers & Packaging checks
+    assert len(fate["materials"]) == 8
+    assert len(fate["years"]) == 10
+    assert fate["years"][0] == 1960 and fate["years"][-1] == 2018
+    mats = {m["key"]: m for m in fate["materials"]}
+    assert mats["total_cp"]["by_year"][-1]["generated_kt"] == 82220.0
+    assert mats["total_cp"]["by_year"][-1]["landfilled_kt"] == 30470.0
+    assert mats["plastic"]["by_year"][-1]["landfilled_kt"] == 10090.0
+    assert mats["paper_paperboard"]["by_year"][-1]["landfilled_kt"] == 6440.0
+    assert mats["plastic"]["by_year"][-1]["landfilled_kt"] > mats["paper_paperboard"]["by_year"][-1]["landfilled_kt"]
+    assert mats["paper_paperboard"]["summary"]["recycling_rate_2018_pct"] > 80.0
+
+    # EPA WARM v16 official factor checks
+    warm_rows = {r["material"]: r for r in econ["epa_warm_v16"]["materials"]}
+    for req in ("Corrugated Containers", "Aluminum Cans", "Glass", "PET", "HDPE", "LDPE", "PP", "PS"):
+        assert req in warm_rows
+    assert warm_rows["Aluminum Cans"]["ghg_mtco2e_per_short_ton"]["recycling"] < -8.0
+    assert warm_rows["Corrugated Containers"]["ghg_mtco2e_per_short_ton"]["recycling"] < -2.5
+    assert warm_rows["PET"]["ghg_mtco2e_per_short_ton"]["recycling"] < -0.8
+    for p in ("PET", "HDPE", "LDPE", "PP", "PS"):
+        lf = warm_rows[p]["ghg_mtco2e_per_short_ton"]["landfilling"]
+        assert lf is not None and 0.0 <= lf <= 0.1
+
+    # EPA GHGRP Sector 2 (Waste / MSW Landfills) checks
+    ghgrp = econ["epa_ghgrp_waste"]
+    assert ghgrp["years"] == [2019, 2020, 2021, 2022, 2023]
+    msw_2023 = next(
+        r for r in ghgrp["yearly_by_subsector"] if r["year"] == 2023 and r["subsector_id"] == 22
+    )
+    assert msw_2023["non_biogenic_total_mt"] > 75_000_000
+    assert msw_2023["facility_count"] >= 1300
+    assert len(ghgrp["top_municipal_landfills_2023"]) == 20
+    assert all(f["facility_name"] for f in ghgrp["top_municipal_landfills_2023"])
+
+    # SEC EDGAR public waste operators checks
+    waste_cos = {c["ticker"]: c for c in econ["sec_waste_operators"]["companies"]}
+    assert set(waste_cos.keys()) == {"WM", "RSG", "WCN", "CWST"}
+    for ticker, c in waste_cos.items():
+        lat = c["annuals"][-1]
+        assert lat["fiscal_year"] == 2025
+        assert lat["revenue_usd"] and lat["revenue_usd"] > 1_000_000_000
+        assert lat["operating_margin_pct"] is not None
+    assert waste_cos["WM"]["annuals"][-1]["revenue_usd"] > 20_000_000_000
+
+    # Published benchmark checks (NERC, EREF, NREL, TRP)
+    bench = econ["published_benchmarks"]
+    nerc_q = bench["nerc_mrf_blended_value"]["quarters"]
+    assert len(nerc_q) >= 12
+    assert all(q["with_residuals_usd_per_ton"] < q["without_residuals_usd_per_ton"] for q in nerc_q)
+    assert len(bench["eref_landfill_tipping_fees"]["national_annual"]) >= 7
+    nrel = bench["nrel_landfilled_plastics_2022"]
+    assert sum(p["landfilled_kt"] for p in nrel["by_polymer"]) == 37719
+    trp = bench["trp_residential_capture_2024"]
+    assert trp["recycled_pct"] + trp["lost_at_household_pct"] + trp["lost_at_mrf_pct"] == 100.0
+
+
+def test_macro_and_political_economy_datasets_and_metrics() -> None:
+    emf = json.loads((REAL_DIR / "emf_cpg.json").read_text(encoding="utf-8"))
+    sec = json.loads((REAL_DIR / "sec_financials.json").read_text(encoding="utf-8"))
+    epa_fac = json.loads((REAL_DIR / "epa_facilities.json").read_text(encoding="utf-8"))
+    rates = json.loads((REAL_DIR / "resin_epr_rates.json").read_text(encoding="utf-8"))
+    econ = json.loads((REAL_DIR / "downstream_economics.json").read_text(encoding="utf-8"))
+    macro = json.loads((REAL_DIR / "macro_context.json").read_text(encoding="utf-8"))
+    policy = json.loads((REAL_DIR / "political_economy.json").read_text(encoding="utf-8"))
+    comp = json.loads((REAL_DIR / "composite_metrics.json").read_text(encoding="utf-8"))
+
+    for payload in (macro, policy, comp):
+        _assert_no_nan(payload)
+
+    # World Bank & OWID coverage
+    gdp_usa = macro["world_bank"]["real_gdp_2015_usd"]["USA"]
+    assert "1960" in gdp_usa and "2024" in gdp_usa
+    owid_usa = {r["year"]: r for r in macro["owid_co2"]["USA"]}
+    assert 1990 in owid_usa and owid_usa[1990]["consumption_co2_mt"] is not None
+    assert 2023 in owid_usa and owid_usa[2023]["consumption_co2_mt"] is not None
+
+    # BLS 20-year coverage (2006-2025) across all 6 series
+    for sid in ("WPU066", "WPU0912", "WPU091503", "WPU0561", "CUUR0000SA0", "CUUR0000SAF11"):
+        assert sid in macro["bls_series"]
+        assert macro["bls_series"][sid]["observation_count"] >= 200
+
+    # Census 2024 population coverage for Bottle Bills (10 states) and EPR (7 states)
+    drs = policy["us_deposit_systems"]
+    epr = policy["us_state_epr_laws"]
+    assert len(drs["states"]) == 10
+    assert 25.0 <= drs["us_population_share_pct"] <= 28.0
+    assert len(epr["states"]) == 7
+    assert 20.0 <= epr["us_population_share_pct"] <= 22.0
+
+    # Verify normalized metrics directly from political_economy.py
+    cpg_panel = compute_cpg_real_decoupling_panel(emf, sec, macro, rates)
+    brands_only = cpg_panel["consistent_2018_2025"]["brands_and_retailers_only"]
+    assert -5.0 <= brands_only["weight_chg_pct"] <= 5.0
+    assert brands_only["virgin_chg_pct"] < -10.0
+
+    by_t = {r["ticker"]: r for r in cpg_panel["cpi_deflated_cpg_panel"]}
+    for t in ("KO", "SBUX", "TGT"):
+        assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] > 0.0
+    for t in ("CL", "PEP"):
+        assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] < 0.0
+
+    ext = compute_externality_ledger(sec, epa_fac, econ, policy)
+    lf = ext["downstream_landfills"]
+    assert 5.0 <= lf["gas_specific_externality_2025_usd_b"] <= 8.0
+    assert lf["gas_specific_externality_2025_usd_b"] < lf["naive_gwp100_co2e_externality_usd_b"]
+
+    mrf = compute_mrf_macro_correlations(econ, macro)
+    assert mrf["correlations"]["quarter_count"] == 12
+    assert mrf["correlations"]["r_mrf_net_vs_wastepaper_wpu0912"] is not None
+
+

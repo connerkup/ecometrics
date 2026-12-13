@@ -23,17 +23,17 @@ export type ViewId =
 export interface NavItem {
   id: ViewId;
   label: string;
-  group: "primary" | "secondary";
+  group: "story" | "verify" | "tools";
   icon: typeof Scale;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview", group: "primary", icon: BarChart3 },
-  { id: "cpg-epr", label: "CPG EPR Benchmark", group: "primary", icon: Scale },
-  { id: "converters", label: "Packaging Converters", group: "primary", icon: Building2 },
-  { id: "facilities", label: "US Facilities", group: "primary", icon: Factory },
-  { id: "tco-bom", label: "TCO & Custom BOM", group: "secondary", icon: SlidersHorizontal },
-  { id: "sources", label: "Data & Sources", group: "secondary", icon: Database },
+  { id: "overview", label: "Overview", group: "story", icon: BarChart3 },
+  { id: "cpg-epr", label: "Brand EPR", group: "verify", icon: Scale },
+  { id: "converters", label: "Converters & Waste", group: "verify", icon: Building2 },
+  { id: "facilities", label: "Plants & Landfills", group: "verify", icon: Factory },
+  { id: "tco-bom", label: "TCO & Custom BOM", group: "tools", icon: SlidersHorizontal },
+  { id: "sources", label: "Data & Sources", group: "tools", icon: Database },
 ];
 
 interface AppShellProps {
@@ -45,8 +45,9 @@ interface AppShellProps {
 export function AppShell({ activeView, onSelectView, children }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  const primaryItems = NAV_ITEMS.filter((i) => i.group === "primary");
-  const secondaryItems = NAV_ITEMS.filter((i) => i.group === "secondary");
+  const storyItems = NAV_ITEMS.filter((i) => i.group === "story");
+  const verifyItems = NAV_ITEMS.filter((i) => i.group === "verify");
+  const toolItems = NAV_ITEMS.filter((i) => i.group === "tools");
 
   const renderItemList = (items: NavItem[]) => (
     <ul className="flex flex-col gap-0.5">
@@ -79,10 +80,24 @@ export function AppShell({ activeView, onSelectView, children }: AppShellProps) 
   );
 
   const renderNav = () => (
-    <nav aria-label="Primary navigation" className="px-3 py-4">
-      {renderItemList(primaryItems)}
-      <div className="border-t border-slate-200/80 pt-3 mt-3">
-        {renderItemList(secondaryItems)}
+    <nav aria-label="Primary navigation" className="px-3 py-4 space-y-4">
+      <div>
+        <div className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          The Story
+        </div>
+        {renderItemList(storyItems)}
+      </div>
+      <div className="border-t border-slate-200/80 pt-3">
+        <div className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          Verify the Data
+        </div>
+        {renderItemList(verifyItems)}
+      </div>
+      <div className="border-t border-slate-200/80 pt-3">
+        <div className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+          Tools &amp; Audit
+        </div>
+        {renderItemList(toolItems)}
       </div>
     </nav>
   );
@@ -96,7 +111,7 @@ export function AppShell({ activeView, onSelectView, children }: AppShellProps) 
         </div>
         <div className="flex-1 overflow-y-auto">{renderNav()}</div>
         <div className="border-t border-slate-200 px-4 py-3 flex items-center justify-between text-[11px] text-slate-500">
-          <span>Public Filings · EPA · EMF</span>
+          <span>SEC · EPA · BLS · EMF</span>
           <a
             href="https://github.com/connerkup/ecometrics"
             target="_blank"

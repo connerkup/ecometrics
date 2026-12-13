@@ -1,0 +1,269 @@
+{
+  "generated_at_utc": "2026-12-13T01:42:22Z",
+  "us_population_2024": 340110988,
+  "epa_sc_ghg_2023": {
+    "acquisition_method": "published_official_table",
+    "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 2.0% Discount Rate (2020 USD)",
+    "source_url": "https://www.epa.gov/environmental-economics/scghg",
+    "discount_rate_pct": 2.0,
+    "dollar_year": 2020,
+    "ghgrp_ch4_gwp100": 25.0,
+    "methodology_note": "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). Gas-specific SC-CH4 multiplies physical CH4 tonnes (ch4_co2e / 25) by SC-CH4 rather than multiplying CO2e by SC-CO2.",
+    "sc_co2_usd_per_mt": {
+      "2020": 190,
+      "2025": 210,
+      "2030": 230
+    },
+    "sc_ch4_usd_per_mt": {
+      "2020": 1600,
+      "2025": 2000,
+      "2030": 2400
+    }
+  },
+  "us_deposit_systems": {
+    "acquisition_method": "published_benchmark",
+    "source_name": "Container Recycling Institute (CRI) Bottle Bill Redemption Data (2023-2025) x US Census 2024",
+    "source_url": "https://www.container-recycling.org/",
+    "national_comparison": {
+      "on_deposit_avg_recycling_pct": 64.0,
+      "non_deposit_avg_recycling_pct": 26.0,
+      "deposit_capture_multiple": 2.46
+    },
+    "total_population_millions": 91.26,
+    "us_population_share_pct": 26.8,
+    "states": [
+      {
+        "state_abbr": "CT",
+        "state_name": "Connecticut",
+        "deposit_cents": 10,
+        "population_2024": 3675069,
+        "rate_2023_pct": 44.0,
+        "rate_2024_pct": 65.0,
+        "rate_2025_pct": 92.0,
+        "notes": "Doubled $0.05->$0.10 Jan 2024; CRI notes 2025 surge includes cross-border 5c NY arbitrage"
+      },
+      {
+        "state_abbr": "OR",
+        "state_name": "Oregon",
+        "deposit_cents": 10,
+        "population_2024": 4272371,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 87.0,
+        "rate_2025_pct": 88.0,
+        "notes": "10c since 2017; OBRC BottleDrop network + packaging EPR"
+      },
+      {
+        "state_abbr": "ME",
+        "state_name": "Maine",
+        "deposit_cents": 5,
+        "population_2024": 1405012,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 74.0,
+        "rate_2025_pct": 69.0,
+        "notes": "5c base (15c wine/spirits) + first US packaging EPR law"
+      },
+      {
+        "state_abbr": "MI",
+        "state_name": "Michigan",
+        "deposit_cents": 10,
+        "population_2024": 10140459,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 70.0,
+        "rate_2025_pct": 69.0,
+        "notes": "10c since 1978"
+      },
+      {
+        "state_abbr": "VT",
+        "state_name": "Vermont",
+        "deposit_cents": 5,
+        "population_2024": 648493,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 70.0,
+        "rate_2025_pct": 68.0,
+        "notes": "5c base (15c liquor)"
+      },
+      {
+        "state_abbr": "NY",
+        "state_name": "New York",
+        "deposit_cents": 5,
+        "population_2024": 19867248,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 68.0,
+        "rate_2025_pct": 68.0,
+        "notes": "5c statutory deposit"
+      },
+      {
+        "state_abbr": "CA",
+        "state_name": "California",
+        "deposit_cents": 5,
+        "population_2024": 39431263,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 60.0,
+        "rate_2025_pct": 59.0,
+        "notes": "5c (<24 oz) / 10c (>=24 oz) + SB 54 packaging EPR"
+      },
+      {
+        "state_abbr": "HI",
+        "state_name": "Hawaii",
+        "deposit_cents": 5,
+        "population_2024": 1446146,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 54.0,
+        "rate_2025_pct": 52.0,
+        "notes": "5c certified redemption centers"
+      },
+      {
+        "state_abbr": "IA",
+        "state_name": "Iowa",
+        "deposit_cents": 5,
+        "population_2024": 3241488,
+        "rate_2023_pct": null,
+        "rate_2024_pct": null,
+        "rate_2025_pct": null,
+        "notes": "5c deposit; CRI broader mixed-curbside estimate 49% (direct DRS tracking varies)",
+        "broader_recovery_estimate_pct": 49.0
+      },
+      {
+        "state_abbr": "MA",
+        "state_name": "Massachusetts",
+        "deposit_cents": 5,
+        "population_2024": 7136171,
+        "rate_2023_pct": null,
+        "rate_2024_pct": 35.0,
+        "rate_2025_pct": 33.0,
+        "notes": "Lowest 2025 rate among 10 bottle-bill states"
+      }
+    ]
+  },
+  "us_state_epr_laws": {
+    "acquisition_method": "published_official_registry",
+    "source_name": "Enacted US State Packaging EPR Statutes (as of May 2025) x US Census 2024 x EREF Tipping Fees",
+    "source_url": "https://circularactionalliance.org/",
+    "total_population_millions": 71.08,
+    "us_population_share_pct": 20.9,
+    "combined_any_policy_population_millions": 117.24,
+    "combined_any_policy_us_pop_share_pct": 34.5,
+    "states": [
+      {
+        "state_abbr": "ME",
+        "state_name": "Maine",
+        "enacted_year": 2021,
+        "statute": "LD 1541",
+        "region": "Northeast",
+        "eref_tip_fee_usd_per_ton_range": [
+          73.0,
+          111.0
+        ],
+        "pro": "State-contracted PRO",
+        "has_bottle_bill": true,
+        "population_2024": 1405012
+      },
+      {
+        "state_abbr": "OR",
+        "state_name": "Oregon",
+        "enacted_year": 2021,
+        "statute": "SB 582",
+        "region": "Pacific",
+        "eref_tip_fee_usd_per_ton_range": [
+          53.0,
+          66.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": true,
+        "population_2024": 4272371
+      },
+      {
+        "state_abbr": "CO",
+        "state_name": "Colorado",
+        "enacted_year": 2022,
+        "statute": "HB 22-1355",
+        "region": "Mountains/Plains",
+        "eref_tip_fee_usd_per_ton_range": [
+          45.0,
+          53.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": false,
+        "population_2024": 5957493
+      },
+      {
+        "state_abbr": "CA",
+        "state_name": "California",
+        "enacted_year": 2022,
+        "statute": "SB 54",
+        "region": "Pacific",
+        "eref_tip_fee_usd_per_ton_range": [
+          71.0,
+          84.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": true,
+        "population_2024": 39431263
+      },
+      {
+        "state_abbr": "MN",
+        "state_name": "Minnesota",
+        "enacted_year": 2024,
+        "statute": "HF 3911",
+        "region": "Midwest",
+        "eref_tip_fee_usd_per_ton_range": [
+          68.0,
+          77.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": false,
+        "population_2024": 5793151
+      },
+      {
+        "state_abbr": "MD",
+        "state_name": "Maryland",
+        "enacted_year": 2025,
+        "statute": "SB 901",
+        "region": "Northeast",
+        "eref_tip_fee_usd_per_ton_range": [
+          64.0,
+          84.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": false,
+        "population_2024": 6263220
+      },
+      {
+        "state_abbr": "WA",
+        "state_name": "Washington",
+        "enacted_year": 2025,
+        "statute": "SB 5284",
+        "region": "Pacific",
+        "eref_tip_fee_usd_per_ton_range": [
+          77.0,
+          84.0
+        ],
+        "pro": "Circular Action Alliance",
+        "has_bottle_bill": false,
+        "population_2024": 7958180
+      }
+    ],
+    "non_epr_comparison_benchmarks": [
+      {
+        "state_abbr": "TX",
+        "state_name": "Texas",
+        "region": "South Central",
+        "eref_tip_fee_usd_per_ton_range": [
+          38.0,
+          43.0
+        ],
+        "population_2024": 31290831
+      },
+      {
+        "state_abbr": "FL",
+        "state_name": "Florida",
+        "region": "Southeast",
+        "eref_tip_fee_usd_per_ton_range": [
+          52.0,
+          53.0
+        ],
+        "population_2024": 23372215
+      }
+    ]
+  }
+}

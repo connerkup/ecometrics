@@ -95,6 +95,10 @@ export function App() {
               sec={data.sec}
               epa={data.epa}
               resinRates={data.resinRates}
+              epaFate={data.epaFate}
+              downstream={data.downstream}
+              policy={data.policy}
+              composite={data.composite}
               onNavigate={navigate}
             />
           )}
@@ -103,14 +107,24 @@ export function App() {
               emf={data.emf}
               sec={data.sec}
               resinRates={data.resinRates}
+              composite={data.composite}
               onNavigate={navigate}
             />
           )}
           {activeView === "converters" && (
-            <ConvertersView sec={data.sec} onNavigate={navigate} />
+            <ConvertersView
+              sec={data.sec}
+              wasteOperators={data.downstream.sec_waste_operators}
+              onNavigate={navigate}
+            />
           )}
           {activeView === "facilities" && (
-            <FacilitiesView epa={data.epa} onNavigate={navigate} />
+            <FacilitiesView
+              epa={data.epa}
+              ghgrpWaste={data.downstream.epa_ghgrp_waste}
+              warmV16={data.downstream.epa_warm_v16}
+              onNavigate={navigate}
+            />
           )}
           {activeView === "tco-bom" && (
             <TcoBomView

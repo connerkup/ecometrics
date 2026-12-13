@@ -18,16 +18,28 @@ import {
 } from "@/components/ui/table";
 import { formatCompactCurrency, formatCompactNumber, formatPct } from "@/lib/format";
 import { calculateCpgEprExposure } from "@/lib/realBenchmarks";
-import type { EmfDataset, ResinEprRatesConfig, SecDataset } from "@/lib/realTypes";
+import type {
+  CompositeMetricsDataset,
+  EmfDataset,
+  ResinEprRatesConfig,
+  SecDataset,
+} from "@/lib/realTypes";
 
 interface CpgEprViewProps {
   emf: EmfDataset;
   sec: SecDataset;
   resinRates: ResinEprRatesConfig;
+  composite?: CompositeMetricsDataset;
   onNavigate?: (view: ViewId) => void;
 }
 
-export function CpgEprView({ emf, sec, resinRates, onNavigate }: CpgEprViewProps) {
+export function CpgEprView({
+  emf,
+  sec,
+  resinRates,
+  composite,
+  onNavigate,
+}: CpgEprViewProps) {
   const [jurisdiction, setJurisdiction] = useState("oregon_2026");
   const [coveredSharePct, setCoveredSharePct] = useState(30);
   const [useResinMix, setUseResinMix] = useState(true);
@@ -405,10 +417,79 @@ export function CpgEprView({ emf, sec, resinRates, onNavigate }: CpgEprViewProps
         </CardContent>
       </Card>
 
+      {composite && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Inflation-Adjusted Plastic Intensity Audit (BLS CPI-U &amp; Grocery CPI)</CardTitle>
+            <CardDescription>
+              Deflating SEC 10-K revenues from nominal dollars exposes where price hikes masked plastic volume growth
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Ticker</TableHead>
+                  <TableHead>Window</TableHead>
+                  <TableHead className="text-right">Nom. Rev Chg</TableHead>
+                  <TableHead className="text-right">Real Grocery Rev</TableHead>
+                  <TableHead className="text-right">Plastic Wt Chg</TableHead>
+                  <TableHead className="text-right">Nom. kg/$1k</TableHead>
+                  <TableHead className="text-right">Real Food kg/$1k</TableHead>
+                  <TableHead className="text-right">Virgin t / $1M EBIT</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {composite.cpg_real_decoupling.cpi_deflated_cpg_panel.map((r) => (
+                  <TableRow key={r.ticker}>
+                    <TableCell className="font-mono-tabular font-semibold text-slate-900">
+                      {r.ticker}
+                    </TableCell>
+                    <TableCell className="font-mono-tabular text-xs text-slate-600">
+                      {r.start_year}-{r.end_year}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {r.nominal_rev_chg_pct >= 0 ? "+" : ""}
+                      {r.nominal_rev_chg_pct.toFixed(1)}%
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {r.real_food_rev_chg_pct >= 0 ? "+" : ""}
+                      {r.real_food_rev_chg_pct.toFixed(1)}%
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {r.plastic_wt_chg_pct >= 0 ? "+" : ""}
+                      {r.plastic_wt_chg_pct.toFixed(1)}%
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular text-slate-600">
+                      {r.nominal_kg_per_1k_chg_pct >= 0 ? "+" : ""}
+                      {r.nominal_kg_per_1k_chg_pct.toFixed(1)}%
+                    </TableCell>
+                    <TableCell
+                      className={`text-right font-mono-tabular font-semibold ${
+                        r.real_food_kg_per_1k_chg_pct > 0 ? "text-amber-700" : "text-teal-700"
+                      }`}
+                    >
+                      {r.real_food_kg_per_1k_chg_pct >= 0 ? "+" : ""}
+                      {r.real_food_kg_per_1k_chg_pct.toFixed(1)}%
+                      {r.decoupling_sign_flipped_by_food_cpi ? " (flipped)" : ""}
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      {r.latest_virgin_t_per_1m_op_inc !== null
+                        ? r.latest_virgin_t_per_1m_op_inc.toFixed(1)
+                        : "-"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
       {onNavigate && (
         <StoryNext
-          prompt="Next: When brands switch substrates, which packaging manufacturers hold margin?"
-          targetLabel="Packaging Converters"
+          prompt="Next: Which packaging makers and landfill operators earn the margins downstream?"
+          targetLabel="Converters & Waste"
           targetView="converters"
           onNavigate={onNavigate}
         />

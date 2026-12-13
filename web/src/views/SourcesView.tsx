@@ -62,13 +62,13 @@ export function SourcesView({ catalog, resinRates }: SourcesViewProps) {
         <CardHeader>
           <CardTitle>Audited vs. Modeled Boundary</CardTitle>
           <CardDescription>
-            Refreshed from official feeds via scripts/fetch_real_data.py ({catalog.generated_at_utc})
+            Refreshed across {catalog.sources.length} public feeds into a {catalog.table_count}-table DuckDB warehouse ({catalog.generated_at_utc})
           </CardDescription>
         </CardHeader>
         <CardContent className="text-xs text-slate-600 space-y-2 leading-relaxed">
           <p>
-            <span className="font-semibold text-slate-900">Directly observed filings:</span>{" "}
-            SEC EDGAR 10-K/20-F XBRL annual USD revenue, COGS, operating income, and net income; Ellen MacArthur Foundation Global Commitment 2026 plastic tonnage, PCR %, D4R %, and 17-resin portfolio mix (<code className="font-mono-tabular text-[11px] text-slate-800">2018-2025</code>); US EPA GHGRP facility Scope 1 fossil and biogenic emissions (<code className="font-mono-tabular text-[11px] text-slate-800">2019-2023</code>).
+            <span className="font-semibold text-slate-900">Directly observed filings &amp; federal APIs:</span>{" "}
+            SEC EDGAR 10-K/20-F XBRL annual USD financials across converters, CPGs, and public waste operators; Ellen MacArthur Foundation Global Commitment 2026 plastic tonnage, PCR %, D4R %, and 17-resin portfolio mix (<code className="font-mono-tabular text-[11px] text-slate-800">2018-2025</code>); US EPA GHGRP Scope 1 emissions across 376 plants and 1,333 municipal landfills (<code className="font-mono-tabular text-[11px] text-slate-800">2019-2023</code>); US EPA SMM Containers &amp; Packaging fate (<code className="font-mono-tabular text-[11px] text-slate-800">1960-2018</code>) and official WARM v16 workbook factors; plus World Bank, Our World in Data, US BLS PPI/CPI (<code className="font-mono-tabular text-[11px] text-slate-800">2006-2025</code>), and US Census 2024 state populations.
           </p>
           <p>
             <span className="font-semibold text-slate-900">Explicit model parameters:</span>{" "}

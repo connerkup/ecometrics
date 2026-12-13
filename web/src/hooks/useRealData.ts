@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
+  CompositeMetricsDataset,
+  DownstreamEconomicsDataset,
   EmfDataset,
   EpaDataset,
+  EpaPackagingFateDataset,
+  PoliticalEconomyDataset,
   ResinEprRatesConfig,
   SecDataset,
   SourcesCatalog,
@@ -15,6 +19,10 @@ export interface RealDataBundle {
   resinRates: ResinEprRatesConfig;
   catalog: SourcesCatalog;
   eprConfig: EprConfig;
+  epaFate: EpaPackagingFateDataset;
+  downstream: DownstreamEconomicsDataset;
+  policy: PoliticalEconomyDataset;
+  composite: CompositeMetricsDataset;
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -36,15 +44,41 @@ export function useRealData() {
     try {
       const meta = import.meta as unknown as { env?: { BASE_URL?: string } };
       const base = meta.env?.BASE_URL ?? "/";
-      const [emf, sec, epa, resinRates, catalog, eprConfig] = await Promise.all([
+      const [
+        emf,
+        sec,
+        epa,
+        resinRates,
+        catalog,
+        eprConfig,
+        epaFate,
+        downstream,
+        policy,
+        composite,
+      ] = await Promise.all([
         fetchJson<EmfDataset>(`${base}data/real/emf_cpg.json`),
         fetchJson<SecDataset>(`${base}data/real/sec_financials.json`),
         fetchJson<EpaDataset>(`${base}data/real/epa_facilities.json`),
         fetchJson<ResinEprRatesConfig>(`${base}data/real/resin_epr_rates.json`),
         fetchJson<SourcesCatalog>(`${base}data/real/sources_catalog.json`),
         fetchJson<EprConfig>(`${base}data/epr_config.json`),
+        fetchJson<EpaPackagingFateDataset>(`${base}data/real/epa_packaging_fate.json`),
+        fetchJson<DownstreamEconomicsDataset>(`${base}data/real/downstream_economics.json`),
+        fetchJson<PoliticalEconomyDataset>(`${base}data/real/political_economy.json`),
+        fetchJson<CompositeMetricsDataset>(`${base}data/real/composite_metrics.json`),
       ]);
-      setData({ emf, sec, epa, resinRates, catalog, eprConfig });
+      setData({
+        emf,
+        sec,
+        epa,
+        resinRates,
+        catalog,
+        eprConfig,
+        epaFate,
+        downstream,
+        policy,
+        composite,
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load real public datasets");
     } finally {

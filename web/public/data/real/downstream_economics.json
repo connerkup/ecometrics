@@ -1,0 +1,1464 @@
+{
+  "generated_at_utc": "2026-12-13T00:56:54Z",
+  "epa_warm_v16": {
+    "acquisition_method": "official_workbook_parse",
+    "source_name": "US EPA Waste Reduction Model (WARM) v16 (December 2023)",
+    "source_url": "https://www.epa.gov/system/files/documents/2023-12/warm_v16.xls",
+    "ghg_unit": "MTCO2e per U.S. short ton",
+    "energy_unit": "MMBTU per U.S. short ton",
+    "assumptions": {
+      "source_reduction_baseline": "Current production mix (blended recycled/virgin default in WARM v16 Summary Data)",
+      "landfilling_baseline": "National Average LFG collection & decay rate",
+      "sign_convention": "Negative values represent net lifecycle emissions or energy avoided vs baseline production"
+    },
+    "materials": [
+      {
+        "material": "Corrugated Containers",
+        "category": "fiber",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -5.5752,
+          "recycling": -3.1353,
+          "landfilling": 0.1816,
+          "landfilling_no_lfg": 1.6635,
+          "landfilling_energy_recovery": -0.0977,
+          "combustion": -0.489,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -22.3205,
+          "recycling": -15.1032,
+          "landfilling": -0.2086,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": -0.2917,
+          "combustion": -6.6347,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -3.3169,
+        "source_reduction_minus_landfill_mtco2e": -5.7568
+      },
+      {
+        "material": "Mixed Paper (general)",
+        "category": "fiber",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -6.0737,
+          "recycling": -3.5455,
+          "landfilling": 0.0747,
+          "landfilling_no_lfg": 1.4425,
+          "landfilling_energy_recovery": -0.176,
+          "combustion": -0.491,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -29.443,
+          "recycling": -20.5641,
+          "landfilling": -0.1729,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": -0.2497,
+          "combustion": -6.6595,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -3.6202,
+        "source_reduction_minus_landfill_mtco2e": -6.1484
+      },
+      {
+        "material": "Aluminum Cans",
+        "category": "metal",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -4.7995,
+          "recycling": -9.1274,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 0.0344,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -89.6908,
+          "recycling": -152.7644,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": 0.3156,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -9.1477,
+        "source_reduction_minus_landfill_mtco2e": -4.8198
+      },
+      {
+        "material": "Steel Cans",
+        "category": "metal",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -3.0275,
+          "recycling": -1.8321,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": -1.5909,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -29.8806,
+          "recycling": -19.9662,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -17.4124,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -1.8524,
+        "source_reduction_minus_landfill_mtco2e": -3.0478
+      },
+      {
+        "material": "Glass",
+        "category": "glass",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -0.5308,
+          "recycling": -0.2761,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 0.0268,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -6.9046,
+          "recycling": -2.1254,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": 0.2214,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -0.2964,
+        "source_reduction_minus_landfill_mtco2e": -0.5511
+      },
+      {
+        "material": "PET",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -2.1729,
+          "recycling": -1.0357,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.2417,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -50.0213,
+          "recycling": -28.587,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -9.9855,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -1.056,
+        "source_reduction_minus_landfill_mtco2e": -2.1932
+      },
+      {
+        "material": "HDPE",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -1.4193,
+          "recycling": -0.7585,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.2859,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -61.1154,
+          "recycling": -44.7782,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -18.8264,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -0.7788,
+        "source_reduction_minus_landfill_mtco2e": -1.4396
+      },
+      {
+        "material": "LDPE",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -1.7955,
+          "recycling": null,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.2941,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -70.9178,
+          "recycling": null,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -18.7247,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": null,
+        "source_reduction_minus_landfill_mtco2e": -1.8158
+      },
+      {
+        "material": "PP",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -1.5248,
+          "recycling": -0.7937,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.2887,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -65.9125,
+          "recycling": -44.4992,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -18.7916,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -0.814,
+        "source_reduction_minus_landfill_mtco2e": -1.5451
+      },
+      {
+        "material": "PS",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -2.4996,
+          "recycling": null,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.6516,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -74.8547,
+          "recycling": null,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -16.9565,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": null,
+        "source_reduction_minus_landfill_mtco2e": -2.5199
+      },
+      {
+        "material": "Mixed Plastics",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -1.8734,
+          "recycling": -0.9255,
+          "landfilling": 0.0203,
+          "landfilling_no_lfg": 0.0203,
+          "landfilling_energy_recovery": 0.0203,
+          "combustion": 1.2593,
+          "composting": null
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -54.4305,
+          "recycling": -35.022,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -13.4992,
+          "composting": null
+        },
+        "recycle_minus_landfill_mtco2e": -0.9458,
+        "source_reduction_minus_landfill_mtco2e": -1.8937
+      },
+      {
+        "material": "PLA",
+        "category": "plastic",
+        "ghg_mtco2e_per_short_ton": {
+          "source_reduction": -2.4529,
+          "recycling": null,
+          "landfilling": -1.6426,
+          "landfilling_no_lfg": -1.6426,
+          "landfilling_energy_recovery": -1.6426,
+          "combustion": -0.6263,
+          "composting": -0.1304
+        },
+        "energy_mmbtu_per_short_ton": {
+          "source_reduction": -30.086,
+          "recycling": null,
+          "landfilling": 0.2683,
+          "landfilling_no_lfg": 0.2683,
+          "landfilling_energy_recovery": 0.2683,
+          "combustion": -7.8829,
+          "composting": 0.5068
+        },
+        "recycle_minus_landfill_mtco2e": null,
+        "source_reduction_minus_landfill_mtco2e": -0.8103
+      }
+    ]
+  },
+  "epa_ghgrp_waste": {
+    "acquisition_method": "live_api",
+    "source_name": "US EPA GHGRP Sector 2 (Waste / Municipal & Industrial Landfills, 2019-2023)",
+    "source_url": "https://data.epa.gov/efservice/PUB_FACTS_SECTOR_GHG_EMISSION/SECTOR_ID/2/",
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "latest_year": 2023,
+    "yearly_by_subsector": [
+      {
+        "year": 2019,
+        "subsector_id": 22,
+        "subsector_code": "HH",
+        "subsector_desc": "Municipal Landfills",
+        "facility_count": 1321,
+        "methane_ch4_co2e_mt": 88028191.8,
+        "fossil_co2_mt": 1368115.7,
+        "n2o_co2e_mt": 41863.9,
+        "non_biogenic_total_mt": 89438171.4,
+        "biogenic_co2_mt": 4217991.8
+      },
+      {
+        "year": 2019,
+        "subsector_id": 66,
+        "subsector_code": "TT",
+        "subsector_desc": "Industrial Landfills",
+        "facility_count": 186,
+        "methane_ch4_co2e_mt": 7436418.8,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 7436418.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2019,
+        "subsector_id": 67,
+        "subsector_code": "II",
+        "subsector_desc": "Wastewater Treatment",
+        "facility_count": 136,
+        "methane_ch4_co2e_mt": 2086576.8,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 2086576.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2019,
+        "subsector_id": 68,
+        "subsector_code": "C_COMB",
+        "subsector_desc": "Solid Waste Combustion",
+        "facility_count": 71,
+        "methane_ch4_co2e_mt": 192292.2,
+        "fossil_co2_mt": 8752913.3,
+        "n2o_co2e_mt": 300864.1,
+        "non_biogenic_total_mt": 9246069.6,
+        "biogenic_co2_mt": 13461308.1
+      },
+      {
+        "year": 2020,
+        "subsector_id": 22,
+        "subsector_code": "HH",
+        "subsector_desc": "Municipal Landfills",
+        "facility_count": 1324,
+        "methane_ch4_co2e_mt": 83478648.8,
+        "fossil_co2_mt": 1495740.3,
+        "n2o_co2e_mt": 42340.7,
+        "non_biogenic_total_mt": 85016729.8,
+        "biogenic_co2_mt": 3963415.4
+      },
+      {
+        "year": 2020,
+        "subsector_id": 66,
+        "subsector_code": "TT",
+        "subsector_desc": "Industrial Landfills",
+        "facility_count": 186,
+        "methane_ch4_co2e_mt": 7408591.4,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 7408591.4,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2020,
+        "subsector_id": 67,
+        "subsector_code": "II",
+        "subsector_desc": "Wastewater Treatment",
+        "facility_count": 135,
+        "methane_ch4_co2e_mt": 2087351.8,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 2087351.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2020,
+        "subsector_id": 68,
+        "subsector_code": "C_COMB",
+        "subsector_desc": "Solid Waste Combustion",
+        "facility_count": 71,
+        "methane_ch4_co2e_mt": 187221.0,
+        "fossil_co2_mt": 8832928.7,
+        "n2o_co2e_mt": 292921.8,
+        "non_biogenic_total_mt": 9313071.5,
+        "biogenic_co2_mt": 13305720.3
+      },
+      {
+        "year": 2021,
+        "subsector_id": 22,
+        "subsector_code": "HH",
+        "subsector_desc": "Municipal Landfills",
+        "facility_count": 1328,
+        "methane_ch4_co2e_mt": 81890201.0,
+        "fossil_co2_mt": 1141645.8,
+        "n2o_co2e_mt": 41361.5,
+        "non_biogenic_total_mt": 83073208.3,
+        "biogenic_co2_mt": 4085618.1
+      },
+      {
+        "year": 2021,
+        "subsector_id": 66,
+        "subsector_code": "TT",
+        "subsector_desc": "Industrial Landfills",
+        "facility_count": 186,
+        "methane_ch4_co2e_mt": 7464295.8,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 7464295.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2021,
+        "subsector_id": 67,
+        "subsector_code": "II",
+        "subsector_desc": "Wastewater Treatment",
+        "facility_count": 126,
+        "methane_ch4_co2e_mt": 1909349.5,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 1909349.5,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2021,
+        "subsector_id": 68,
+        "subsector_code": "C_COMB",
+        "subsector_desc": "Solid Waste Combustion",
+        "facility_count": 71,
+        "methane_ch4_co2e_mt": 189684.5,
+        "fossil_co2_mt": 8770758.8,
+        "n2o_co2e_mt": 296774.9,
+        "non_biogenic_total_mt": 9257218.2,
+        "biogenic_co2_mt": 13101376.2
+      },
+      {
+        "year": 2022,
+        "subsector_id": 22,
+        "subsector_code": "HH",
+        "subsector_desc": "Municipal Landfills",
+        "facility_count": 1331,
+        "methane_ch4_co2e_mt": 80270968.2,
+        "fossil_co2_mt": 1331194.0,
+        "n2o_co2e_mt": 40497.7,
+        "non_biogenic_total_mt": 81642659.9,
+        "biogenic_co2_mt": 3686900.6
+      },
+      {
+        "year": 2022,
+        "subsector_id": 66,
+        "subsector_code": "TT",
+        "subsector_desc": "Industrial Landfills",
+        "facility_count": 186,
+        "methane_ch4_co2e_mt": 6856959.7,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 6856959.7,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2022,
+        "subsector_id": 67,
+        "subsector_code": "II",
+        "subsector_desc": "Wastewater Treatment",
+        "facility_count": 126,
+        "methane_ch4_co2e_mt": 2060335.0,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 2060335.0,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2022,
+        "subsector_id": 68,
+        "subsector_code": "C_COMB",
+        "subsector_desc": "Solid Waste Combustion",
+        "facility_count": 71,
+        "methane_ch4_co2e_mt": 177745.2,
+        "fossil_co2_mt": 8644966.5,
+        "n2o_co2e_mt": 278091.5,
+        "non_biogenic_total_mt": 9100803.3,
+        "biogenic_co2_mt": 12593611.2
+      },
+      {
+        "year": 2023,
+        "subsector_id": 22,
+        "subsector_code": "HH",
+        "subsector_desc": "Municipal Landfills",
+        "facility_count": 1333,
+        "methane_ch4_co2e_mt": 80914348.0,
+        "fossil_co2_mt": 1463294.8,
+        "n2o_co2e_mt": 39754.7,
+        "non_biogenic_total_mt": 82417397.5,
+        "biogenic_co2_mt": 3423357.1
+      },
+      {
+        "year": 2023,
+        "subsector_id": 66,
+        "subsector_code": "TT",
+        "subsector_desc": "Industrial Landfills",
+        "facility_count": 186,
+        "methane_ch4_co2e_mt": 6653793.2,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 6653793.2,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2023,
+        "subsector_id": 67,
+        "subsector_code": "II",
+        "subsector_desc": "Wastewater Treatment",
+        "facility_count": 128,
+        "methane_ch4_co2e_mt": 1926236.0,
+        "fossil_co2_mt": 0.0,
+        "n2o_co2e_mt": 0.0,
+        "non_biogenic_total_mt": 1926236.0,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "year": 2023,
+        "subsector_id": 68,
+        "subsector_code": "C_COMB",
+        "subsector_desc": "Solid Waste Combustion",
+        "facility_count": 71,
+        "methane_ch4_co2e_mt": 172867.0,
+        "fossil_co2_mt": 8337710.2,
+        "n2o_co2e_mt": 270473.1,
+        "non_biogenic_total_mt": 8781050.3,
+        "biogenic_co2_mt": 11779599.0
+      }
+    ],
+    "top_municipal_landfills_2023": [
+      {
+        "facility_id": 1004218,
+        "facility_name": "Lycoming County Resource Management Services",
+        "parent_company": "COUNTY OF LYCOMING PENNSYLVANIA (100%)",
+        "city": "MONTGOMERY",
+        "state": "PA",
+        "methane_ch4_co2e_mt": 902661.2,
+        "non_biogenic_total_mt": 902756.5,
+        "biogenic_co2_mt": 205.3
+      },
+      {
+        "facility_id": 1001884,
+        "facility_name": "PINELLAS COUNTY RESOURCE RECOVERY",
+        "parent_company": "COUNTY OF PINELLAS FLORIDA (100%)",
+        "city": "ST. PETERSBURG",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 252143.5,
+        "non_biogenic_total_mt": 737404.5,
+        "biogenic_co2_mt": 300077.0
+      },
+      {
+        "facility_id": 1006777,
+        "facility_name": "APEX ENVIRONMENTAL, LLC - SANITARY LANDFILL (0641000223)",
+        "parent_company": "APEX ENVIRONMENTAL LLC (100%)",
+        "city": "AMSTERDAM",
+        "state": "OH",
+        "methane_ch4_co2e_mt": 699186.8,
+        "non_biogenic_total_mt": 699294.7,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1005023,
+        "facility_name": "BREVARD CO BOARD OF COUNTY COMMISSIONERS",
+        "parent_company": "COUNTY OF BREVARD FLORIDA (100%)",
+        "city": "COCOA",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 671607.8,
+        "non_biogenic_total_mt": 671663.2,
+        "biogenic_co2_mt": 15384.3
+      },
+      {
+        "facility_id": 1002320,
+        "facility_name": "OLINDA ALPHA LANDFILL",
+        "parent_company": "COUNTY OF ORANGE CALIFORNIA (100%)",
+        "city": "BREA",
+        "state": "CA",
+        "methane_ch4_co2e_mt": 541858.2,
+        "non_biogenic_total_mt": 541858.2,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1006817,
+        "facility_name": "McCommas Bluff Landfill",
+        "parent_company": "CITY OF DALLAS TEXAS (100%)",
+        "city": "Dallas",
+        "state": "TX",
+        "methane_ch4_co2e_mt": 482797.2,
+        "non_biogenic_total_mt": 482797.5,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1005493,
+        "facility_name": "EBR NORTH LANDFILL",
+        "parent_company": "CITY OF BATON ROUGE LOUISIANA (100%)",
+        "city": "ZACHARY",
+        "state": "LA",
+        "methane_ch4_co2e_mt": 456059.2,
+        "non_biogenic_total_mt": 456059.2,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1007820,
+        "facility_name": "Palm Beach Renewable Energy Park (PBREP)",
+        "parent_company": "SOLID WASTE AUTHORITY OF PALM BEACH COUNTY FLORIDA (100%)",
+        "city": "WEST PALM BEACH",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 64962.0,
+        "non_biogenic_total_mt": 452014.1,
+        "biogenic_co2_mt": 955141.4
+      },
+      {
+        "facility_id": 1006859,
+        "facility_name": "Polk County - North Central Landfill",
+        "parent_company": "COUNTY OF POLK FLORIDA (100%)",
+        "city": "Winter Haven",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 425909.2,
+        "non_biogenic_total_mt": 426064.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1002107,
+        "facility_name": "Frank R. Bowerman Landfill",
+        "parent_company": "COUNTY OF ORANGE CALIFORNIA (100%)",
+        "city": "IRVINE",
+        "state": "CA",
+        "methane_ch4_co2e_mt": 396385.8,
+        "non_biogenic_total_mt": 396385.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1002321,
+        "facility_name": "FORT BEND REGIONAL LANDFILL",
+        "parent_company": "GFL ENVIRONMENTAL HOLDINGS (US) INC (100%)",
+        "city": "NEEDVILLE",
+        "state": "TX",
+        "methane_ch4_co2e_mt": 395626.8,
+        "non_biogenic_total_mt": 395626.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1004750,
+        "facility_name": "Cedar Trails Class III",
+        "parent_company": "REPUBLIC SERVICES INC (100%)",
+        "city": "Bartow",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 395109.0,
+        "non_biogenic_total_mt": 395109.1,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1003679,
+        "facility_name": "SUNSHINE CANYON LANDFILL",
+        "parent_company": "REPUBLIC SERVICES INC (100%)",
+        "city": "SYLMAR",
+        "state": "CA",
+        "methane_ch4_co2e_mt": 390591.8,
+        "non_biogenic_total_mt": 390591.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1005328,
+        "facility_name": "VOLUSIA SOLID WASTE MANAGEMENT DIVISION",
+        "parent_company": "VOLUSIA COUNTY BOARD OF COUNTY COMMISSIONERS (100%)",
+        "city": "PORT ORANGE",
+        "state": "FL",
+        "methane_ch4_co2e_mt": 375194.0,
+        "non_biogenic_total_mt": 375205.3,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1004850,
+        "facility_name": "NOBLE ROAD LANDFILL (0370000134)",
+        "parent_company": "RUMPKE CONSOLIDATED COS INC (100%)",
+        "city": "SHILOH",
+        "state": "OH",
+        "methane_ch4_co2e_mt": 357602.5,
+        "non_biogenic_total_mt": 357602.5,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1005638,
+        "facility_name": "SEMINOLE ROAD MSW LANDFILL",
+        "parent_company": "DEKALB COUNTY GEORGIA (100%)",
+        "city": "ELLENWOOD",
+        "state": "GA",
+        "methane_ch4_co2e_mt": 353037.0,
+        "non_biogenic_total_mt": 353121.8,
+        "biogenic_co2_mt": 7460.0
+      },
+      {
+        "facility_id": 1005891,
+        "facility_name": "BLUE RIDGE LANDFILL",
+        "parent_company": "REPUBLIC SERVICES INC (100%)",
+        "city": "FRESNO",
+        "state": "TX",
+        "methane_ch4_co2e_mt": 332670.8,
+        "non_biogenic_total_mt": 332670.8,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1007124,
+        "facility_name": "W I TAYLOR COUNTY LANDFILL LLC",
+        "parent_company": "W I TAYLOR COUNTY LANDFILL LLC (100%)",
+        "city": "MAUK",
+        "state": "GA",
+        "methane_ch4_co2e_mt": 329829.0,
+        "non_biogenic_total_mt": 329829.0,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1007094,
+        "facility_name": "BIG RUN LANDFILL",
+        "parent_company": "BOYD COUNTY SANITARY LANDFILL INC (100%)",
+        "city": "ASHLAND",
+        "state": "KY",
+        "methane_ch4_co2e_mt": 327377.2,
+        "non_biogenic_total_mt": 327377.2,
+        "biogenic_co2_mt": 0.0
+      },
+      {
+        "facility_id": 1004815,
+        "facility_name": "BEECH HOLLOW SANITARY LANDFILL *",
+        "parent_company": "RUMPKE CONSOLIDATED COS INC (100%)",
+        "city": "WELLSTON",
+        "state": "OH",
+        "methane_ch4_co2e_mt": 325125.0,
+        "non_biogenic_total_mt": 325170.4,
+        "biogenic_co2_mt": 0.0
+      }
+    ]
+  },
+  "sec_waste_operators": {
+    "acquisition_method": "live_api",
+    "source_name": "SEC EDGAR XBRL CompanyFacts API (US Public Waste & MRF Operators)",
+    "source_url": "https://data.sec.gov/api/xbrl/companyfacts/",
+    "company_count": 4,
+    "companies": [
+      {
+        "ticker": "WM",
+        "cik": "0000823768",
+        "entity_name": "Waste Management, Inc.",
+        "display_name": "WM (Waste Management Inc)",
+        "cohort": "waste_operator",
+        "substrate": "Landfills, Collection & MRFs",
+        "filing_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000823768&type=10-K",
+        "latest_fy": 2025,
+        "latest_filed": "2026-02-09",
+        "annuals": [
+          {
+            "fiscal_year": 2019,
+            "period_end": "2019-12-31",
+            "form": "10-K",
+            "filed": "2022-02-15",
+            "revenue_usd": 15455000000.0,
+            "cogs_usd": 9496000000.0,
+            "operating_income_usd": 2706000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1670000000.0,
+            "gross_margin_pct": 38.56,
+            "operating_margin_pct": 17.51,
+            "net_margin_pct": 10.81
+          },
+          {
+            "fiscal_year": 2020,
+            "period_end": "2020-12-31",
+            "form": "10-K",
+            "filed": "2023-02-07",
+            "revenue_usd": 15218000000.0,
+            "cogs_usd": 9341000000.0,
+            "operating_income_usd": 2434000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1496000000.0,
+            "gross_margin_pct": 38.62,
+            "operating_margin_pct": 15.99,
+            "net_margin_pct": 9.83
+          },
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "form": "10-K",
+            "filed": "2024-02-13",
+            "revenue_usd": 17931000000.0,
+            "cogs_usd": 11111000000.0,
+            "operating_income_usd": 2965000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1816000000.0,
+            "gross_margin_pct": 38.03,
+            "operating_margin_pct": 16.54,
+            "net_margin_pct": 10.13
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "form": "10-K",
+            "filed": "2025-02-19",
+            "revenue_usd": 19698000000.0,
+            "cogs_usd": 12294000000.0,
+            "operating_income_usd": 3365000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2238000000.0,
+            "gross_margin_pct": 37.59,
+            "operating_margin_pct": 17.08,
+            "net_margin_pct": 11.36
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "form": "10-K",
+            "filed": "2026-02-09",
+            "revenue_usd": 20426000000.0,
+            "cogs_usd": 12606000000.0,
+            "operating_income_usd": 3575000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2304000000.0,
+            "gross_margin_pct": 38.28,
+            "operating_margin_pct": 17.5,
+            "net_margin_pct": 11.28
+          },
+          {
+            "fiscal_year": 2024,
+            "period_end": "2024-12-31",
+            "form": "10-K",
+            "filed": "2026-02-09",
+            "revenue_usd": 22063000000.0,
+            "cogs_usd": 13383000000.0,
+            "operating_income_usd": 4063000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2746000000.0,
+            "gross_margin_pct": 39.34,
+            "operating_margin_pct": 18.42,
+            "net_margin_pct": 12.45
+          },
+          {
+            "fiscal_year": 2025,
+            "period_end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-02-09",
+            "revenue_usd": 25204000000.0,
+            "cogs_usd": 15012000000.0,
+            "operating_income_usd": 4308000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2708000000.0,
+            "gross_margin_pct": 40.44,
+            "operating_margin_pct": 17.09,
+            "net_margin_pct": 10.74
+          }
+        ]
+      },
+      {
+        "ticker": "RSG",
+        "cik": "0001060391",
+        "entity_name": "REPUBLIC SERVICES, INC.",
+        "display_name": "Republic Services Inc",
+        "cohort": "waste_operator",
+        "substrate": "Landfills, Collection & MRFs",
+        "filing_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001060391&type=10-K",
+        "latest_fy": 2025,
+        "latest_filed": "2026-02-18",
+        "annuals": [
+          {
+            "fiscal_year": 2019,
+            "period_end": "2019-12-31",
+            "form": "10-K",
+            "filed": "2022-02-11",
+            "revenue_usd": 10299400000.0,
+            "cogs_usd": 6298400000.0,
+            "operating_income_usd": 1787200000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1073286000.0,
+            "gross_margin_pct": 38.85,
+            "operating_margin_pct": 17.35,
+            "net_margin_pct": 10.42
+          },
+          {
+            "fiscal_year": 2020,
+            "period_end": "2020-12-31",
+            "form": "10-K",
+            "filed": "2023-02-23",
+            "revenue_usd": 10153600000.0,
+            "cogs_usd": 6100500000.0,
+            "operating_income_usd": 1709100000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 967237000.0,
+            "gross_margin_pct": 39.92,
+            "operating_margin_pct": 16.83,
+            "net_margin_pct": 9.53
+          },
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "form": "10-K",
+            "filed": "2024-02-29",
+            "revenue_usd": 11295000000.0,
+            "cogs_usd": 6737700000.0,
+            "operating_income_usd": 2076200000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1290405000.0,
+            "gross_margin_pct": 40.35,
+            "operating_margin_pct": 18.38,
+            "net_margin_pct": 11.42
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "form": "10-K",
+            "filed": "2025-02-14",
+            "revenue_usd": 13511000000.0,
+            "cogs_usd": 8205000000.0,
+            "operating_income_usd": 2392000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1487586000.0,
+            "gross_margin_pct": 39.27,
+            "operating_margin_pct": 17.7,
+            "net_margin_pct": 11.01
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "form": "10-K",
+            "filed": "2026-02-18",
+            "revenue_usd": 14965000000.0,
+            "cogs_usd": 8943000000.0,
+            "operating_income_usd": 2780000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1730985000.0,
+            "gross_margin_pct": 40.24,
+            "operating_margin_pct": 18.58,
+            "net_margin_pct": 11.57
+          },
+          {
+            "fiscal_year": 2024,
+            "period_end": "2024-12-31",
+            "form": "10-K",
+            "filed": "2026-02-18",
+            "revenue_usd": 16032000000.0,
+            "cogs_usd": 9350000000.0,
+            "operating_income_usd": 3196000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2043173000.0,
+            "gross_margin_pct": 41.68,
+            "operating_margin_pct": 19.94,
+            "net_margin_pct": 12.74
+          },
+          {
+            "fiscal_year": 2025,
+            "period_end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-02-18",
+            "revenue_usd": 16591000000.0,
+            "cogs_usd": 9630000000.0,
+            "operating_income_usd": 3302000000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 2139249000.0,
+            "gross_margin_pct": 41.96,
+            "operating_margin_pct": 19.9,
+            "net_margin_pct": 12.89
+          }
+        ]
+      },
+      {
+        "ticker": "WCN",
+        "cik": "0001318220",
+        "entity_name": "WASTE CONNECTIONS, INC.",
+        "display_name": "Waste Connections Inc",
+        "cohort": "waste_operator",
+        "substrate": "Landfills & Solid Waste",
+        "filing_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001318220&type=10-K",
+        "latest_fy": 2025,
+        "latest_filed": "2026-02-12",
+        "annuals": [
+          {
+            "fiscal_year": 2019,
+            "period_end": "2019-12-31",
+            "form": "10-K",
+            "filed": "2022-02-17",
+            "revenue_usd": 5388679000.0,
+            "cogs_usd": 3198757000.0,
+            "operating_income_usd": 837778000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 566841000.0,
+            "gross_margin_pct": 40.64,
+            "operating_margin_pct": 15.55,
+            "net_margin_pct": 10.52
+          },
+          {
+            "fiscal_year": 2020,
+            "period_end": "2020-12-31",
+            "form": "10-K",
+            "filed": "2023-02-16",
+            "revenue_usd": 5445990000.0,
+            "cogs_usd": 3276808000.0,
+            "operating_income_usd": 412428000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 204677000.0,
+            "gross_margin_pct": 39.83,
+            "operating_margin_pct": 7.57,
+            "net_margin_pct": 3.76
+          },
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "form": "10-K",
+            "filed": "2024-02-14",
+            "revenue_usd": 6151361000.0,
+            "cogs_usd": 3654074000.0,
+            "operating_income_usd": 1039625000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 618047000.0,
+            "gross_margin_pct": 40.6,
+            "operating_margin_pct": 16.9,
+            "net_margin_pct": 10.05
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "form": "10-K",
+            "filed": "2025-02-13",
+            "revenue_usd": 7211859000.0,
+            "cogs_usd": 4336012000.0,
+            "operating_income_usd": 1242190000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 835662000.0,
+            "gross_margin_pct": 39.88,
+            "operating_margin_pct": 17.22,
+            "net_margin_pct": 11.59
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "form": "10-K",
+            "filed": "2026-02-12",
+            "revenue_usd": 8021951000.0,
+            "cogs_usd": 4744513000.0,
+            "operating_income_usd": 1236312000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 762800000.0,
+            "gross_margin_pct": 40.86,
+            "operating_margin_pct": 15.41,
+            "net_margin_pct": 9.51
+          },
+          {
+            "fiscal_year": 2024,
+            "period_end": "2024-12-31",
+            "form": "10-K",
+            "filed": "2026-02-12",
+            "revenue_usd": 8919591000.0,
+            "cogs_usd": 5191706000.0,
+            "operating_income_usd": 1067659000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 617573000.0,
+            "gross_margin_pct": 41.79,
+            "operating_margin_pct": 11.97,
+            "net_margin_pct": 6.92
+          },
+          {
+            "fiscal_year": 2025,
+            "period_end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-02-12",
+            "revenue_usd": 9466915000.0,
+            "cogs_usd": 5455382000.0,
+            "operating_income_usd": 1710174000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 1076557000.0,
+            "gross_margin_pct": 42.37,
+            "operating_margin_pct": 18.06,
+            "net_margin_pct": 11.37
+          }
+        ]
+      },
+      {
+        "ticker": "CWST",
+        "cik": "0000911177",
+        "entity_name": "CASELLA WASTE SYSTEMS, INC.",
+        "display_name": "Casella Waste Systems Inc",
+        "cohort": "waste_operator",
+        "substrate": "Northeast Landfills & MRFs",
+        "filing_url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000911177&type=10-K",
+        "latest_fy": 2025,
+        "latest_filed": "2026-02-20",
+        "annuals": [
+          {
+            "fiscal_year": 2019,
+            "period_end": "2019-12-31",
+            "form": "10-K",
+            "filed": "2022-02-18",
+            "revenue_usd": 743290000.0,
+            "cogs_usd": 508656000.0,
+            "operating_income_usd": 53075000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 31653000.0,
+            "gross_margin_pct": 31.57,
+            "operating_margin_pct": 7.14,
+            "net_margin_pct": 4.26
+          },
+          {
+            "fiscal_year": 2020,
+            "period_end": "2020-12-31",
+            "form": "10-K",
+            "filed": "2023-02-17",
+            "revenue_usd": 774584000.0,
+            "cogs_usd": 515646000.0,
+            "operating_income_usd": 59297000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 91106000.0,
+            "gross_margin_pct": 33.43,
+            "operating_margin_pct": 7.66,
+            "net_margin_pct": 11.76
+          },
+          {
+            "fiscal_year": 2021,
+            "period_end": "2021-12-31",
+            "form": "10-K",
+            "filed": "2024-02-16",
+            "revenue_usd": 889211000.0,
+            "cogs_usd": 582403000.0,
+            "operating_income_usd": 77660000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 41100000.0,
+            "gross_margin_pct": 34.5,
+            "operating_margin_pct": 8.73,
+            "net_margin_pct": 4.62
+          },
+          {
+            "fiscal_year": 2022,
+            "period_end": "2022-12-31",
+            "form": "10-K",
+            "filed": "2025-02-18",
+            "revenue_usd": 1085089000.0,
+            "cogs_usd": 723117000.0,
+            "operating_income_usd": 95394000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 53079000.0,
+            "gross_margin_pct": 33.36,
+            "operating_margin_pct": 8.79,
+            "net_margin_pct": 4.89
+          },
+          {
+            "fiscal_year": 2023,
+            "period_end": "2023-12-31",
+            "form": "10-K",
+            "filed": "2026-02-20",
+            "revenue_usd": 1264542000.0,
+            "cogs_usd": 832038000.0,
+            "operating_income_usd": 80427000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 25399000.0,
+            "gross_margin_pct": 34.2,
+            "operating_margin_pct": 6.36,
+            "net_margin_pct": 2.01
+          },
+          {
+            "fiscal_year": 2024,
+            "period_end": "2024-12-31",
+            "form": "10-K",
+            "filed": "2026-02-20",
+            "revenue_usd": 1557283000.0,
+            "cogs_usd": 1027336000.0,
+            "operating_income_usd": 72761000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 13536000.0,
+            "gross_margin_pct": 34.03,
+            "operating_margin_pct": 4.67,
+            "net_margin_pct": 0.87
+          },
+          {
+            "fiscal_year": 2025,
+            "period_end": "2025-12-31",
+            "form": "10-K",
+            "filed": "2026-02-20",
+            "revenue_usd": 1836841000.0,
+            "cogs_usd": 1216605000.0,
+            "operating_income_usd": 63669000.0,
+            "operating_income_source": "reported",
+            "net_income_usd": 7871000.0,
+            "gross_margin_pct": 33.77,
+            "operating_margin_pct": 3.47,
+            "net_margin_pct": 0.43
+          }
+        ]
+      }
+    ]
+  },
+  "published_benchmarks": {
+    "acquisition_method": "published_benchmark",
+    "nerc_mrf_blended_value": {
+      "source_name": "Northeast Recycling Council (NERC) Blended MRF Commodity Values Reports",
+      "source_url": "https://nerc.org/news-and-updates/press-releases",
+      "unit": "USD per ton of recyclables",
+      "methodology_note": "Published quarterly figures covering 11-12 Northeastern states. Missing quarters omitted, not interpolated.",
+      "processing_cost_benchmarks": [
+        {
+          "period": "2023-Q4",
+          "avg_processing_cost_usd_per_ton": 93.09,
+          "source": "NERC Q4 2023 Report"
+        },
+        {
+          "period": "2024-Q2",
+          "avg_processing_cost_usd_per_ton": 89.73,
+          "source": "NERC Q2 2024 Report"
+        }
+      ],
+      "quarters": [
+        {
+          "quarter": "2020-Q1",
+          "without_residuals_usd_per_ton": 45.34,
+          "with_residuals_usd_per_ton": 37.93,
+          "residual_drag_usd_per_ton": 7.41,
+          "source_citation": "NERC Q1 2020 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2020-Q2",
+          "without_residuals_usd_per_ton": 59.58,
+          "with_residuals_usd_per_ton": 51.23,
+          "residual_drag_usd_per_ton": 8.35,
+          "source_citation": "NERC Q2 2020 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2021-Q1",
+          "without_residuals_usd_per_ton": 99.73,
+          "with_residuals_usd_per_ton": 88.46,
+          "residual_drag_usd_per_ton": 11.27,
+          "source_citation": "NERC Q1 2021 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2021-Q2",
+          "without_residuals_usd_per_ton": 134.26,
+          "with_residuals_usd_per_ton": 125.13,
+          "residual_drag_usd_per_ton": 9.13,
+          "source_citation": "NERC Q2 2021 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2021-Q3",
+          "without_residuals_usd_per_ton": 184.63,
+          "with_residuals_usd_per_ton": 175.95,
+          "residual_drag_usd_per_ton": 8.68,
+          "source_citation": "NERC Q3 2021 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2022-Q1",
+          "without_residuals_usd_per_ton": 147.12,
+          "with_residuals_usd_per_ton": 138.62,
+          "residual_drag_usd_per_ton": 8.5,
+          "source_citation": "NERC Q1 2022 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2022-Q3",
+          "without_residuals_usd_per_ton": 109.94,
+          "with_residuals_usd_per_ton": 100.07,
+          "residual_drag_usd_per_ton": 9.87,
+          "source_citation": "NERC Q3 2022 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2024-Q1",
+          "without_residuals_usd_per_ton": 111.72,
+          "with_residuals_usd_per_ton": 103.15,
+          "residual_drag_usd_per_ton": 8.57,
+          "source_citation": "NERC Q1 2024 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2025-Q1",
+          "without_residuals_usd_per_ton": 102.34,
+          "with_residuals_usd_per_ton": 89.62,
+          "residual_drag_usd_per_ton": 12.72,
+          "source_citation": "NERC Q1 2025 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2025-Q2",
+          "without_residuals_usd_per_ton": 96.21,
+          "with_residuals_usd_per_ton": 82.68,
+          "residual_drag_usd_per_ton": 13.53,
+          "source_citation": "NERC Q2 2025 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2025-Q3",
+          "without_residuals_usd_per_ton": 75.14,
+          "with_residuals_usd_per_ton": 60.16,
+          "residual_drag_usd_per_ton": 14.98,
+          "source_citation": "NERC Q3 2025 Blended MRF Commodity Value Report"
+        },
+        {
+          "quarter": "2025-Q4",
+          "without_residuals_usd_per_ton": 68.41,
+          "with_residuals_usd_per_ton": 52.49,
+          "residual_drag_usd_per_ton": 15.92,
+          "source_citation": "NERC Q4 2025 Blended MRF Commodity Value Report"
+        }
+      ]
+    },
+    "eref_landfill_tipping_fees": {
+      "source_name": "Environmental Research & Education Foundation (EREF) Analysis of MSW Landfill Tipping Fees",
+      "source_url": "https://erefdn.org/analyzing-msw-landfill-tipping-fees/",
+      "unit": "USD per ton (unweighted facility average gate rate)",
+      "national_annual": [
+        {
+          "year": 2018,
+          "avg_tip_fee_usd_per_ton": 52.62
+        },
+        {
+          "year": 2019,
+          "avg_tip_fee_usd_per_ton": 55.36
+        },
+        {
+          "year": 2020,
+          "avg_tip_fee_usd_per_ton": 53.72
+        },
+        {
+          "year": 2021,
+          "avg_tip_fee_usd_per_ton": 54.03
+        },
+        {
+          "year": 2022,
+          "avg_tip_fee_usd_per_ton": 58.47
+        },
+        {
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 56.8
+        },
+        {
+          "year": 2024,
+          "avg_tip_fee_usd_per_ton": 62.28
+        }
+      ],
+      "regional_snapshot": [
+        {
+          "region": "Northeast",
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 84.44
+        },
+        {
+          "region": "Pacific",
+          "year": 2024,
+          "avg_tip_fee_usd_per_ton": 72.88
+        },
+        {
+          "region": "Pacific",
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 62.28
+        },
+        {
+          "region": "Midwest",
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 57.24
+        },
+        {
+          "region": "South Central",
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 45.25
+        },
+        {
+          "region": "Southeast",
+          "year": 2023,
+          "avg_tip_fee_usd_per_ton": 43.18
+        }
+      ]
+    },
+    "nrel_landfilled_plastics_2022": {
+      "source_name": "Milbrandt et al. (2022), National Renewable Energy Laboratory (NREL), Resources Conservation & Recycling",
+      "source_url": "https://www.sciencedirect.com/science/article/pii/S0921344922001495",
+      "scope": "U.S. post-consumer plastic waste across municipal landfills (2019 baseline published 2022)",
+      "us_total_plastic_waste_kt": 44000,
+      "landfilled_share_pct": 86.0,
+      "combusted_share_pct": 9.0,
+      "recycled_share_pct": 5.0,
+      "total_landfilled_kt": 37719,
+      "estimated_lost_market_value_usd_billions": 7.2,
+      "embodied_energy_ej_per_year": 3.4,
+      "by_polymer": [
+        {
+          "polymer": "LDPE / LLDPE",
+          "landfilled_kt": 13290,
+          "market_value_usd_per_ton_range": [
+            29,
+            131
+          ]
+        },
+        {
+          "polymer": "PP",
+          "landfilled_kt": 7202,
+          "market_value_usd_per_ton_range": [
+            244,
+            244
+          ]
+        },
+        {
+          "polymer": "HDPE",
+          "landfilled_kt": 6448,
+          "market_value_usd_per_ton_range": [
+            126,
+            705
+          ]
+        },
+        {
+          "polymer": "PET",
+          "landfilled_kt": 4554,
+          "market_value_usd_per_ton_range": [
+            294,
+            294
+          ]
+        },
+        {
+          "polymer": "PS / EPS",
+          "landfilled_kt": 2815,
+          "market_value_usd_per_ton_range": [
+            44,
+            44
+          ]
+        },
+        {
+          "polymer": "Other Resins",
+          "landfilled_kt": 2796,
+          "market_value_usd_per_ton_range": null
+        },
+        {
+          "polymer": "PVC",
+          "landfilled_kt": 614,
+          "market_value_usd_per_ton_range": null
+        }
+      ]
+    },
+    "trp_residential_capture_2024": {
+      "source_name": "The Recycling Partnership \u2014 2024 State of Recycling Report",
+      "source_url": "https://recyclingpartnership.org/residential-recycling-report/",
+      "recycled_pct": 21.0,
+      "lost_at_household_pct": 76.0,
+      "lost_at_mrf_pct": 3.0,
+      "mrf_inbound_capture_efficiency_pct": 87.0,
+      "typical_mrf_processing_cost_usd_per_ton_range": [
+        80.0,
+        120.0
+      ]
+    }
+  }
+}
