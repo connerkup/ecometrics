@@ -75,6 +75,8 @@ export interface EprJurisdictionSchedule {
   base_rates_per_lb: Record<string, number>;
   pcr_bonus_max: number;
   low_recyclability_malus: number;
+  fixed_plastic_surcharge_per_lb?: number;
+  component_fee_usd_per_unit?: number;
 }
 
 export interface PackagingFormatSpec {

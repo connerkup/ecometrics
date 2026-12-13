@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+import pytest
+
 from packagingco_insights.analysis.political_economy import (
     compute_cpg_real_decoupling_panel,
     compute_externality_ledger,
@@ -41,7 +43,13 @@ def test_real_datasets_integrity_and_bounds() -> None:
 
     assert emf["company_count"] >= 60
     assert sec["company_count"] >= 20
-    assert epa["facility_count"] >= 300
+    assert epa["facility_count"] == 305
+    assert all(f["fossil_co2e_mt"] > 0 or f["biogenic_co2_mt"] > 0 for f in epa["facilities"])
+    emf_by_t = {c["ticker"]: c for c in emf["companies"] if c.get("ticker")}
+    assert "MKC" in emf_by_t and "COTY" in emf_by_t
+    assert emf_by_t["MDLZ"]["latest_d4r_pct"] == 87.2
+    assert emf_by_t["SBUX"]["latest_d4r_pct"] == 74.7
+    assert emf_by_t["KO"]["latest_recyclable_pct"] == 99.94
     assert epa["latest_year"] == 2023
     assert catalog["table_count"] == 13
     assert len(catalog["sources"]) == 11
@@ -84,9 +92,21 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
     ko_60 = by_name_60["The Coca-Cola Company"]
     assert ko_30["ticker"] == "KO"
     assert ko_30["method"] == "17-Resin Mix"
-    # Coca-Cola is ~99.94% PET bottles ($0.41/lb in CA 2027) -> weighted base near $0.41
+    # Coca-Cola is ~99.94% PET bottles ($0.41/lb in CA 2027); <30% PCR keeps neutral eco-mod = 1.0
     assert 0.40 <= ko_30["weighted_base_rate_per_lb"] <= 0.42
+    assert ko_30["effective_rate_per_lb"] == pytest.approx(ko_30["weighted_base_rate_per_lb"], abs=1e-4)
     assert abs(ko_60["modeled_epr_fee_usd"] - 2.0 * ko_30["modeled_epr_fee_usd"]) < 5.0
+    # Verify high-PCR CA companies only modulate the base portion above $0.29/lb (never discounting PPMF+Reuse)
+    modulated_ca = [r for r in res_30 if r["eco_mod_factor"] < 0.99]
+    assert len(modulated_ca) > 0
+    for r in modulated_ca:
+        assert r["effective_rate_per_lb"] > 0.29
+        assert r["eco_mod_factor"] > 0.85  # Strictly closer to 1.0 than unisolated 0.85 floor
+
+    # Walmart EMF weight is 2022 -> matches SEC FY2022 financials rather than FY2025
+    wmt_30 = by_name_30["Walmart Inc."]
+    assert wmt_30["latest_year"] == 2022
+    assert wmt_30["fiscal_year"] == 2022
 
     # Mondelez does not disclose 17-resin breakdown -> CA Blended fallback ($0.46/lb)
     mdlz = by_name_30["Mondelez International"]
@@ -94,7 +114,7 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
     assert mdlz["method"] == "Blended Plastic"
     assert mdlz["weighted_base_rate_per_lb"] == 0.46
 
-    # Verify Colorado 2027 film penalty creates >3x spread between Target and Coca-Cola
+    # Verify Colorado 2027 film penalty creates >3x spread and no double-counting eco-mod
     co_30 = {
         r["ticker"]: r
         for r in calculate_cpg_epr_exposure(
@@ -103,6 +123,7 @@ def test_calculate_cpg_epr_exposure_monotonic_and_resin_aware() -> None:
         if r.get("ticker")
     }
     assert 0.17 <= co_30["KO"]["weighted_base_rate_per_lb"] <= 0.19
+    assert co_30["KO"]["eco_mod_factor"] == 1.0
     assert co_30["TGT"]["weighted_base_rate_per_lb"] > 3.0 * co_30["KO"]["weighted_base_rate_per_lb"]
 
 
@@ -201,6 +222,13 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert 25.0 <= drs["us_population_share_pct"] <= 28.0
     assert len(epr["states"]) == 7
     assert 20.0 <= epr["us_population_share_pct"] <= 22.0
+    assert {b["state_abbr"] for b in epr["non_epr_comparison_benchmarks"]} == {"TX", "FL", "PA", "OH"}
+    assert set(policy["epa_sc_ghg_2023"]["sc_co2_2025_usd_per_mt_by_discount_rate"].keys()) == {"1.5%", "2.0%", "2.5%"}
+
+    # Verify Kronmal ratio-vs-ratio correlations removed from macro decoupling
+    for mat_row in comp["macro_decoupling"]["windows"]["1980-2018"]["materials"]:
+        assert "r_gen_intensity_vs_us_co2_intensity" not in mat_row
+        assert "r_lf_intensity_vs_world_co2_intensity" not in mat_row
 
     # Verify normalized metrics directly from political_economy.py
     cpg_panel = compute_cpg_real_decoupling_panel(emf, sec, macro, rates)
@@ -209,21 +237,40 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert brands_only["virgin_chg_pct"] < -10.0
 
     by_t = {r["ticker"]: r for r in cpg_panel["cpi_deflated_cpg_panel"]}
+    assert len(by_t) == 9 and "MKC" in by_t
     for t in ("KO", "SBUX", "TGT"):
         assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] > 0.0
     for t in ("CL", "PEP"):
         assert by_t[t]["real_cpiu_kg_per_1k_chg_pct"] < 0.0
 
-    ext = compute_externality_ledger(sec, epa_fac, econ, policy)
+    ext = compute_externality_ledger(sec, epa_fac, econ, policy, macro_context=macro)
+    assert ext["upstream_plants"]["matched_converter_facility_count"] == 81
+    assert ext["upstream_plants"]["active_facility_count"] == 305
+    assert "externality_to_converter_profit_ratio" not in ext["upstream_plants"]
     lf = ext["downstream_landfills"]
-    assert 5.0 <= lf["gas_specific_externality_2025_usd_b"] <= 8.0
+    assert 7.0 <= lf["gas_specific_externality_2025_usd_b"] <= 9.5
+    assert "externality_to_big3_profit_ratio" not in lf
     assert lf["gas_specific_externality_2025_usd_b"] < lf["naive_gwp100_co2e_externality_usd_b"]
+    muni = ext["municipal_and_material_loss"]
+    assert 2.5 <= muni["municipal_plastic_tipping_2024_usd_b"] <= 2.7
+    assert muni["eref_tip_fee_real_cpiu_chg_2018_2024_pct"] < 0.0
 
     mrf = compute_mrf_macro_correlations(econ, macro)
     assert mrf["correlations"]["quarter_count"] == 12
     assert mrf["correlations"]["r_mrf_net_vs_wastepaper_wpu0912"] is not None
+    assert mrf["correlations"]["p_mrf_net_vs_wastepaper_wpu0912"] < 0.001
+    assert mrf["correlations"]["r_diff_mrf_net_vs_wastepaper_wpu0912"] is not None
 
     pig_scheds = comp["pigouvian_and_bale_ratios"]["polymer_pigouvian_by_schedule"]
     assert set(pig_scheds.keys()) == {"california_2027", "colorado_2027", "oregon_2027", "oregon_2027_base"}
+    or_ldpe = next(r for r in pig_scheds["oregon_2027"] if "LDPE" in r["polymer"])
+    assert or_ldpe["rate_usd_per_lb"] == 0.12
+    assert or_ldpe["epr_to_bale_value_ratio"] < 4.0
+
+    lev = comp["pigouvian_and_bale_ratios"]["stream_carbon_leverage"]
+    assert len(lev) == 7
+    assert sum(s["landfilled_2018_kt"] for s in lev) == 30470.0
+    assert comp["policy_incentives"]["deposit_vs_non_deposit"]["ten_cent_ex_ct_avg_2025_pct"] == 78.5
+    assert "connecticut_before_after_2023_to_2025" in comp["policy_incentives"]["deposit_vs_non_deposit"]
 
 

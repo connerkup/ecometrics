@@ -28,7 +28,7 @@ const SWAP_PRESETS = [
   },
   {
     key: "pp_to_paperboard",
-    label: "Virgin PP Container -> High-PCR Paperboard Tub",
+    label: "Virgin PP Container -> Molded Fiber Tub",
     incKey: "virgin_pp_container",
     altKey: "pcr_paperboard_container",
   },

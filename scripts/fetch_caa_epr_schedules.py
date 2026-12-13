@@ -452,7 +452,7 @@ def build_resin_epr_rates_from_pdfs(
         "flexible_film": co_flex,
         "ps_eps_pvc_other": co_ps,
         "compostable": co_comp,
-        "blended_plastic": _mean([co_pet_b, co_hdpe_pp, co_thermo, co_flex, co_ps]),
+        "blended_plastic": _mean([co_pet_b, co_hdpe_pp, co_thermo, co_flex]),
     }
 
     # Oregon 2027 Base (Pre-Reserve Drawdown) & Final (Net of $80M Reserve)
@@ -516,15 +516,16 @@ def build_resin_epr_rates_from_pdfs(
         "flexible_film": wa_flx,
         "ps_eps_pvc_other": wa_rig,
         "compostable": wa_cmp,
-        "blended_plastic": round(_mean([wa_rig, wa_rig, wa_flx]), 3),
+        "blended_plastic": _mean([wa_rig, wa_rig, wa_flx], digits=3),
     }
 
-    # US Active EPR Mix: Census 2024 population weights across CA (39.43M=0.794), CO (5.96M=0.120), OR (4.27M=0.086)
+    # US Active EPR Mix: Census 2024 population weights across steady-state active states
+    # CA (39.43M=0.794), CO (5.96M=0.120), OR Base pre-reserve (4.27M=0.086)
     mix_rates = {
         k: round(
             0.7940 * ca_rates[k]
             + 0.1200 * co_rates[k]
-            + 0.0860 * or_modes["oregon_2027"][k],
+            + 0.0860 * or_modes["oregon_2027_base"][k],
             3,
         )
         for k in ca_rates
@@ -593,15 +594,81 @@ def build_resin_epr_rates_from_pdfs(
             },
             "multi_state_us_mix": {
                 "key": "multi_state_us_mix",
-                "label": "US Active EPR Mix (Census-Weighted CA/CO/OR)",
+                "label": "US Active EPR Mix (Census-Weighted CA/CO/OR Base)",
                 "status": "weighted_active_2027",
                 "effective_year": 2027,
                 "pdf_url": "https://circularactionalliance.org/",
-                "notes": "2024 US Census population-weighted blend across full-program states: 79.4% CA (39.43M), 12.0% CO (5.96M), 8.6% OR Final (4.27M).",
+                "notes": "2024 US Census population-weighted blend across steady-state full-program states: 79.4% CA (39.43M), 12.0% CO (5.96M), 8.6% OR Base pre-reserve (4.27M).",
                 "rates_per_lb": mix_rates,
             },
         },
     }
+
+
+def build_polymer_reference_rates(
+    ca: List[Dict[str, Any]],
+    co: List[Dict[str, Any]],
+    or_: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Verbatim CAA 2027 polymer rates keyed directly to NREL polymer categories (no category conflation)."""
+    specs = [
+        ("PET", "PET (#1) Clear Bottles", "25_P1P", "PET (#1) - Bottles, Jugs, and Jars (Clear/ Natural)", "PET (#1) - Bottles, Jugs, and Jars (Clear/Natural)"),
+        ("HDPE", "HDPE (#2) Clear Bottles & Jugs", "25_P6P", "HDPE (#2) - Bottles, Jugs and Jars (Clear/ Natural)", "HDPE (#2) - Bottles, Jugs and Jars (Clear/Natural)"),
+        ("PVC", "PVC (#3) Rigid Items", "25_P11P", "PVC (#3) - Rigid Items", "PVC (#3) - Rigid Items"),
+        ("LDPE/LLDPE", "PE (#2/#4) Flexible & Film Items", "25_P16P", "HDPE (#2)/LDPE (#4) Flexible and Film Items", "HDPE (#2)/LDPE (#4) Flexible and Film Items"),
+        ("PP", "PP (#5) Rigid Containers", "25_P41P", "PP (#5) - Containers, Cups, Lids, Plates, Trays, Tubs", "PP (#5) - Bottles, Jugs and Jars"),
+        ("PS", "PS (#6) Expanded/Foamed Containers", "25_P23P", "PS (#6) - Expanded/Foamed Hinged Containers", "PS (#6) Expanded/Foamed Hinged Containers, Plates, Cups, Tubs, Trays, and Other Foamed Containers"),
+    ]
+    rows: List[Dict[str, Any]] = []
+    for polymer, desc, ca_code, co_cat, or_cat in specs:
+        ca_r = _find_ca(ca, ca_code)
+        co_r = _find_cat(co, co_cat)
+        or_r = _find_cat(or_, or_cat)
+        pop_mix = round(
+            0.7940 * float(ca_r["final_rate_usd_per_lb"])
+            + 0.1200 * float(co_r["final_rate_usd_per_lb"])
+            + 0.0860 * float(or_r["base_rate_usd_per_lb"]),
+            3,
+        )
+        rows.append(
+            {
+                "polymer": polymer,
+                "reference_category": desc,
+                "ca_code": ca_code,
+                "ca_category": ca_r["category"],
+                "ca_2027_base": ca_r["base_rate_usd_per_lb"],
+                "ca_2027_all_in": ca_r["final_rate_usd_per_lb"],
+                "co_2027_final": co_r["final_rate_usd_per_lb"],
+                "or_2027_base": or_r["base_rate_usd_per_lb"],
+                "or_2027_final": or_r["final_rate_usd_per_lb"],
+                "us_epr_pop_weighted_usd_per_lb": pop_mix,
+            }
+        )
+    return rows
+
+
+def build_california_component_fee_sensitivity() -> List[Dict[str, Any]]:
+    """Quantify CA SB 54's $0.001/component fee expressed per pound across unit masses."""
+    archetypes = [
+        ("Single-serve wrapper / sachet", 5.0),
+        ("Flexible snack pouch / bag", 10.0),
+        ("Beverage bottle / clam tray", 20.0),
+        ("Rigid tub / dairy container", 45.0),
+        ("Heavy rigid crate / insulated liner", 380.0),
+    ]
+    out: List[Dict[str, Any]] = []
+    for label, grams in archetypes:
+        units_per_lb = 453.59237 / grams
+        out.append(
+            {
+                "archetype": label,
+                "unit_mass_g": grams,
+                "units_per_lb": round(units_per_lb, 2),
+                "component_fee_usd_per_unit": 0.001,
+                "effective_adder_usd_per_lb": round(units_per_lb * 0.001, 4),
+            }
+        )
+    return out
 
 
 def main() -> None:
@@ -613,6 +680,8 @@ def main() -> None:
 
     canonical = build_cross_state_canonical_formats(ca, co, or_, wa)
     resin_rates = build_resin_epr_rates_from_pdfs(ca, co, or_, wa)
+    poly_refs = build_polymer_reference_rates(ca, co, or_)
+    comp_sens = build_california_component_fee_sensitivity()
 
     schedules_payload = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -727,7 +796,9 @@ def main() -> None:
             },
         ],
         "cross_state_canonical_formats": canonical,
+        "polymer_reference_rates": poly_refs,
         "california_incentives_2027": ca_inc,
+        "california_component_fee_sensitivity": comp_sens,
         "schedules": {
             "california_2027": {
                 "state": "CA",

@@ -286,7 +286,7 @@ export function CpgEprView({
         {activeSchedule?.notes && (
           <p className="text-[11px] text-slate-500">
             <span className="font-medium text-slate-700">{activeSchedule.label}:</span>{" "}
-            {activeSchedule.notes}
+            {activeSchedule.notes} Applied uniformly across the editable {coveredSharePct}% covered share placeholder (active EPR states represent 21.2% of US population; brand sales shares vary). SEC 10-K revenue &amp; EBIT match each company&apos;s exact EMF reporting year (with latest FY fallback where unavailable).
           </p>
         )}
       </div>
@@ -516,6 +516,7 @@ export function CpgEprView({
               <TabsList>
                 <TabsTrigger value="matrix">Cross-State Rate Matrix (11 Formats)</TabsTrigger>
                 <TabsTrigger value="states">7-State Status &amp; Official PDFs</TabsTrigger>
+                <TabsTrigger value="ca-component">CA Component Fee ($0.001/unit)</TabsTrigger>
               </TabsList>
               <TabsContent value="matrix" className="pt-3">
                 <Table>
@@ -637,6 +638,33 @@ export function CpgEprView({
                     ))}
                   </TableBody>
                 </Table>
+              </TabsContent>
+              <TabsContent value="ca-component" className="pt-3">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Packaging Archetype</TableHead>
+                      <TableHead className="text-right">Unit Mass</TableHead>
+                      <TableHead className="text-right">Units / lb</TableHead>
+                      <TableHead className="text-right">Component Fee</TableHead>
+                      <TableHead className="text-right">Effective Weight Adder</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(caaSchedules.california_component_fee_sensitivity ?? []).map((row) => (
+                      <TableRow key={row.archetype}>
+                        <TableCell className="font-medium text-slate-900">{row.archetype}</TableCell>
+                        <TableCell className="text-right font-mono-tabular">{row.unit_mass_g.toFixed(0)} g</TableCell>
+                        <TableCell className="text-right font-mono-tabular">{row.units_per_lb.toFixed(2)}</TableCell>
+                        <TableCell className="text-right font-mono-tabular">${row.component_fee_usd_per_unit.toFixed(3)}/unit</TableCell>
+                        <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">+${row.effective_adder_usd_per_lb.toFixed(4)}/lb</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <p className="mt-2.5 text-[11px] text-slate-500">
+                  California SB 54 imposes $0.001 per plastic component on top of weight-based PPMF &amp; base dues, disproportionately penalizing lightweight sachets (+$0.091/lb at 5g) relative to heavy rigid crates (+$0.001/lb at 380g).
+                </p>
               </TabsContent>
             </Tabs>
           </CardContent>

@@ -11,16 +11,16 @@
       "total_weight_lb": 37076368.81107444,
       "covered_weight_lb": 37076368.81107444,
       "base_rate_per_lb": 0.43,
-      "eco_mod_factor": 0.92256447,
-      "effective_rate_per_lb": 0.39670272,
+      "eco_mod_factor": 0.97478843,
+      "effective_rate_per_lb": 0.41915903,
       "gross_epr_fee_usd": 15942838.58876201,
-      "net_epr_fee_usd": 14708296.51265096,
-      "eco_mod_savings_usd": 1234542.07611104,
-      "post_epr_profit_usd": 570740.00734903,
+      "net_epr_fee_usd": 15540894.65700492,
+      "eco_mod_savings_usd": 401943.93175709,
+      "post_epr_profit_usd": -261858.13700492,
       "pre_epr_margin_pct": 9.24632705,
-      "post_epr_margin_pct": 0.34539146,
-      "epr_pct_of_revenue": 8.90093559,
-      "margin_compression_bps": 890.09355873
+      "post_epr_margin_pct": -0.15846719,
+      "epr_pct_of_revenue": 9.40479424,
+      "margin_compression_bps": 940.47942393
     },
     {
       "product_line": "Biodegradable Packaging",
@@ -33,16 +33,16 @@
       "total_weight_lb": 14873507.68268819,
       "covered_weight_lb": 14873507.68268819,
       "base_rate_per_lb": 0.37,
-      "eco_mod_factor": 0.85,
-      "effective_rate_per_lb": 0.3145,
+      "eco_mod_factor": 0.96756757,
+      "effective_rate_per_lb": 0.358,
       "gross_epr_fee_usd": 5503197.84259463,
-      "net_epr_fee_usd": 4677718.16620544,
-      "eco_mod_savings_usd": 825479.6763892,
-      "post_epr_profit_usd": 18614517.38379456,
+      "net_epr_fee_usd": 5324715.75040237,
+      "eco_mod_savings_usd": 178482.09219226,
+      "post_epr_profit_usd": 17967519.79959763,
       "pre_epr_margin_pct": 9.36738908,
-      "post_epr_margin_pct": 7.48616107,
-      "epr_pct_of_revenue": 1.88122802,
-      "margin_compression_bps": 188.12280162
+      "post_epr_margin_pct": 7.22595942,
+      "epr_pct_of_revenue": 2.14142967,
+      "margin_compression_bps": 214.14296655
     },
     {
       "product_line": "Glass Bottles",
@@ -235,16 +235,16 @@
       "total_weight_lb": 37076368.81107444,
       "covered_weight_lb": 37076368.81107444,
       "base_rate_per_lb": 0.21,
-      "eco_mod_factor": 0.92256447,
-      "effective_rate_per_lb": 0.19373854,
+      "eco_mod_factor": 1.0,
+      "effective_rate_per_lb": 0.21,
       "gross_epr_fee_usd": 7786037.45032563,
-      "net_epr_fee_usd": 7183121.55269001,
-      "eco_mod_savings_usd": 602915.89763563,
-      "post_epr_profit_usd": 8095914.96730999,
+      "net_epr_fee_usd": 7786037.45032563,
+      "eco_mod_savings_usd": 0.0,
+      "post_epr_profit_usd": 7492999.06967437,
       "pre_epr_margin_pct": 9.24632705,
-      "post_epr_margin_pct": 4.89935851,
-      "epr_pct_of_revenue": 4.34696854,
-      "margin_compression_bps": 434.69685427
+      "post_epr_margin_pct": 4.53449535,
+      "epr_pct_of_revenue": 4.7118317,
+      "margin_compression_bps": 471.18317044
     },
     {
       "product_line": "Glass Bottles",
@@ -279,16 +279,16 @@
       "total_weight_lb": 14873507.68268819,
       "covered_weight_lb": 14873507.68268819,
       "base_rate_per_lb": 0.27,
-      "eco_mod_factor": 0.85,
-      "effective_rate_per_lb": 0.2295,
+      "eco_mod_factor": 1.0,
+      "effective_rate_per_lb": 0.27,
       "gross_epr_fee_usd": 4015847.07432581,
-      "net_epr_fee_usd": 3413470.01317694,
-      "eco_mod_savings_usd": 602377.06114887,
-      "post_epr_profit_usd": 19878765.53682306,
+      "net_epr_fee_usd": 4015847.07432581,
+      "eco_mod_savings_usd": 0.0,
+      "post_epr_profit_usd": 19276388.47567419,
       "pre_epr_margin_pct": 9.36738908,
-      "post_epr_margin_pct": 7.99460107,
-      "epr_pct_of_revenue": 1.37278801,
-      "margin_compression_bps": 137.27880118
+      "post_epr_margin_pct": 7.75234436,
+      "epr_pct_of_revenue": 1.61504472,
+      "margin_compression_bps": 161.50447198
     },
     {
       "product_line": "Paper Packaging",
@@ -301,16 +301,16 @@
       "total_weight_lb": 21963712.04393392,
       "covered_weight_lb": 21963712.04393392,
       "base_rate_per_lb": 0.1,
-      "eco_mod_factor": 0.86650478,
-      "effective_rate_per_lb": 0.08665048,
+      "eco_mod_factor": 1.0,
+      "effective_rate_per_lb": 0.1,
       "gross_epr_fee_usd": 2196371.20439339,
-      "net_epr_fee_usd": 1903166.13627938,
-      "eco_mod_savings_usd": 293205.06811402,
-      "post_epr_profit_usd": 21412560.90372062,
+      "net_epr_fee_usd": 2196371.20439339,
+      "eco_mod_savings_usd": 0.0,
+      "post_epr_profit_usd": 21119355.83560661,
       "pre_epr_margin_pct": 15.92273682,
-      "post_epr_margin_pct": 14.62302983,
-      "epr_pct_of_revenue": 1.29970699,
-      "margin_compression_bps": 129.97069947
+      "post_epr_margin_pct": 14.42279472,
+      "epr_pct_of_revenue": 1.4999421,
+      "margin_compression_bps": 149.99421032
     },
     {
       "product_line": "Aluminum Cans",
@@ -323,16 +323,16 @@
       "total_weight_lb": 29414006.2364969,
       "covered_weight_lb": 29414006.2364969,
       "base_rate_per_lb": 0.05,
-      "eco_mod_factor": 0.89488231,
-      "effective_rate_per_lb": 0.04474412,
+      "eco_mod_factor": 1.0,
+      "effective_rate_per_lb": 0.05,
       "gross_epr_fee_usd": 1470700.31182485,
-      "net_epr_fee_usd": 1316103.68991237,
-      "eco_mod_savings_usd": 154596.62191247,
-      "post_epr_profit_usd": 38359744.87008763,
+      "net_epr_fee_usd": 1470700.31182485,
+      "eco_mod_savings_usd": 0.0,
+      "post_epr_profit_usd": 38205148.24817516,
       "pre_epr_margin_pct": 18.61389904,
-      "post_epr_margin_pct": 17.99644983,
-      "epr_pct_of_revenue": 0.61744921,
-      "margin_compression_bps": 61.74492065
+      "post_epr_margin_pct": 17.92392093,
+      "epr_pct_of_revenue": 0.68997811,
+      "margin_compression_bps": 68.9978113
     }
   ],
   "swap_foam_to_fiber_600mi": {
@@ -340,11 +340,11 @@
       "bom_per_1k": 2400.0,
       "freight_per_1k": 1562.5,
       "warehouse_per_1k": 458.3333333333333,
-      "epr_per_1k": 405.47419261065204,
+      "epr_per_1k": 382.179251317865,
       "carbon_per_1k": 0.0,
-      "landed_tco_per_1k": 4826.307525943985,
+      "landed_tco_per_1k": 4803.012584651198,
       "units_per_truck": 1248.0,
-      "effective_epr_rate_per_lb": 0.48400000000000004,
+      "effective_epr_rate_per_lb": 0.455,
       "co2e_kg_per_1k": 1950.0
     },
     "alternative": {
@@ -358,37 +358,37 @@
       "effective_epr_rate_per_lb": 0.02125,
       "co2e_kg_per_1k": 620.0
     },
-    "net_savings_per_1k": 1501.466924977039,
-    "annual_ebitda_impact_usd": 1501466.924977039,
+    "net_savings_per_1k": 1478.1719836842526,
+    "annual_ebitda_impact_usd": 1478171.9836842527,
     "co2e_reduction_kg_per_1k": 1330.0,
     "annual_co2e_reduction_kg": 1330000.0,
     "co2e_reduction_pct": 68.2051282051282,
     "breakeven": {
       "breakeven_miles": 0.0,
       "status": "cheaper_at_origin",
-      "non_freight_delta_per_1k": -286.18914719926215,
+      "non_freight_delta_per_1k": -262.8942059064748,
       "freight_savings_per_mile_per_1k": 2.025462962962963
     }
   },
   "breakeven_foam_to_fiber": {
     "breakeven_miles": 0.0,
     "status": "cheaper_at_origin",
-    "non_freight_delta_per_1k": -286.18914719926215,
+    "non_freight_delta_per_1k": -262.8942059064748,
     "freight_savings_per_mile_per_1k": 2.025462962962963
   },
   "migration_plastic_to_paper_50pct": {
     "metrics": {
-      "baseline_revenue_usd": 1039321728.65,
-      "baseline_epr_fee_usd": 21915061.240948588,
-      "post_migration_epr_fee_usd": 14982577.898937853,
-      "epr_fee_delta_usd": -6932483.342010735,
+      "baseline_revenue_usd": 1039321728.6500001,
+      "baseline_epr_fee_usd": 23394656.969499484,
+      "post_migration_epr_fee_usd": 16045874.55531177,
+      "epr_fee_delta_usd": -7348782.414187714,
       "cogs_delta_usd": 3332565.740099907,
       "opex_delta_usd": -777596.5306000113,
-      "baseline_post_epr_profit_usd": 144535815.4190514,
-      "post_migration_profit_usd": 148913329.55156216,
-      "net_ebitda_delta_usd": 4377514.1325107515,
-      "baseline_post_epr_margin_pct": 13.906744315525133,
-      "post_migration_margin_pct": 14.327933829016477,
+      "baseline_post_epr_profit_usd": 143056219.69050053,
+      "post_migration_profit_usd": 147850032.89518824,
+      "net_ebitda_delta_usd": 4793813.204687715,
+      "baseline_post_epr_margin_pct": 13.764382649472717,
+      "post_migration_margin_pct": 14.225627043055686,
       "baseline_emissions_kg_co2": 699084.7899999999,
       "post_migration_emissions_kg_co2": 668013.418,
       "emissions_delta_kg_co2": -31071.371999999974
@@ -414,21 +414,21 @@
       },
       {
         "Metric": "Statutory EPR Fee ($)",
-        "Baseline": 21915061.24,
-        "Post-Migration": 14982577.9,
-        "Delta": -6932483.34
+        "Baseline": 23394656.97,
+        "Post-Migration": 16045874.56,
+        "Delta": -7348782.41
       },
       {
         "Metric": "Post-EPR Net Profit ($)",
-        "Baseline": 144535815.42,
-        "Post-Migration": 148913329.55,
-        "Delta": 4377514.13
+        "Baseline": 143056219.69,
+        "Post-Migration": 147850032.9,
+        "Delta": 4793813.2
       },
       {
         "Metric": "Post-EPR Net Margin (%)",
-        "Baseline": 13.91,
-        "Post-Migration": 14.33,
-        "Delta": 0.42
+        "Baseline": 13.76,
+        "Post-Migration": 14.23,
+        "Delta": 0.46
       },
       {
         "Metric": "Production Emissions (kg CO2e)",

@@ -64,7 +64,7 @@
         "flexible_film": 0.7,
         "ps_eps_pvc_other": 1.39,
         "compostable": 0.27,
-        "blended_plastic": 0.57
+        "blended_plastic": 0.37
       }
     },
     "oregon_2027": {
@@ -115,24 +115,24 @@
         "flexible_film": 0.025,
         "ps_eps_pvc_other": 0.011,
         "compostable": 0.017,
-        "blended_plastic": 0.02
+        "blended_plastic": 0.016
       }
     },
     "multi_state_us_mix": {
       "key": "multi_state_us_mix",
-      "label": "US Active EPR Mix (Census-Weighted CA/CO/OR)",
+      "label": "US Active EPR Mix (Census-Weighted CA/CO/OR Base)",
       "status": "weighted_active_2027",
       "effective_year": 2027,
       "pdf_url": "https://circularactionalliance.org/",
-      "notes": "2024 US Census population-weighted blend across full-program states: 79.4% CA (39.43M), 12.0% CO (5.96M), 8.6% OR Final (4.27M).",
+      "notes": "2024 US Census population-weighted blend across steady-state full-program states: 79.4% CA (39.43M), 12.0% CO (5.96M), 8.6% OR Base pre-reserve (4.27M).",
       "rates_per_lb": {
-        "pet_bottles": 0.363,
-        "rigid_hdpe_pp": 0.371,
-        "pet_thermoforms_other": 0.445,
-        "flexible_film": 0.548,
-        "ps_eps_pvc_other": 0.603,
-        "compostable": 0.433,
-        "blended_plastic": 0.459
+        "pet_bottles": 0.371,
+        "rigid_hdpe_pp": 0.381,
+        "pet_thermoforms_other": 0.463,
+        "flexible_film": 0.576,
+        "ps_eps_pvc_other": 0.634,
+        "compostable": 0.466,
+        "blended_plastic": 0.45
       }
     }
   }

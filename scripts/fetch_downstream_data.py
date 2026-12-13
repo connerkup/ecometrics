@@ -558,7 +558,8 @@ def build_published_benchmarks() -> Dict[str, Any]:
         "eref_landfill_tipping_fees": {
             "source_name": "Environmental Research & Education Foundation (EREF) Analysis of MSW Landfill Tipping Fees",
             "source_url": "https://erefdn.org/analyzing-msw-landfill-tipping-fees/",
-            "unit": "USD per ton (unweighted facility average gate rate)",
+            "unit": "USD per US short ton (unweighted facility average gate rate)",
+            "unit_weight": "US short ton (2,000 lb)",
             "national_annual": [
                 {"year": 2018, "avg_tip_fee_usd_per_ton": 52.62},
                 {"year": 2019, "avg_tip_fee_usd_per_ton": 55.36},
@@ -581,6 +582,9 @@ def build_published_benchmarks() -> Dict[str, Any]:
             "source_name": "Milbrandt et al. (2022), National Renewable Energy Laboratory (NREL), Resources Conservation & Recycling",
             "source_url": "https://www.sciencedirect.com/science/article/pii/S0921344922001495",
             "scope": "U.S. post-consumer plastic waste across municipal landfills (2019 baseline published 2022)",
+            "unit": "thousand_metric_tonnes",
+            "baseline_year": 2019,
+            "market_value_dollar_year": 2019,
             "us_total_plastic_waste_kt": 44000,
             "landfilled_share_pct": 86.0,
             "combusted_share_pct": 9.0,

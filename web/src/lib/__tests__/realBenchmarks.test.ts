@@ -19,7 +19,7 @@ describe("real public datasets & CPG EPR math", () => {
   it("loads non-empty validated public datasets", () => {
     expect(emf.company_count).toBeGreaterThanOrEqual(60);
     expect(sec.company_count).toBe(22);
-    expect(epa.facility_count).toBeGreaterThanOrEqual(300);
+    expect(epa.facility_count).toBe(305);
     expect(epa.latest_year).toBe(2023);
   });
 
@@ -40,9 +40,19 @@ describe("real public datasets & CPG EPR math", () => {
     expect(koCa.method).toBe("17-Resin Mix");
     expect(koCa.weighted_base_rate_per_lb).toBeGreaterThanOrEqual(0.4);
     expect(koCa.weighted_base_rate_per_lb).toBeLessThanOrEqual(0.42);
+    expect(koCa.effective_rate_per_lb).toBeCloseTo(koCa.weighted_base_rate_per_lb, 3);
+    const modulatedCa = resCa.filter((r) => r.eco_mod_factor < 0.99);
+    expect(modulatedCa.length).toBeGreaterThan(0);
+    for (const r of modulatedCa) {
+      expect(r.effective_rate_per_lb).toBeGreaterThan(0.29);
+      expect(r.eco_mod_factor).toBeGreaterThan(0.85);
+    }
     expect(koCa.modeled_epr_fee_usd).toBeGreaterThan(800_000_000);
     expect(mdlzCa.method).toBe("Blended Plastic");
     expect(mdlzCa.weighted_base_rate_per_lb).toBe(0.46);
+    const wmtCa = resCa.find((r) => r.ticker === "WMT")!;
+    expect(wmtCa.latest_year).toBe(2022);
+    expect(wmtCa.fiscal_year).toBe(2022);
 
     // Colorado 2027 penalizes Target flexible film at >3x Coca-Cola's PET bottle $/lb
     const resCo = calculateCpgEprExposure(
@@ -57,6 +67,7 @@ describe("real public datasets & CPG EPR math", () => {
     const koCo = resCo.find((r) => r.ticker === "KO")!;
     const tgtCo = resCo.find((r) => r.ticker === "TGT")!;
     expect(koCo.weighted_base_rate_per_lb).toBeCloseTo(0.18, 2);
+    expect(koCo.eco_mod_factor).toBe(1);
     expect(tgtCo.weighted_base_rate_per_lb).toBeGreaterThan(koCo.weighted_base_rate_per_lb * 3);
 
     // Oregon 2027 final net fees are lower than CA 2027 all-in for Coca-Cola

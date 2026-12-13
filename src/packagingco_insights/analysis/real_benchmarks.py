@@ -27,13 +27,15 @@ def calculate_cpg_epr_exposure(
     buckets: Sequence[Mapping[str, str]] = resin_rates.get("buckets", [])
     blended_rate = float(sched_rates["blended_plastic"])
 
-    # Index latest annual financial record per SEC ticker
+    # Index SEC financials by exact fiscal year + latest fallback per ticker
     sec_latest_by_ticker: Dict[str, Dict[str, Any]] = {}
+    sec_by_ticker_year: Dict[tuple, Dict[str, Any]] = {}
     for comp in sec_companies:
         annuals = comp.get("annuals") or []
         if not annuals:
             continue
-        latest = sorted(annuals, key=lambda a: int(a["fiscal_year"]))[-1]
+        sorted_annuals = sorted(annuals, key=lambda a: int(a["fiscal_year"]))
+        latest = sorted_annuals[-1]
         sec_latest_by_ticker[str(comp["ticker"])] = {
             "fiscal_year": int(latest["fiscal_year"]),
             "revenue_usd": latest.get("revenue_usd"),
@@ -41,6 +43,14 @@ def calculate_cpg_epr_exposure(
             "operating_margin_pct": latest.get("operating_margin_pct"),
             "filing_url": comp.get("filing_url"),
         }
+        for ann in sorted_annuals:
+            sec_by_ticker_year[(str(comp["ticker"]), int(ann["fiscal_year"]))] = {
+                "fiscal_year": int(ann["fiscal_year"]),
+                "revenue_usd": ann.get("revenue_usd"),
+                "operating_income_usd": ann.get("operating_income_usd"),
+                "operating_margin_pct": ann.get("operating_margin_pct"),
+                "filing_url": comp.get("filing_url"),
+            }
 
     share = max(0.0, min(1.0, float(covered_share_pct) / 100.0))
     rows: List[Dict[str, Any]] = []
@@ -74,16 +84,36 @@ def calculate_cpg_epr_exposure(
             d4r_raw if d4r_raw is not None else (rec_raw if rec_raw is not None else 50.0)
         )
 
-        eco_mod = (
+        raw_eco = (
             compute_eco_modulation_factor(pcr_pct, recyclability_proxy)
-            if apply_eco_mod
+            if (
+                apply_eco_mod
+                and weighted_rate > 0.0
+                and jurisdiction not in {"colorado_2027", "washington_2027_early"}
+            )
             else 1.0
         )
-        eff_rate = weighted_rate * eco_mod
+        fixed_surcharge = (
+            0.29
+            if jurisdiction == "california_2027"
+            else (0.2303 if jurisdiction == "multi_state_us_mix" else 0.0)
+        )
+        if fixed_surcharge > 0.0 and weighted_rate > 0.0 and raw_eco != 1.0:
+            non_mod = min(weighted_rate, fixed_surcharge)
+            eff_rate = non_mod + max(0.0, weighted_rate - non_mod) * raw_eco
+            eco_mod = eff_rate / weighted_rate
+        else:
+            eco_mod = raw_eco
+            eff_rate = weighted_rate * eco_mod
         fee_usd = covered_weight_lb * eff_rate
 
         ticker = c.get("ticker")
-        fin = sec_latest_by_ticker.get(str(ticker)) if ticker else None
+        target_yr = int(c["latest_year"])
+        fin = (
+            (sec_by_ticker_year.get((str(ticker), target_yr)) or sec_latest_by_ticker.get(str(ticker)))
+            if ticker
+            else None
+        )
         rev_usd = fin.get("revenue_usd") if fin else None
         op_inc_usd = fin.get("operating_income_usd") if fin else None
 

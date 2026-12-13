@@ -209,6 +209,7 @@ def build_macro_context() -> Dict[str, Any]:
 def build_political_economy(
     census_pops: Dict[str, int],
     caa_schedules: Optional[Dict[str, Any]] = None,
+    cpi_u_annual: Optional[Mapping[str, float]] = None,
 ) -> Dict[str, Any]:
     us_pop = float(census_pops["United States"])
 
@@ -289,6 +290,7 @@ def build_political_economy(
             "region": "South Central",
             "eref_tip_fee_usd_per_ton_range": [38.0, 43.0],
             "population_2024": census_pops["Texas"],
+            "note": "EREF South Central non-EPR benchmark",
         },
         {
             "state_abbr": "FL",
@@ -296,25 +298,59 @@ def build_political_economy(
             "region": "Southeast",
             "eref_tip_fee_usd_per_ton_range": [52.0, 53.0],
             "population_2024": census_pops["Florida"],
+            "note": "EREF Southeast non-EPR benchmark",
+        },
+        {
+            "state_abbr": "PA",
+            "state_name": "Pennsylvania",
+            "region": "Northeast",
+            "eref_tip_fee_usd_per_ton_range": [83.98, 85.45],
+            "population_2024": census_pops["Pennsylvania"],
+            "note": "EREF 2023-2024 Northeast non-EPR state benchmark; high tipping fees without EPR",
+        },
+        {
+            "state_abbr": "OH",
+            "state_name": "Ohio",
+            "region": "Midwest",
+            "eref_tip_fee_usd_per_ton_range": [52.28, 62.0],
+            "population_2024": census_pops["Ohio"],
+            "note": "EREF 2023-2024 Midwest non-EPR state benchmark",
         },
     ]
+
+    cpi20 = float((cpi_u_annual or {}).get("2020", 258.811))
+    cpi25 = float((cpi_u_annual or {}).get("2025", 321.943))
+    cpi_u_factor = cpi25 / cpi20
 
     return {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "us_population_2024": int(us_pop),
         "epa_sc_ghg_2023": {
             "acquisition_method": "published_official_table",
-            "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 2.0% Discount Rate (2020 USD)",
+            "source_name": "US EPA Report on the Social Cost of Greenhouse Gases (Nov 2023), 1.5%/2.0%/2.5% Discount Rates (2020 USD & BLS CPI-U 2025 USD)",
             "source_url": "https://www.epa.gov/environmental-economics/scghg",
             "discount_rate_pct": 2.0,
             "dollar_year": 2020,
+            "inflated_dollar_year": 2025,
+            "cpi_u_2020_to_2025_factor": round(cpi_u_factor, 6),
             "ghgrp_ch4_gwp100": 25.0,
             "methodology_note": (
                 "EPA GHGRP reports CH4 in AR4 CO2e (GWP-100 = 25). Gas-specific SC-CH4 multiplies physical CH4 tonnes "
-                "(ch4_co2e / 25) by SC-CH4 rather than multiplying CO2e by SC-CO2."
+                "(ch4_co2e / 25) by SC-CH4 rather than multiplying CO2e by SC-CO2. 2020 USD values are inflated to 2025 USD "
+                "using BLS CPI-U (CUUR0000SA0)."
             ),
             "sc_co2_usd_per_mt": {"2020": 190, "2025": 210, "2030": 230},
             "sc_ch4_usd_per_mt": {"2020": 1600, "2025": 2000, "2030": 2400},
+            "sc_co2_2025_usd_per_mt_by_discount_rate": {
+                "1.5%": {"usd_2020": 360, "usd_2025": round(360 * cpi_u_factor, 1)},
+                "2.0%": {"usd_2020": 210, "usd_2025": round(210 * cpi_u_factor, 1)},
+                "2.5%": {"usd_2020": 130, "usd_2025": round(130 * cpi_u_factor, 1)},
+            },
+            "sc_ch4_2025_usd_per_mt_by_discount_rate": {
+                "1.5%": {"usd_2020": 2700, "usd_2025": round(2700 * cpi_u_factor, 1)},
+                "2.0%": {"usd_2020": 2000, "usd_2025": round(2000 * cpi_u_factor, 1)},
+                "2.5%": {"usd_2020": 1600, "usd_2025": round(1600 * cpi_u_factor, 1)},
+            },
         },
         "us_deposit_systems": {
             "acquisition_method": "published_benchmark",
@@ -601,7 +637,7 @@ def rebuild_unified_warehouse(
             {
                 "id": "epa_ghgrp",
                 "name": "US EPA GHGRP Envirofacts API (Packaging Plants + Sector 2 Waste Landfills)",
-                "scope": "376 packaging-chain plants + 1,333 MSW landfills, industrial landfills & combustion sites",
+                "scope": f"{epa_fac['facility_count']} active packaging-chain plants (71 zero-emission sites excluded) + 1,333 MSW landfills, industrial landfills & combustion sites",
                 "period": "2019-2023",
                 "record_count": epa_fac["facility_count"] + len(downstream["epa_ghgrp_waste"]["yearly_by_subsector"]),
                 "url": "https://data.epa.gov/efservice/",
@@ -695,8 +731,14 @@ def main() -> None:
     caa_schedules = json.loads((OUT_DIR / "caa_epr_schedules.json").read_text(encoding="utf-8"))
 
     macro = build_macro_context()
-    policy = build_political_economy(macro["census_2024_population"], caa_schedules)
-    composite = build_all_composite_metrics(emf, sec, epa_fac, rates, epa_fate, downstream, macro, policy)
+    policy = build_political_economy(
+        macro["census_2024_population"],
+        caa_schedules,
+        cpi_u_annual=macro["bls_series"]["CUUR0000SA0"]["annual"],
+    )
+    composite = build_all_composite_metrics(
+        emf, sec, epa_fac, rates, epa_fate, downstream, macro, policy, caa_schedules=caa_schedules
+    )
     catalog = rebuild_unified_warehouse(emf, sec, epa_fac, epa_fate, downstream, macro, policy, caa_schedules)
 
     _write_json(OUT_DIR / "macro_context.json", macro, compact=False)

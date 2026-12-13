@@ -466,6 +466,27 @@ export interface CaaFeeLineItem {
   ppmf_weight_fee_usd_per_lb?: number;
 }
 
+export interface PolymerReferenceRateRow {
+  polymer: string;
+  reference_category: string;
+  ca_code: string;
+  ca_category: string;
+  ca_2027_base: number;
+  ca_2027_all_in: number;
+  co_2027_final: number;
+  or_2027_base: number;
+  or_2027_final: number;
+  us_epr_pop_weighted_usd_per_lb: number;
+}
+
+export interface CaComponentFeeSensitivityRow {
+  archetype: string;
+  unit_mass_g: number;
+  units_per_lb: number;
+  component_fee_usd_per_unit: number;
+  effective_adder_usd_per_lb: number;
+}
+
 export interface CaaEprSchedulesDataset {
   generated_at_utc: string;
   source_name: string;
@@ -473,6 +494,8 @@ export interface CaaEprSchedulesDataset {
   total_published_line_items: number;
   enacted_states: CaaEnactedStateMeta[];
   cross_state_canonical_formats: CaaCrossStateFormatRow[];
+  polymer_reference_rates?: PolymerReferenceRateRow[];
+  california_component_fee_sensitivity?: CaComponentFeeSensitivityRow[];
   california_incentives_2027: {
     source_pdf_url: string;
     bonuses_usd_per_ton: Array<{
@@ -504,10 +527,13 @@ export interface PoliticalEconomyDataset {
     source_name: string;
     source_url: string;
     discount_rate_pct: number;
+    cpi_u_2020_to_2025_factor?: number;
     ghgrp_ch4_gwp100: number;
     methodology_note: string;
     sc_co2_usd_per_mt: Record<string, number>;
     sc_ch4_usd_per_mt: Record<string, number>;
+    sc_co2_2025_usd_per_mt_by_discount_rate?: Record<string, { usd_2020: number; usd_2025: number }>;
+    sc_ch4_2025_usd_per_mt_by_discount_rate?: Record<string, { usd_2020: number; usd_2025: number }>;
   };
   us_deposit_systems: {
     source_name: string;
@@ -527,6 +553,14 @@ export interface PoliticalEconomyDataset {
     combined_any_policy_population_millions: number;
     combined_any_policy_us_pop_share_pct: number;
     states: EprStateLawRow[];
+    non_epr_comparison_benchmarks?: Array<{
+      state_abbr: string;
+      state_name: string;
+      region: string;
+      eref_tip_fee_usd_per_ton_range: [number, number];
+      population_2024: number;
+      note?: string;
+    }>;
   };
 }
 
@@ -543,6 +577,8 @@ export interface CpgRealDecouplingRow {
   nominal_rev_chg_pct: number;
   real_cpiu_rev_chg_pct: number;
   real_food_rev_chg_pct: number;
+  cpi_u_window_chg_pct?: number;
+  food_cpi_window_chg_pct?: number;
   plastic_wt_chg_pct: number;
   virgin_wt_chg_pct: number | null;
   latest_kg_per_1k_rev: number;
@@ -563,12 +599,13 @@ export interface PolymerPigouvianRow {
   nrel_landfilled_kt: number | null;
   nrel_bale_midpoint_usd_per_mt: number | null;
   epr_to_bale_value_ratio: number | null;
-  warm_sr_avoided_mtco2e_per_st: number;
+  warm_mfg_carbon_mtco2e_per_st: number | null;
   warm_rec_avoided_mtco2e_per_st: number | null;
-  implied_carbon_price_sr_usd: number;
+  carbon_value_2025_usd_per_st: number | null;
+  implied_carbon_price_sr_usd: number | null;
   implied_carbon_price_rec_usd: number | null;
-  mrf_plus_sc_co2_2025_usd_per_st: number;
-  pigouvian_internalization_ratio: number;
+  epr_to_carbon_value_ratio: number | null;
+  epr_to_mrf_processing_ratio: number;
 }
 
 export interface CompositeMetricsDataset {
@@ -587,6 +624,14 @@ export interface CompositeMetricsDataset {
       plastic_gen_t_per_bn_gdp: number;
       plastic_lf_t_per_bn_gdp: number;
     }>;
+    summary?: {
+      real_gdp_growth_1960_2018_pct: number;
+      paper_pulled_from_landfills_1980_2018_mmt: number;
+      paper_lf_per_gdp_1980_2018_chg_pct: number;
+      plastic_lf_per_gdp_1980_2018_chg_pct: number;
+      cp_peak_lb_per_capita: number;
+      cp_peak_year: number;
+    };
     windows: Record<
       string,
       {
@@ -598,8 +643,6 @@ export interface CompositeMetricsDataset {
           e_gen_gdp: number | null;
           e_lf_gdp: number | null;
           e_gen_household_cons: number | null;
-          r_gen_intensity_vs_us_co2_intensity: number | null;
-          r_lf_intensity_vs_world_co2_intensity: number | null;
         }>;
       }
     >;
@@ -638,6 +681,13 @@ export interface CompositeMetricsDataset {
   };
   externality_ledger: {
     pricing_basis: string;
+    sc_ghg_2025_usd_basis?: {
+      sc_co2_2025_usd_per_mt: number;
+      sc_ch4_2025_usd_per_mt: number;
+      sc_co2_2020_usd_per_mt: number;
+      sc_ch4_2020_usd_per_mt: number;
+      cpi_u_factor: number;
+    };
     value_chain_margins: Array<{
       layer: string;
       company_count: number;
@@ -647,54 +697,82 @@ export interface CompositeMetricsDataset {
       weighted_op_margin_pct: number;
     }>;
     upstream_plants: {
+      active_facility_count: number;
       fossil_co2e_mmt: number;
-      resin_plants_fossil_mmt: number;
       climate_externality_2025_usd_b: number;
-      resin_externality_2025_usd_b: number;
+      climate_externality_sensitivity_usd_b: Record<string, number>;
+      matched_converter_facility_count: number;
+      matched_converter_fossil_mmt: number;
+      matched_converter_externality_2025_usd_b: number;
       converter_op_income_usd_b: number;
-      externality_to_converter_profit_ratio: number;
+      matched_converter_externality_to_profit_pct: number;
+      resin_plant_count: number;
+      resin_plants_fossil_mmt: number;
+      resin_externality_2025_usd_b: number;
+      plastic_pkg_mfg_fossil_mmt: number;
+      resin_to_plastic_mfg_multiple: number | null;
     };
     downstream_landfills: {
       ch4_co2e_mmt: number;
       physical_ch4_mmt: number;
       fossil_co2_mmt: number;
       gas_specific_externality_2025_usd_b: number;
-      gas_specific_externality_2020_usd_b: number;
+      gas_specific_externality_2020_usd_basis_b: number;
+      gas_specific_sensitivity_usd_b: Record<string, number>;
       naive_gwp100_co2e_externality_usd_b: number;
       naive_overstatement_multiple: number;
       big3_waste_op_income_usd_b: number;
-      externality_to_big3_profit_ratio: number;
+      entity_boundary_note: string;
     };
     municipal_and_material_loss: {
-      nrel_lost_plastic_value_usd_b: number;
-      municipal_plastic_tipping_usd_b: number;
-      combined_physical_loss_usd_b: number;
-      loss_vs_10_cpg_op_income_pct: number;
+      nrel_landfilled_metric_kt: number;
+      nrel_landfilled_short_tons_kt: number;
+      nrel_lost_plastic_value_2019_usd_b: number;
+      municipal_plastic_tipping_2024_usd_b: number;
+      eref_2024_tip_fee_usd_per_short_ton: number;
+      eref_tip_fee_nominal_chg_2018_2024_pct: number;
+      eref_tip_fee_real_cpiu_chg_2018_2024_pct: number;
+      cpg_op_income_usd_b: number;
     };
   };
   pigouvian_and_bale_ratios: {
+    total_cp_landfilled_2018_kt?: number;
+    modeled_curbside_landfilled_2018_kt?: number;
+    modeled_curbside_share_of_total_cp_pct?: number;
     polymer_pigouvian_ratios: PolymerPigouvianRow[];
     polymer_pigouvian_by_schedule?: Record<string, PolymerPigouvianRow[]>;
     stream_carbon_leverage: Array<{
       stream: string;
       landfilled_2018_kt: number;
+      landfill_mass_share_of_total_cp_pct?: number;
       landfill_mass_share_pct: number;
-      avoided_mtco2e_per_st: number;
-      uncaptured_mmtco2e_per_yr: number;
-      carbon_opp_share_pct: number;
-      carbon_to_mass_leverage: number;
-      energy_saved_mmbtu_per_st: number;
-      mmbtu_per_mtco2e: number;
+      modeled_curbside_mass_share_pct?: number | null;
+      avoided_mtco2e_per_st: number | null;
+      uncaptured_mmtco2e_per_yr: number | null;
+      carbon_opp_share_pct: number | null;
+      carbon_to_mass_leverage: number | null;
+      energy_saved_mmbtu_per_st: number | null;
+      mmbtu_per_mtco2e: number | null;
+      excluded_reason?: string | null;
     }>;
   };
   mrf_macro_correlations: {
     processing_cost_benchmark_usd_per_ton: number;
     correlations: {
       quarter_count: number;
+      sample_note?: string;
       r_mrf_net_vs_wastepaper_wpu0912: number | null;
+      p_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      r_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      p_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_mrf_net_vs_plastic_resin_wpu066: number | null;
+      p_mrf_net_vs_plastic_resin_wpu066?: number | null;
+      r_diff_mrf_net_vs_plastic_resin_wpu066?: number | null;
+      p_diff_mrf_net_vs_plastic_resin_wpu066?: number | null;
       r_mrf_net_vs_corrugated_wpu091503: number | null;
+      p_mrf_net_vs_corrugated_wpu091503?: number | null;
       r_mrf_net_vs_crude_oil_wpu0561: number | null;
+      p_mrf_net_vs_crude_oil_wpu0561?: number | null;
     };
     quarters: Array<{
       quarter: string;
@@ -712,8 +790,11 @@ export interface CompositeMetricsDataset {
       non_deposit_avg_pct: number;
       capture_multiple: number;
       ten_cent_states_avg_2025_pct: number | null;
+      ten_cent_ex_ct_avg_2025_pct?: number | null;
+      ten_cent_pop_weighted_2025_pct?: number | null;
       five_cent_states_avg_2025_pct: number | null;
-      connecticut_did_2023_to_2025: {
+      five_cent_pop_weighted_2025_pct?: number | null;
+      connecticut_before_after_2023_to_2025: {
         rate_2023_pct_at_5c: number;
         rate_2024_pct_at_10c: number;
         rate_2025_pct_at_10c: number;

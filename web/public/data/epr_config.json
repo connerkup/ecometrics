@@ -4,7 +4,7 @@
     "california_2027": {
       "key": "california_2027",
       "label": "California SB 54 (CAA 2027 Prelim, All-In)",
-      "source_note": "CAA California Preliminary 2027 schedule (published Oct 1, 2026): base fees plus mandatory +$0.03/lb Reuse and +$0.26/lb PPMF weight fees on plastic components.",
+      "source_note": "CAA California Preliminary 2027 schedule (published Oct 1, 2026): base fees plus mandatory +$0.03/lb Reuse, +$0.26/lb PPMF weight surcharge, and $0.001/component fee on plastics.",
       "effective_year": 2027,
       "base_rates_per_lb": {
         "Aluminum Cans": 0.01,
@@ -14,15 +14,18 @@
         "Plastic Containers": 0.43,
         "Clear PET (#1) Rigid": 0.41,
         "Flexible PE Film": 0.54,
-        "EPS Foam / Non-Recyclable Laminate": 0.44
+        "EPS Foam / Non-Recyclable Laminate": 0.44,
+        "Polycoated Paperboard (Plastic-Lined)": 0.36
       },
       "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "low_recyclability_malus": 0.1,
+      "fixed_plastic_surcharge_per_lb": 0.29,
+      "component_fee_usd_per_unit": 0.001
     },
     "colorado_2027": {
       "key": "colorado_2027",
       "label": "Colorado HB 22-1355 (CAA 2027 Final)",
-      "source_note": "CAA Colorado Final 2027 Producer Dues schedule (published Oct 1, 2026) with passive Detriments, Not-on-MRL, and High Recycling Rate modifiers.",
+      "source_note": "CAA Colorado Final 2027 Producer Dues schedule (published Oct 1, 2026); passive detriments and High Recycling Rate modifiers are already built into published dues.",
       "effective_year": 2027,
       "base_rates_per_lb": {
         "Aluminum Cans": 0.05,
@@ -32,10 +35,13 @@
         "Plastic Containers": 0.21,
         "Clear PET (#1) Rigid": 0.18,
         "Flexible PE Film": 0.62,
-        "EPS Foam / Non-Recyclable Laminate": 2.09
+        "EPS Foam / Non-Recyclable Laminate": 2.09,
+        "Polycoated Paperboard (Plastic-Lined)": 0.25
       },
-      "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "pcr_bonus_max": 0.0,
+      "low_recyclability_malus": 0.0,
+      "fixed_plastic_surcharge_per_lb": 0.0,
+      "component_fee_usd_per_unit": 0.0
     },
     "oregon_2027": {
       "key": "oregon_2027",
@@ -50,10 +56,13 @@
         "Plastic Containers": 0.21,
         "Clear PET (#1) Rigid": 0.19,
         "Flexible PE Film": 0.12,
-        "EPS Foam / Non-Recyclable Laminate": 0.74
+        "EPS Foam / Non-Recyclable Laminate": 0.74,
+        "Polycoated Paperboard (Plastic-Lined)": 0.34
       },
       "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "low_recyclability_malus": 0.1,
+      "fixed_plastic_surcharge_per_lb": 0.0,
+      "component_fee_usd_per_unit": 0.0
     },
     "oregon_2027_base": {
       "key": "oregon_2027_base",
@@ -68,15 +77,18 @@
         "Plastic Containers": 0.32,
         "Clear PET (#1) Rigid": 0.28,
         "Flexible PE Film": 0.29,
-        "EPS Foam / Non-Recyclable Laminate": 1.13
+        "EPS Foam / Non-Recyclable Laminate": 1.13,
+        "Polycoated Paperboard (Plastic-Lined)": 0.47
       },
       "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "low_recyclability_malus": 0.1,
+      "fixed_plastic_surcharge_per_lb": 0.0,
+      "component_fee_usd_per_unit": 0.0
     },
     "washington_2027_early": {
       "key": "washington_2027_early",
       "label": "Washington SB 5284 (CAA 2027 Early Fees)",
-      "source_note": "CAA Washington 2027 Early Fees covering program buildout and regulatory costs (full per-pound material management fees launch in 2030).",
+      "source_note": "CAA Washington 2027 Early Fees covering program buildout and regulatory costs (flat startup dues; full material management fees launch in 2030).",
       "effective_year": 2027,
       "base_rates_per_lb": {
         "Aluminum Cans": 0.009,
@@ -86,28 +98,34 @@
         "Plastic Containers": 0.011,
         "Clear PET (#1) Rigid": 0.011,
         "Flexible PE Film": 0.025,
-        "EPS Foam / Non-Recyclable Laminate": 0.011
+        "EPS Foam / Non-Recyclable Laminate": 0.011,
+        "Polycoated Paperboard (Plastic-Lined)": 0.005
       },
-      "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "pcr_bonus_max": 0.0,
+      "low_recyclability_malus": 0.0,
+      "fixed_plastic_surcharge_per_lb": 0.0,
+      "component_fee_usd_per_unit": 0.0
     },
     "multi_state_us_mix": {
       "key": "multi_state_us_mix",
-      "label": "US Active EPR Mix (Census-Weighted CA/CO/OR)",
-      "source_note": "2024 US Census population-weighted active mix: 79.4% California (39.43M), 12.0% Colorado (5.96M), and 8.6% Oregon Final (4.27M).",
+      "label": "US Active EPR Mix (Census-Weighted CA/CO/OR Base)",
+      "source_note": "2024 US Census population-weighted steady-state mix: 79.4% California (39.43M), 12.0% Colorado (5.96M), and 8.6% Oregon Base pre-reserve (4.27M).",
       "effective_year": 2027,
       "base_rates_per_lb": {
-        "Aluminum Cans": 0.0062,
-        "Biodegradable Packaging": 0.364,
-        "Clear PET (#1) Rigid": 0.3635,
-        "EPS Foam / Non-Recyclable Laminate": 0.6638,
-        "Flexible PE Film": 0.5135,
-        "Glass Bottles": 0.0219,
-        "Paper Packaging": 0.0336,
-        "Plastic Containers": 0.3847
+        "Aluminum Cans": 0.0114,
+        "Biodegradable Packaging": 0.3958,
+        "Clear PET (#1) Rigid": 0.3712,
+        "EPS Foam / Non-Recyclable Laminate": 0.6973,
+        "Flexible PE Film": 0.5281,
+        "Glass Bottles": 0.0253,
+        "Paper Packaging": 0.0379,
+        "Plastic Containers": 0.3941,
+        "Polycoated Paperboard (Plastic-Lined)": 0.3563
       },
-      "pcr_bonus_max": 0.15,
-      "low_recyclability_malus": 0.1
+      "pcr_bonus_max": 0.12,
+      "low_recyclability_malus": 0.08,
+      "fixed_plastic_surcharge_per_lb": 0.2303,
+      "component_fee_usd_per_unit": 0.0008
     }
   },
   "archetypes": {
@@ -151,7 +169,7 @@
       "monthly_pallet_storage_usd": 22.0
     },
     "pcr_paperboard_container": {
-      "name": "High-PCR Lined Paperboard Tub (Alternative)",
+      "name": "Uncoated High-PCR Molded Fiber Tub (Alternative)",
       "material_category": "Paper Packaging",
       "unit_bom_usd": 0.46,
       "unit_weight_kg": 0.042,

@@ -1320,7 +1320,7 @@
     "eref_landfill_tipping_fees": {
       "source_name": "Environmental Research & Education Foundation (EREF) Analysis of MSW Landfill Tipping Fees",
       "source_url": "https://erefdn.org/analyzing-msw-landfill-tipping-fees/",
-      "unit": "USD per ton (unweighted facility average gate rate)",
+      "unit": "USD per US short ton (unweighted facility average gate rate)",
       "national_annual": [
         {
           "year": 2018,
@@ -1382,7 +1382,8 @@
           "year": 2023,
           "avg_tip_fee_usd_per_ton": 43.18
         }
-      ]
+      ],
+      "unit_weight": "US short ton (2,000 lb)"
     },
     "nrel_landfilled_plastics_2022": {
       "source_name": "Milbrandt et al. (2022), National Renewable Energy Laboratory (NREL), Resources Conservation & Recycling",
@@ -1446,7 +1447,10 @@
           "landfilled_kt": 614,
           "market_value_usd_per_ton_range": null
         }
-      ]
+      ],
+      "unit": "thousand_metric_tonnes",
+      "baseline_year": 2019,
+      "market_value_dollar_year": 2019
     },
     "trp_residential_capture_2024": {
       "source_name": "The Recycling Partnership - 2024 State of Recycling Report",

@@ -50,7 +50,15 @@ const SHORT_CPG_NAMES: Record<string, string> = {
   MDLZ: "Mondelez",
   SBUX: "Starbucks",
   TGT: "Target",
+  MKC: "McCormick",
+  COTY: "Coty",
 };
+
+function formatPVal(p: number | null | undefined): string {
+  if (p === null || p === undefined) return "n/a";
+  if (p < 0.0001) return "p < 0.0001";
+  return `p = ${p.toFixed(3)}`;
+}
 
 const SHORT_CHAIN_LABELS: Record<string, string> = {
   "National Waste & Landfill Giants (WM, RSG, WCN)": "Landfill\nGiants",
@@ -126,7 +134,11 @@ export function OverviewView({
   const wasteGiantsMargin = ledger.value_chain_margins[0]?.median_op_margin_pct ?? 18.06;
   const converterMargin = ledger.value_chain_margins[3]?.median_op_margin_pct ?? 9.29;
   const tenCentAvg = policySummary.deposit_vs_non_deposit.ten_cent_states_avg_2025_pct ?? 83.0;
+  const tenCentExCtAvg = policySummary.deposit_vs_non_deposit.ten_cent_ex_ct_avg_2025_pct ?? 78.5;
   const nonDepositAvg = policySummary.deposit_vs_non_deposit.non_deposit_avg_pct;
+  const macroSummary = macro.summary;
+  const erefNomChg = ledger.municipal_and_material_loss.eref_tip_fee_nominal_chg_2018_2024_pct;
+  const erefRealChg = ledger.municipal_and_material_loss.eref_tip_fee_real_cpiu_chg_2018_2024_pct;
 
   // Act 1 Chart: Paper vs Plastic Landfilled (Normalized per $1B Real GDP OR Total Million Tons)
   const act1Option = useMemo(() => {
@@ -324,9 +336,11 @@ export function OverviewView({
     };
   }, [mrfCorr]);
 
-  // Act 4 Left: Share of Landfill Weight vs Share of Lost Climate Benefit
+  // Act 4 Left: Share of Curbside Landfill Weight vs Share of Lost Climate Benefit
   const act4LeverageOption = useMemo(() => {
-    const streams = ratios.stream_carbon_leverage;
+    const streams = ratios.stream_carbon_leverage.filter(
+      (s) => s.carbon_opp_share_pct !== null && s.modeled_curbside_mass_share_pct !== null
+    );
     return {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
       legend: { top: 0, left: "center", textStyle: { fontSize: 10 } },
@@ -344,15 +358,15 @@ export function OverviewView({
       },
       series: [
         {
-          name: "Share of Landfill Weight",
+          name: "Share of Curbside Landfill Weight",
           type: "bar",
-          data: streams.map((s) => s.landfill_mass_share_pct),
+          data: streams.map((s) => s.modeled_curbside_mass_share_pct ?? s.landfill_mass_share_pct),
           itemStyle: { color: "#CBD5E1", borderRadius: [2, 2, 0, 0] },
         },
         {
           name: "Share of Missed Carbon Savings",
           type: "bar",
-          data: streams.map((s) => s.carbon_opp_share_pct),
+          data: streams.map((s) => s.carbon_opp_share_pct ?? 0),
           itemStyle: { color: "#0F766E", borderRadius: [2, 2, 0, 0] },
         },
       ],
@@ -438,43 +452,47 @@ export function OverviewView({
 
   const activePolymerRows =
     ratios.polymer_pigouvian_by_schedule?.[act5Schedule] ?? ratios.polymer_pigouvian_ratios;
-  const orPlaFinalRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027?.find((r) =>
-    r.polymer.includes("PLA")
-  );
-  const orPlaBaseRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027_base?.find((r) =>
-    r.polymer.includes("PLA")
-  );
-  const orPetFinalRow = ratios.polymer_pigouvian_by_schedule?.oregon_2027?.find(
-    (r) => r.polymer === "PET"
-  );
+  const coRows = ratios.polymer_pigouvian_by_schedule?.colorado_2027 ?? [];
+  const orFinalRows = ratios.polymer_pigouvian_by_schedule?.oregon_2027 ?? [];
+  const orBaseRows = ratios.polymer_pigouvian_by_schedule?.oregon_2027_base ?? [];
+  const coPsRow = coRows.find((r) => r.polymer.includes("PS"));
+  const coLdpeRow = coRows.find((r) => r.polymer.includes("LDPE"));
+  const orLdpeFinalRow = orFinalRows.find((r) => r.polymer.includes("LDPE"));
+  const orPlaFinalRow = orFinalRows.find((r) => r.polymer.includes("PLA"));
+  const orPlaBaseRow = orBaseRows.find((r) => r.polymer.includes("PLA"));
+  const orPetFinalRow = orFinalRows.find((r) => r.polymer === "PET");
+  const aluLeverage = ratios.stream_carbon_leverage.find((s) => s.stream.includes("Aluminum"));
+  const glassLeverage = ratios.stream_carbon_leverage.find((s) => s.stream.includes("Glass"));
   const koPanel = cpgDecouple.cpi_deflated_cpg_panel.find((r) => r.ticker === "KO");
   const tgtPanel = cpgDecouple.cpi_deflated_cpg_panel.find((r) => r.ticker === "TGT");
   const coRateSpread =
     koPanel && tgtPanel && koPanel.co_2027_rate_per_lb > 0
       ? tgtPanel.co_2027_rate_per_lb / koPanel.co_2027_rate_per_lb
       : 3.4;
+  const cpgPanelCount = cpgDecouple.cpi_deflated_cpg_panel.length;
+  const secCpgCount = sec.companies.filter((c) => c.cohort === "cpg").length;
 
   const act5HeadlineBySchedule: Record<
     typeof act5Schedule,
     { title: string; subtitle: string }
   > = {
     california_2027: {
-      title: "California's flat +$0.29/lb plastic tax floors all resins at $0.41-$0.54/lb",
+      title: "California's flat +$0.29/lb plastic tax floors all resins at $0.39-$0.55/lb",
       subtitle:
-        "2027 Prelim includes $0.03 Reuse + $0.26 PPMF surcharge (vs $0.01-$0.03/lb plastic-free fiber & aluminum)",
+        "2027 Prelim includes $0.03 Reuse + $0.26 PPMF weight surcharge (+$0.001/component fee) vs $0.01-$0.025/lb metal & fiber",
     },
     colorado_2027: {
-      title: "Colorado 2027 dues hit $1.39-$2.09/lb on EPS and 19x-70x scrap value on film & foam",
+      title: `Colorado 2027 dues hit $${coPsRow ? coPsRow.rate_usd_per_lb.toFixed(2) : "2.09"}/lb on EPS (${coLdpeRow?.epr_to_bale_value_ratio ? `${coLdpeRow.epr_to_bale_value_ratio.toFixed(1)}x` : "17.1x"} scrap on PE film)`,
       subtitle:
-        "92c of every $1 funds collection & MRFs; steep recyclability gradient ($0.18 PET to $2.09 EPS)",
+        "92c of every $1 funds collection & MRFs; steepest recyclability spread ($0.18 PET to $2.09 EPS foodservice)",
     },
     oregon_2027: {
-      title: "Oregon 2027 net fees drop after an $80M reserve refund, yet PLA still pays 3.85x cost",
+      title: `Oregon 2027 net fees cut PE film to $${orLdpeFinalRow ? orLdpeFinalRow.rate_usd_per_lb.toFixed(2) : "0.12"}/lb, yet PLA still pays ${orPlaFinalRow?.epr_to_carbon_value_ratio ? `${orPlaFinalRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "1.56x"} mfg carbon cost`,
       subtitle:
         "Final 2027 invoiced rates after $80M reserve drawdown (Aluminum -$0.09/lb, Clear HDPE -$0.04/lb credits)",
     },
     oregon_2027_base: {
-      title: "Oregon 2027 pre-reserve base rates tax PLA at $0.89/lb (6.85x cleanup + carbon cost)",
+      title: `Oregon 2027 pre-reserve base rates tax PLA at $0.89/lb (${orPlaBaseRow?.epr_to_carbon_value_ratio ? `${orPlaBaseRow.epr_to_carbon_value_ratio.toFixed(2)}x` : "2.78x"} mfg carbon cost)`,
       subtitle: "Underlying steady-state cost allocation before one-time ~$80M reserve credit",
     },
   };
@@ -487,7 +505,7 @@ export function OverviewView({
       {/* Thesis Hero */}
       <header className="space-y-3">
         <div className="text-[11px] font-medium uppercase tracking-wider text-teal-700">
-          Public Filings, EPA &amp; Market Audit ({emf.company_count} Brands · {sec.company_count + downstream.sec_waste_operators.company_count} SEC Filers · {epa.facility_count} Plants · 1,333 Landfills)
+          Public Filings, EPA &amp; Market Audit ({emf.company_count} Brands · {sec.company_count + downstream.sec_waste_operators.company_count} SEC Filers · {epa.facility_count} Active Plants · 1,333 Landfills)
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
           Why America Throws Away $7 Billion in Plastic Every Year
@@ -507,7 +525,7 @@ export function OverviewView({
             {
               label: "US Plastic Buried Each Year",
               value: `${(nrel.total_landfilled_kt / 1000).toFixed(1)}M t`,
-              detail: `$${nrel.estimated_lost_market_value_usd_billions.toFixed(1)}B/yr lost scrap value (NREL)`,
+              detail: `$${nrel.estimated_lost_market_value_usd_billions.toFixed(1)}B/yr lost scrap (2019 USD, NREL)`,
               tone: "amber",
             },
             {
@@ -517,8 +535,8 @@ export function OverviewView({
             },
             {
               label: "Bottle Return With 10c Deposit",
-              value: `${tenCentAvg.toFixed(0)}%`,
-              detail: `vs ${nonDepositAvg.toFixed(0)}% with no deposit (CRI)`,
+              value: `${tenCentExCtAvg.toFixed(1)}%`,
+              detail: `ex-CT (${tenCentAvg.toFixed(0)}% w/ CT) vs ${nonDepositAvg.toFixed(0)}% w/o deposit`,
               tone: "positive",
             },
           ]}
@@ -535,7 +553,7 @@ export function OverviewView({
             America already proved growth does not require bigger dumps, everywhere except plastic
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            As the real US economy grew 473% from 1960 to 2018, total packaging buried in landfills actually peaked in 1980 and fell {Math.abs(totalFate?.summary.landfilled_vs_peak_pct ?? 29.6).toFixed(0)}%. For every new ton of paper and cardboard produced since 1980, recycling absorbed {paperCap?.incremental_capture_pct?.toFixed(0) ?? "172"}% of the growth and pulled 12.3M tons back out of landfills. For plastic, {plasticCap?.incremental_landfill_pct?.toFixed(0) ?? "61"}% of every new ton went straight into a dump.
+            As the real US economy grew {(macroSummary?.real_gdp_growth_1960_2018_pct ?? 472.7).toFixed(0)}% from 1960 to 2018, total packaging buried in landfills actually peaked in 1980 and fell {Math.abs(totalFate?.summary.landfilled_vs_peak_pct ?? 29.6).toFixed(0)}%. For every new ton of paper and cardboard produced since 1980, recycling absorbed {paperCap?.incremental_capture_pct?.toFixed(0) ?? "172"}% of the growth and pulled {(macroSummary?.paper_pulled_from_landfills_1980_2018_mmt ?? 12.3).toFixed(1)}M tons back out of landfills. For plastic, {plasticCap?.incremental_landfill_pct?.toFixed(0) ?? "61"}% of every new ton went straight into a dump.
           </p>
         </div>
 
@@ -543,10 +561,10 @@ export function OverviewView({
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <CardTitle>
-                Since 1980, cardboard going to landfills per $1B of economic output fell 88% while plastic stayed flat
+                Since 1980, cardboard going to landfills per $1B of economic output fell {Math.abs(macroSummary?.paper_lf_per_gdp_1980_2018_chg_pct ?? -87.7).toFixed(0)}% while plastic rose {(macroSummary?.plastic_lf_per_gdp_1980_2018_chg_pct ?? 9.2).toFixed(0)}%
               </CardTitle>
               <CardDescription>
-                US packaging landfilled (US EPA SMM 1960-2018 normalized by World Bank constant-2015 USD GDP; per-capita packaging peaked in 2000 at 538 lb)
+                US packaging landfilled (US EPA SMM 1960-2018 normalized by World Bank constant-2015 USD GDP; per-capita packaging peaked in {macroSummary?.cp_peak_year ?? 2000} at {Math.round(macroSummary?.cp_peak_lb_per_capita ?? 538)} lb)
               </CardDescription>
             </div>
             <Tabs value={act1Mode} onValueChange={(v) => setAct1Mode(v as "per-gdp" | "tons")}>
@@ -576,7 +594,7 @@ export function OverviewView({
             Did major consumer brands shrink plastic per sale, or did grocery prices just go up 30%?
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            Removing merger distortions (Amcor acquiring Berry Global) leaves {brandOnly.company_count} consistent consumer brands that held total plastic flat ({brandOnly.weight_chg_pct.toFixed(1)}%) and quadrupled recycled content ({brandOnly.weighted_pcr_2018_pct.toFixed(1)}% to {brandOnly.weighted_pcr_2025_pct.toFixed(1)}%), cutting virgin plastic {Math.abs(brandOnly.virgin_chg_pct).toFixed(0)}%. But when companies report "plastic per dollar of revenue" during a 30% inflation wave, raising prices makes packaging look lighter on paper. Stripping out inflation flips {signedFlippedCount} of 8 major US brands from "improving" to "getting more plastic-intensive."
+            Removing merger distortions (Amcor acquiring Berry Global) leaves {brandOnly.company_count} consistent consumer brands that held total plastic flat ({brandOnly.weight_chg_pct.toFixed(1)}%) and raised recycled content ({brandOnly.weighted_pcr_2018_pct.toFixed(1)}% to {brandOnly.weighted_pcr_2025_pct.toFixed(1)}%), cutting virgin plastic {Math.abs(brandOnly.virgin_chg_pct).toFixed(0)}%. But when companies report "plastic per dollar of revenue" during a sharp inflation wave, raising prices makes packaging look lighter on paper. Deflating each firm&apos;s own reporting window flips {signedFlippedCount} of {cpgPanelCount} multi-year public US brands from "improving" to "getting more plastic-intensive."
           </p>
         </div>
 
@@ -587,13 +605,13 @@ export function OverviewView({
                 In real dollars, Coca-Cola, Starbucks, and Target used more plastic per sale, not less
               </CardTitle>
               <CardDescription>
-                % change in plastic weight per $1,000 revenue (SEC 10-K + EMF 2026) before vs after US BLS inflation adjustment
+                % change in plastic weight per $1,000 revenue (SEC 10-K + EMF 2026) before vs after firm-window US BLS inflation adjustment
               </CardDescription>
             </div>
-            <Tabs value={act2Deflator} onValueChange={(v) => setAct2Deflator(v as "food" | "cpiu")}>
+            <Tabs value={act2Deflator} onValueChange={(v) => setAct2Deflator(v as "cpiu" | "food")}>
               <TabsList className="border-b-0">
-                <TabsTrigger value="food">Grocery Prices (+29.6%)</TabsTrigger>
-                <TabsTrigger value="cpiu">Overall CPI (+25.9%)</TabsTrigger>
+                <TabsTrigger value="food">Grocery CPI (firm window)</TabsTrigger>
+                <TabsTrigger value="cpiu">Overall CPI-U (firm window)</TabsTrigger>
               </TabsList>
             </Tabs>
           </CardHeader>
@@ -601,7 +619,7 @@ export function OverviewView({
             <EChart
               option={act2Option}
               height={320}
-              ariaLabel="Nominal versus inflation-adjusted plastic intensity across 8 public CPG brands"
+              ariaLabel="Nominal versus inflation-adjusted plastic intensity across 9 public CPG brands"
             />
           </CardContent>
         </Card>
@@ -622,7 +640,7 @@ export function OverviewView({
             Why landfills earn 18% margins while recycling sorting plants lose money on every ton
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            In FY2025 SEC 10-K filings, national landfill operators (WM, Republic Services, Waste Connections) earned nearly double the operating margin of the factories that make bottles and boxes ({wasteGiantsMargin.toFixed(1)}% vs {converterMargin.toFixed(1)}%), and five times a Northeast recycling-heavy hauler (Casella at 3.5%). Permitted landfill airspace acts like a local tollbooth (gate fees rose 18% to $62-$84/ton), while sorting plants track volatile spot recovered paper (r = {mrfCorr.correlations.r_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}) and resin (r = {mrfCorr.correlations.r_mrf_net_vs_plastic_resin_wpu066?.toFixed(2)}), sinking to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton against ~$90 sorting costs in late 2025.
+            In FY2025 SEC 10-K filings, national landfill operators (WM, Republic Services, Waste Connections) earned nearly double the operating margin of the factories that make bottles and boxes ({wasteGiantsMargin.toFixed(1)}% vs {converterMargin.toFixed(1)}%), and five times a Northeast recycling-heavy hauler (Casella at 3.5%). Landfill gate fees rose {erefNomChg.toFixed(1)}% nominally from 2018 to 2024 ($52.62 to $62.28/short ton national average, or {erefRealChg.toFixed(1)}% real in CPI-U terms, vs ~$84/t in the Northeast), while MRF resale revenue tracks spot recovered paper (r = {mrfCorr.correlations.r_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, {formatPVal(mrfCorr.correlations.p_mrf_net_vs_wastepaper_wpu0912)}; first-diff r = {mrfCorr.correlations.r_diff_mrf_net_vs_wastepaper_wpu0912?.toFixed(2)}, n = {mrfCorr.correlations.quarter_count} quarters) and resin (r = {mrfCorr.correlations.r_mrf_net_vs_plastic_resin_wpu066?.toFixed(2)}), sinking to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton against ~$90 sorting costs in late 2025.
           </p>
         </div>
 
@@ -643,10 +661,10 @@ export function OverviewView({
           <Card>
             <CardHeader>
               <CardTitle>
-                Sorted bale resale fell from ${mrfPeak.with_residuals_usd_per_ton.toFixed(0)} to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton, leaving a $37/ton hole
+                Sorted bale resale fell from ${mrfPeak.with_residuals_usd_per_ton.toFixed(0)} to ${mrfLatest.with_residuals_usd_per_ton.toFixed(0)}/ton, leaving a ${(mrfCorr.processing_cost_benchmark_usd_per_ton - mrfLatest.with_residuals_usd_per_ton).toFixed(0)}/ton hole
               </CardTitle>
               <CardDescription>
-                Northeast sorting plant (MRF) net bale revenue after contamination vs ~$90/ton sorting cost (NERC; trash drag reached {mrfLatest.contamination_tax_pct.toFixed(0)}% in Q4 2025)
+                Northeast sorting plant (MRF) net bale revenue after contamination vs ~$90/ton sorting cost (NERC n={mrfCorr.correlations.quarter_count} quarters, 2023 omitted; trash drag hit {mrfLatest.contamination_tax_pct.toFixed(0)}% in Q4 2025)
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -675,21 +693,21 @@ export function OverviewView({
             Buried plastic does not rot into methane, and throwing away aluminum wastes 10x more carbon
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            In a landfill, plastic sits nearly inert (0.02 tons CO2e per ton); the {ledger.downstream_landfills.ch4_co2e_mmt}M tons of US landfill methane come from rotting food and paper. Plastic&apos;s real carbon damage happens earlier inside {epa.facilities.filter((f) => f.sector_label === "Plastics Resin Mfg").length} chemical resin plants ({ledger.upstream_plants.resin_plants_fossil_mmt}M tons CO2, 39x downstream bottle/film factories) and as buried hydrocarbon energy. Meanwhile, because smelting new aluminum is so energy-intensive, recycling 1 million tons of landfilled aluminum saves almost as much carbon as recycling all 10 million tons of landfilled packaging plastic.
+            In a landfill, plastic sits nearly inert (0.02 tons CO2e per ton); the {ledger.downstream_landfills.ch4_co2e_mmt}M tons of US landfill methane come from rotting food and paper. Plastic&apos;s real carbon damage happens earlier inside {ledger.upstream_plants.resin_plant_count} active chemical resin plants ({ledger.upstream_plants.resin_plants_fossil_mmt}M tons CO2, {ledger.upstream_plants.resin_to_plastic_mfg_multiple ?? 39}x downstream plastic/foam packaging factories) and as buried hydrocarbon energy. Meanwhile, because smelting new aluminum is so energy-intensive, recycling 1 million tons of landfilled aluminum saves almost as much carbon as recycling all 10 million tons of landfilled packaging plastic.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <Card>
             <CardHeader>
-              <CardTitle>Aluminum is 4% of landfill weight but 22% of missed carbon savings</CardTitle>
-              <CardDescription>Share of 2018 EPA landfilled packaging tonnage vs uncaptured WARM v16 recycling savings</CardDescription>
+              <CardTitle>Aluminum is {aluLeverage?.modeled_curbside_mass_share_pct?.toFixed(1) ?? "4.3"}% of curbside weight but {aluLeverage?.carbon_opp_share_pct?.toFixed(1) ?? "21.5"}% of missed carbon savings</CardTitle>
+              <CardDescription>5 curbside-modeled streams ({ratios.modeled_curbside_share_of_total_cp_pct ?? 76.9}% of 30.5M t EPA C&amp;P; Wood 22.3% &amp; Other 0.9% excluded from MRF denominator)</CardDescription>
             </CardHeader>
             <CardContent>
               <EChart
                 option={act4LeverageOption}
                 height={290}
-                ariaLabel="Share of landfill weight versus share of missed climate savings by material"
+                ariaLabel="Share of curbside landfill weight versus share of missed climate savings by material"
               />
             </CardContent>
           </Card>
@@ -697,53 +715,65 @@ export function OverviewView({
             <CardHeader>
               <CardTitle>Who holds the profits vs who holds the unpriced public bill?</CardTitle>
               <CardDescription>
-                Using EPA&apos;s gas-specific methane cost ($2,000/t CH4) instead of naive CO2e avoids a {ledger.downstream_landfills.naive_overstatement_multiple}x overstatement
+                2025 USD SC-GHG at 2.0% (${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "261"}/t CO2, ${formatCompactNumber(ledger.sc_ghg_2025_usd_basis?.sc_ch4_2025_usd_per_mt ?? 2488)}/t CH4; gas-specific CH4 avoids a {ledger.downstream_landfills.naive_overstatement_multiple}x overstatement)
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Layer in System</TableHead>
+                    <TableHead>Entity-Matched Layer</TableHead>
                     <TableHead className="text-right">Unpriced Annual Cost</TableHead>
-                    <TableHead className="text-right">Sector Op. Profit</TableHead>
+                    <TableHead className="text-right">Matched Op. Profit</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow>
                     <TableCell className="whitespace-normal">
-                      <div className="font-medium text-slate-900">Upstream Packaging Plants</div>
-                      <div className="text-[11px] text-slate-500">376 US sites · 52.2M t fossil CO2e @ $210/t</div>
+                      <div className="font-medium text-slate-900">Matched SEC Converter Plants ({ledger.upstream_plants.matched_converter_facility_count} sites)</div>
+                      <div className="text-[11px] text-slate-500">{ledger.upstream_plants.matched_converter_fossil_mmt}M t fossil CO2e @ ${ledger.sc_ghg_2025_usd_basis?.sc_co2_2025_usd_per_mt.toFixed(0) ?? "261"}/t (2025 USD)</div>
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">
+                      ${ledger.upstream_plants.matched_converter_externality_2025_usd_b.toFixed(1)}B
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
+                      ${ledger.upstream_plants.converter_op_income_usd_b.toFixed(1)}B ({ledger.upstream_plants.matched_converter_externality_to_profit_pct.toFixed(0)}% of EBIT)
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="whitespace-normal">
+                      <div className="font-medium text-slate-900">All US Packaging-Chain Plants ({ledger.upstream_plants.active_facility_count} active)</div>
+                      <div className="text-[11px] text-slate-500">{ledger.upstream_plants.fossil_co2e_mmt}M t CO2e (2.5%-1.5% range: ${ledger.upstream_plants.climate_externality_sensitivity_usd_b["2.5%"]?.toFixed(1)}B-${ledger.upstream_plants.climate_externality_sensitivity_usd_b["1.5%"]?.toFixed(1)}B)</div>
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">
                       ${ledger.upstream_plants.climate_externality_2025_usd_b.toFixed(1)}B
                     </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      ${ledger.upstream_plants.converter_op_income_usd_b.toFixed(1)}B (148% hit)
+                    <TableCell className="text-right text-xs text-slate-500">
+                      Incl. {ledger.upstream_plants.resin_plant_count} resin plants
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="whitespace-normal">
-                      <div className="font-medium text-slate-900">US Municipal Landfills</div>
-                      <div className="text-[11px] text-slate-500">1,333 sites · 3.2M t physical CH4 @ $2,000/t</div>
+                      <div className="font-medium text-slate-900">US Municipal Landfills (1,333 sites)</div>
+                      <div className="text-[11px] text-slate-500">{ledger.downstream_landfills.physical_ch4_mmt}M t CH4 + {ledger.downstream_landfills.fossil_co2_mmt}M t CO2 (2.5%-1.5%: ${ledger.downstream_landfills.gas_specific_sensitivity_usd_b["2.5%"]?.toFixed(1)}B-${ledger.downstream_landfills.gas_specific_sensitivity_usd_b["1.5%"]?.toFixed(1)}B)</div>
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">
                       ${ledger.downstream_landfills.gas_specific_externality_2025_usd_b.toFixed(1)}B
                     </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      ${ledger.downstream_landfills.big3_waste_op_income_usd_b.toFixed(1)}B (73% hit)
+                    <TableCell className="text-right font-mono-tabular text-xs">
+                      ${ledger.downstream_landfills.big3_waste_op_income_usd_b.toFixed(1)}B (Big-3 only)
                     </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="whitespace-normal">
-                      <div className="font-medium text-slate-900">Landfilled US Plastic Stream</div>
-                      <div className="text-[11px] text-slate-500">$7.2B lost scrap + $2.35B city gate fees</div>
+                      <div className="font-medium text-slate-900">Landfilled US Plastic ({(ledger.municipal_and_material_loss.nrel_landfilled_metric_kt / 1000).toFixed(1)}M t)</div>
+                      <div className="text-[11px] text-slate-500">Scrap (2019 USD) · ${(ledger.municipal_and_material_loss.nrel_landfilled_short_tons_kt / 1000).toFixed(1)}M st tipping (2024 USD)</div>
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular font-semibold text-amber-700">
-                      ${ledger.municipal_and_material_loss.combined_physical_loss_usd_b.toFixed(1)}B
+                      ${ledger.municipal_and_material_loss.nrel_lost_plastic_value_2019_usd_b.toFixed(1)}B / ${ledger.municipal_and_material_loss.municipal_plastic_tipping_2024_usd_b.toFixed(2)}B
                     </TableCell>
-                    <TableCell className="text-right font-mono-tabular">
-                      $74.9B (10 SEC CPGs)
+                    <TableCell className="text-right font-mono-tabular text-xs">
+                      ${ledger.municipal_and_material_loss.cpg_op_income_usd_b.toFixed(1)}B ({secCpgCount} CPGs)
                     </TableCell>
                   </TableRow>
                 </TableBody>
@@ -753,7 +783,7 @@ export function OverviewView({
         </div>
 
         <VerifyLink
-          label="Audit 376 US plants, 1,333 landfills & WARM carbon factors in Plants & Landfills"
+          label={`Audit ${epa.facility_count} active US plants, 1,333 landfills & WARM carbon factors in Plants & Landfills`}
           onClick={() => onNavigate("facilities")}
         />
       </section>
@@ -768,7 +798,7 @@ export function OverviewView({
             Paying people a dime beats asking politely, and new producer-fee laws price hard-to-sort plastics out of the bin
           </h2>
           <p className="text-sm text-slate-600 max-w-4xl leading-relaxed">
-            According to The Recycling Partnership, {trp.lost_at_household_pct}% of residential recyclables never even reach the bin. Put a deposit on a bottle and capture jumps from {nonDepositAvg}% to {policySummary.deposit_vs_non_deposit.on_deposit_avg_pct}% (averaging {tenCentAvg}% in 10-cent states; Connecticut jumped from 44% to 92% after doubling to 10 cents in 2024). Meanwhile, {orPolicyCount} US states covering {policySummary.epr_legislation.epr_us_pop_share_pct}% of Americans ({anyPolicyPct}% combined with bottle bills) have enacted packaging EPR laws; {publishedScheduleCount} states (California Prelim, Colorado Final, Oregon Final, and Washington Early Startup) have published 2027 CAA fee schedules ({caaLineCount} categories), while Maine, Minnesota, and Maryland await final schedules.
+            According to The Recycling Partnership, {trp.lost_at_household_pct}% of residential recyclables never even reach the bin. Put a deposit on a bottle and capture jumps from {nonDepositAvg}% to {policySummary.deposit_vs_non_deposit.on_deposit_avg_pct}% (averaging {tenCentExCtAvg.toFixed(1)}% across Oregon &amp; Michigan at 10 cents, or {tenCentAvg.toFixed(0)}% including Connecticut where doubling 5c to 10c in 2024 pushed reported returns from 44% to 92% with cross-border NY arbitrage). Meanwhile, {orPolicyCount} US states covering {policySummary.epr_legislation.epr_us_pop_share_pct}% of Americans ({anyPolicyPct}% combined with bottle bills) have enacted packaging EPR laws; {publishedScheduleCount} states (California Prelim, Colorado Final, Oregon Final, and Washington Early Startup) have published 2027 CAA fee schedules ({caaLineCount} categories), while Maine, Minnesota, and Maryland await final schedules.
           </p>
         </div>
 
@@ -776,7 +806,7 @@ export function OverviewView({
           <Card>
             <CardHeader>
               <CardTitle>
-                10-cent deposits average 83% bottle return vs 26% with no deposit
+                10-cent deposits average {tenCentExCtAvg.toFixed(1)}% ex-CT ({tenCentAvg.toFixed(0)}% all-in) vs {nonDepositAvg}% non-deposit
               </CardTitle>
               <CardDescription>
                 2025 US beverage container return rates (CRI; *CT 92% includes cross-border 5c NY arbitrage)
@@ -819,7 +849,7 @@ export function OverviewView({
                     <TableHead className="px-2">Material</TableHead>
                     <TableHead className="px-2 text-right">Fee/lb</TableHead>
                     <TableHead className="px-2 text-right">vs Scrap</TableHead>
-                    <TableHead className="px-2 text-right">vs Cost</TableHead>
+                    <TableHead className="px-2 text-right">vs Carbon</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -827,24 +857,26 @@ export function OverviewView({
                     <TableRow key={row.polymer}>
                       <TableCell className="px-2 font-medium text-slate-900 whitespace-normal max-w-[140px]">
                         {row.polymer}
-                        {row.polymer.includes("PLA") && (
+                        {row.polymer.includes("PLA") && row.epr_to_carbon_value_ratio !== null && (
                           <div className="text-[11px] text-amber-700 font-normal">
-                            Blind spot: taxed {row.pigouvian_internalization_ratio.toFixed(1)}x cleanup cost
+                            Blind spot: {row.epr_to_carbon_value_ratio.toFixed(2)}x mfg carbon value
                           </div>
                         )}
                       </TableCell>
                       <TableCell className="px-2 text-right font-mono-tabular">
-                        ${row.rate_usd_per_lb.toFixed(2)}
+                        {row.rate_usd_per_lb < 0
+                          ? `-$${Math.abs(row.rate_usd_per_lb).toFixed(2)}`
+                          : `$${row.rate_usd_per_lb.toFixed(2)}`}
                       </TableCell>
                       <TableCell className="px-2 text-right font-mono-tabular whitespace-normal">
-                        {row.epr_to_bale_value_ratio ? `${row.epr_to_bale_value_ratio.toFixed(1)}x` : "No scrap"}
+                        {row.epr_to_bale_value_ratio !== null ? `${row.epr_to_bale_value_ratio.toFixed(1)}x` : "No scrap"}
                       </TableCell>
                       <TableCell
                         className={`px-2 text-right font-mono-tabular font-semibold ${
-                          row.pigouvian_internalization_ratio >= 2.5 ? "text-amber-700" : "text-teal-700"
+                          (row.epr_to_carbon_value_ratio ?? 0) >= 2.0 ? "text-amber-700" : "text-teal-700"
                         }`}
                       >
-                        {row.pigouvian_internalization_ratio.toFixed(2)}x
+                        {row.epr_to_carbon_value_ratio !== null ? `${row.epr_to_carbon_value_ratio.toFixed(2)}x` : "No WARM"}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -881,10 +913,10 @@ export function OverviewView({
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
               <li>
-                Pair 10-cent bottle deposits ({tenCentAvg.toFixed(0)}% return vs {nonDepositAvg.toFixed(0)}% baseline) with producer-fee (EPR) laws, and harmonize deposit levels across state borders.
+                Pair 10-cent bottle deposits ({tenCentExCtAvg.toFixed(1)}% ex-CT vs {nonDepositAvg.toFixed(0)}% baseline) with producer-fee (EPR) laws, and harmonize deposit levels across state borders.
               </li>
               <li>
-                Direct fees to collection and sorting rather than flat regulatory levies (Colorado puts 92c/$1 into operations vs California&apos;s 59c regulatory split), weight by carbon leverage (aluminum 5.0x vs glass 0.2x), and fix bio-polymer distortions (Oregon 2027 taxes PLA at {orPlaFinalRow ? orPlaFinalRow.pigouvian_internalization_ratio.toFixed(2) : "3.85"}x cleanup cost net of reserves, {orPlaBaseRow ? orPlaBaseRow.pigouvian_internalization_ratio.toFixed(2) : "6.85"}x pre-reserve).
+                Direct fees to collection and sorting rather than flat regulatory levies (Colorado puts 92c/$1 into operations vs California&apos;s 59c regulatory split), weight by carbon leverage (aluminum {aluLeverage?.carbon_to_mass_leverage?.toFixed(1) ?? "5.0"}x vs glass {glassLeverage?.carbon_to_mass_leverage?.toFixed(2) ?? "0.16"}x), and fix bio-polymer distortions (Oregon 2027 taxes PLA at {orPlaFinalRow?.epr_to_carbon_value_ratio ? orPlaFinalRow.epr_to_carbon_value_ratio.toFixed(2) : "1.56"}x mfg carbon cost net of reserves, {orPlaBaseRow?.epr_to_carbon_value_ratio ? orPlaBaseRow.epr_to_carbon_value_ratio.toFixed(2) : "2.78"}x pre-reserve).
               </li>
               <li>
                 Keep legal liability on brand owners rather than converters, and require CPI-adjusted and absolute virgin plastic disclosures.
@@ -898,7 +930,7 @@ export function OverviewView({
             </div>
             <ul className="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
               <li>
-                Format choice now drives a {coRateSpread.toFixed(1)}x spread: in Colorado 2027, Target faces ${tgtPanel ? tgtPanel.co_2027_rate_per_lb.toFixed(2) : "0.61"}/lb vs Coca-Cola&apos;s ${koPanel ? koPanel.co_2027_rate_per_lb.toFixed(2) : "0.18"}/lb because of flexible films, while California&apos;s +$0.29/lb surcharge puts every plastic above $0.41/lb against $0.01-$0.03/lb plastic-free metal and fiber.
+                Format choice now drives a {coRateSpread.toFixed(1)}x spread: in Colorado 2027, Target faces ${tgtPanel ? tgtPanel.co_2027_rate_per_lb.toFixed(2) : "0.61"}/lb vs Coca-Cola&apos;s ${koPanel ? koPanel.co_2027_rate_per_lb.toFixed(2) : "0.18"}/lb because of flexible films, while California&apos;s +$0.29/lb surcharge (+$0.001/component) puts every plastic at $0.39-$0.55/lb against $0.01-$0.025/lb plastic-free metal and fiber.
               </li>
               <li>
                 Shift away from $0.41-$2.09/lb films and foam toward mono-material repulpable fiber, aluminum, or clear PET/HDPE rather than unrecyclable bio-polymers or mixed composites, after checking nesting cube density and freight break-even.
@@ -918,7 +950,7 @@ export function OverviewView({
                 Individual willpower cannot fix missing economics: {trp.lost_at_household_pct}% of household recyclables never reach the bin when there is no financial deposit.
               </li>
               <li>
-                Focus where physics pays off most: rinse and recycle aluminum cans (5x carbon leverage per ton) and clean cardboard (81% recovery loop).
+                Focus where physics pays off most: rinse and recycle aluminum cans ({aluLeverage?.carbon_to_mass_leverage?.toFixed(1) ?? "5.0"}x curbside carbon leverage per ton) and clean cardboard (81% recovery loop).
               </li>
               <li>
                 Keep plastic bags and thin film out of curbside carts so sorting contamination stops consuming {mrfLatest.contamination_tax_pct.toFixed(0)}% of resale revenue.
@@ -929,7 +961,7 @@ export function OverviewView({
 
         <div className="rounded-md border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-xs text-slate-600 leading-relaxed">
           <span className="font-semibold text-slate-900">Material reality check:</span>{" "}
-          Not every green label clears real recovery infrastructure. Bio-polymers like PLA represent 0.001% of disclosed corporate plastic (119 t of 14.8M t in EMF 2026), lack US sorting pathways, and pay {orPlaFinalRow ? `$${orPlaFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.50"}/lb vs PET {orPetFinalRow ? `$${orPetFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.19"}/lb in Oregon 2027 ($0.37-$0.53/lb in California 2027), while fiber-plastic composites trigger California&apos;s +$0.29/lb plastic surcharge and contaminate both hydropulping and remelting. Plastic-free uncoated molded fiber ($0.02/lb in CA 2027), corrugated ($0.02-$0.10/lb), aluminum (-$0.09 to $0.05/lb), and clear PET/HDPE are what actually clear existing recovery loops.
+          Not every green label clears real recovery infrastructure. Bio-polymers like PLA represent 0.001% of disclosed corporate plastic (119 t of 14.8M t in EMF 2026), lack US sorting pathways, and pay {orPlaFinalRow ? `$${orPlaFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.50"}/lb vs PET {orPetFinalRow ? `$${orPetFinalRow.rate_usd_per_lb.toFixed(2)}` : "$0.19"}/lb in Oregon 2027 ($0.37-$0.53/lb in California 2027), while fiber-plastic composites trigger California&apos;s +$0.29/lb plastic surcharge ($0.36/lb on aseptic/gable-top cartons vs $0.02/lb on uncoated molded fiber) and contaminate both hydropulping and remelting. Plastic-free uncoated molded fiber ($0.02/lb in CA 2027), corrugated ($0.02-$0.10/lb), aluminum (-$0.09 to $0.05/lb), and clear PET/HDPE are what actually clear existing recovery loops.
         </div>
 
         <StoryNext

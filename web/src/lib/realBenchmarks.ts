@@ -40,10 +40,20 @@ export function calculateCpgEprExposure(
       filing_url: string;
     }
   >();
+  const secByTickerYear = new Map<
+    string,
+    {
+      fiscal_year: number;
+      revenue_usd: number | null;
+      operating_income_usd: number | null;
+      filing_url: string;
+    }
+  >();
 
   for (const comp of secCompanies) {
     if (!comp.annuals.length) continue;
-    const latest = [...comp.annuals].sort((a, b) => a.fiscal_year - b.fiscal_year).at(-1);
+    const sortedAnnuals = [...comp.annuals].sort((a, b) => a.fiscal_year - b.fiscal_year);
+    const latest = sortedAnnuals.at(-1);
     if (!latest) continue;
     secLatestByTicker.set(comp.ticker, {
       fiscal_year: latest.fiscal_year,
@@ -51,6 +61,14 @@ export function calculateCpgEprExposure(
       operating_income_usd: latest.operating_income_usd,
       filing_url: comp.filing_url,
     });
+    for (const ann of sortedAnnuals) {
+      secByTickerYear.set(`${comp.ticker}:${ann.fiscal_year}`, {
+        fiscal_year: ann.fiscal_year,
+        revenue_usd: ann.revenue_usd,
+        operating_income_usd: ann.operating_income_usd,
+        filing_url: comp.filing_url,
+      });
+    }
   }
 
   const share = clamp(coveredSharePct / 100.0, 0, 1);
@@ -80,11 +98,31 @@ export function calculateCpgEprExposure(
 
     const pcrPct = c.latest_pcr_pct ?? 0;
     const recyclabilityProxy = c.latest_d4r_pct ?? c.latest_recyclable_pct ?? 50.0;
-    const ecoMod = applyEcoMod ? computeEcoModulationFactor(pcrPct, recyclabilityProxy) : 1.0;
-    const effRate = weightedRate * ecoMod;
+    const rawEco =
+      applyEcoMod &&
+      weightedRate > 0 &&
+      jurisdiction !== "colorado_2027" &&
+      jurisdiction !== "washington_2027_early"
+        ? computeEcoModulationFactor(pcrPct, recyclabilityProxy)
+        : 1.0;
+    const fixedSurcharge =
+      jurisdiction === "california_2027"
+        ? 0.29
+        : jurisdiction === "multi_state_us_mix"
+          ? 0.2303
+          : 0.0;
+    let ecoMod = rawEco;
+    let effRate = weightedRate * rawEco;
+    if (fixedSurcharge > 0 && weightedRate > 0 && rawEco !== 1.0) {
+      const nonMod = Math.min(weightedRate, fixedSurcharge);
+      effRate = nonMod + Math.max(0, weightedRate - nonMod) * rawEco;
+      ecoMod = effRate / weightedRate;
+    }
     const feeUsd = coveredLb * effRate;
 
-    const fin = c.ticker ? secLatestByTicker.get(c.ticker) : undefined;
+    const fin = c.ticker
+      ? (secByTickerYear.get(`${c.ticker}:${c.latest_year}`) ?? secLatestByTicker.get(c.ticker))
+      : undefined;
     const revUsd = fin?.revenue_usd ?? null;
     const opUsd = fin?.operating_income_usd ?? null;
 

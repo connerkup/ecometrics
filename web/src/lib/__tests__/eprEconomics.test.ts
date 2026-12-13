@@ -127,6 +127,16 @@ describe("eprEconomics parity with Python reference", () => {
     expect(evaluated.skuRows.length).toBe(6);
     expect(evaluated.jurisdictionTotals.length).toBe(6);
     expect(evaluated.skuRows[0].annual_fee_usd).toBeGreaterThan(evaluated.skuRows[1].annual_fee_usd);
+    expect(evaluated.skuRows[0].eco_mod_factor).toBe(1);
+
+    const evalCa = evaluateCustomBomEpr(rows, eprConfig, "california_2027", true);
+    // CA isolates +$0.29/lb flat plastic surcharge and adds $0.001/component fee
+    const ppRowCa = evalCa.skuRows.find((r) => r.sku === "SKU-204")!;
+    expect(ppRowCa.effective_rate_per_lb).toBeCloseTo(0.29 + (0.43 - 0.29) * 1.1, 5);
+    expect(ppRowCa.annual_fee_usd).toBeCloseTo(
+      ppRowCa.total_weight_lb * ppRowCa.effective_rate_per_lb + ppRowCa.annual_units * 0.001,
+      2
+    );
 
     const badHeaders = parseBomCsv("sku,weight\nA,1.0");
     expect(badHeaders.rows.length).toBe(0);

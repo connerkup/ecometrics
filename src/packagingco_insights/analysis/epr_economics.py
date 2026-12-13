@@ -15,6 +15,17 @@ import pandas as pd
 
 KG_TO_LB = 2.20462262185
 
+PLASTIC_EPR_CATEGORIES = frozenset(
+    {
+        "Plastic Containers",
+        "Clear PET (#1) Rigid",
+        "Flexible PE Film",
+        "EPS Foam / Non-Recyclable Laminate",
+        "Biodegradable Packaging",
+        "Polycoated Paperboard (Plastic-Lined)",
+    }
+)
+
 
 @dataclass(frozen=True)
 class EPRJurisdictionSchedule:
@@ -27,6 +38,8 @@ class EPRJurisdictionSchedule:
     base_rates_per_lb: Dict[str, float]
     pcr_bonus_max: float = 0.15
     low_recyclability_malus: float = 0.10
+    fixed_plastic_surcharge_per_lb: float = 0.0
+    component_fee_usd_per_unit: float = 0.0
 
 
 def _build_multi_state_rates(
@@ -50,6 +63,7 @@ _CALIFORNIA_2027_RATES: Dict[str, float] = {
     "Clear PET (#1) Rigid": 0.41,
     "Flexible PE Film": 0.54,
     "EPS Foam / Non-Recyclable Laminate": 0.44,
+    "Polycoated Paperboard (Plastic-Lined)": 0.36,
 }
 
 _COLORADO_2027_RATES: Dict[str, float] = {
@@ -61,6 +75,7 @@ _COLORADO_2027_RATES: Dict[str, float] = {
     "Clear PET (#1) Rigid": 0.18,
     "Flexible PE Film": 0.62,
     "EPS Foam / Non-Recyclable Laminate": 2.09,
+    "Polycoated Paperboard (Plastic-Lined)": 0.25,
 }
 
 _OREGON_2027_FINAL_RATES: Dict[str, float] = {
@@ -72,6 +87,7 @@ _OREGON_2027_FINAL_RATES: Dict[str, float] = {
     "Clear PET (#1) Rigid": 0.19,
     "Flexible PE Film": 0.12,
     "EPS Foam / Non-Recyclable Laminate": 0.74,
+    "Polycoated Paperboard (Plastic-Lined)": 0.34,
 }
 
 _OREGON_2027_BASE_RATES: Dict[str, float] = {
@@ -83,6 +99,7 @@ _OREGON_2027_BASE_RATES: Dict[str, float] = {
     "Clear PET (#1) Rigid": 0.28,
     "Flexible PE Film": 0.29,
     "EPS Foam / Non-Recyclable Laminate": 1.13,
+    "Polycoated Paperboard (Plastic-Lined)": 0.47,
 }
 
 _WASHINGTON_2027_EARLY_RATES: Dict[str, float] = {
@@ -94,6 +111,7 @@ _WASHINGTON_2027_EARLY_RATES: Dict[str, float] = {
     "Clear PET (#1) Rigid": 0.011,
     "Flexible PE Film": 0.025,
     "EPS Foam / Non-Recyclable Laminate": 0.011,
+    "Polycoated Paperboard (Plastic-Lined)": 0.005,
 }
 
 PUBLIC_EPR_SCHEDULES: Dict[str, EPRJurisdictionSchedule] = {
@@ -102,20 +120,24 @@ PUBLIC_EPR_SCHEDULES: Dict[str, EPRJurisdictionSchedule] = {
         label="California SB 54 (CAA 2027 Prelim, All-In)",
         source_note=(
             "CAA California Preliminary 2027 schedule (published Oct 1, 2026): base fees plus "
-            "mandatory +$0.03/lb Reuse and +$0.26/lb PPMF weight fees on plastic components."
+            "mandatory +$0.03/lb Reuse, +$0.26/lb PPMF weight surcharge, and $0.001/component fee on plastics."
         ),
         effective_year=2027,
         base_rates_per_lb=_CALIFORNIA_2027_RATES,
+        fixed_plastic_surcharge_per_lb=0.29,
+        component_fee_usd_per_unit=0.001,
     ),
     "colorado_2027": EPRJurisdictionSchedule(
         key="colorado_2027",
         label="Colorado HB 22-1355 (CAA 2027 Final)",
         source_note=(
-            "CAA Colorado Final 2027 Producer Dues schedule (published Oct 1, 2026) with "
-            "passive Detriments, Not-on-MRL, and High Recycling Rate modifiers."
+            "CAA Colorado Final 2027 Producer Dues schedule (published Oct 1, 2026); passive "
+            "detriments and High Recycling Rate modifiers are already built into published dues."
         ),
         effective_year=2027,
         base_rates_per_lb=_COLORADO_2027_RATES,
+        pcr_bonus_max=0.0,
+        low_recyclability_malus=0.0,
     ),
     "oregon_2027": EPRJurisdictionSchedule(
         key="oregon_2027",
@@ -141,24 +163,30 @@ PUBLIC_EPR_SCHEDULES: Dict[str, EPRJurisdictionSchedule] = {
         label="Washington SB 5284 (CAA 2027 Early Fees)",
         source_note=(
             "CAA Washington 2027 Early Fees covering program buildout and regulatory costs "
-            "(full per-pound material management fees launch in 2030)."
+            "(flat startup dues; full material management fees launch in 2030)."
         ),
         effective_year=2027,
         base_rates_per_lb=_WASHINGTON_2027_EARLY_RATES,
+        pcr_bonus_max=0.0,
+        low_recyclability_malus=0.0,
     ),
     "multi_state_us_mix": EPRJurisdictionSchedule(
         key="multi_state_us_mix",
-        label="US Active EPR Mix (Census-Weighted CA/CO/OR)",
+        label="US Active EPR Mix (Census-Weighted CA/CO/OR Base)",
         source_note=(
-            "2024 US Census population-weighted active mix: 79.4% California (39.43M), "
-            "12.0% Colorado (5.96M), and 8.6% Oregon Final (4.27M)."
+            "2024 US Census population-weighted steady-state mix: 79.4% California (39.43M), "
+            "12.0% Colorado (5.96M), and 8.6% Oregon Base pre-reserve (4.27M)."
         ),
         effective_year=2027,
         base_rates_per_lb=_build_multi_state_rates(
             _CALIFORNIA_2027_RATES,
             _COLORADO_2027_RATES,
-            _OREGON_2027_FINAL_RATES,
+            _OREGON_2027_BASE_RATES,
         ),
+        pcr_bonus_max=0.12,
+        low_recyclability_malus=0.08,
+        fixed_plastic_surcharge_per_lb=0.2303,
+        component_fee_usd_per_unit=0.0008,
     ),
 }
 
@@ -233,7 +261,7 @@ PACKAGING_ARCHETYPES: Dict[str, PackagingFormatSpec] = {
         co2e_kg_per_unit=0.14,
     ),
     "pcr_paperboard_container": PackagingFormatSpec(
-        name="High-PCR Lined Paperboard Tub (Alternative)",
+        name="Uncoated High-PCR Molded Fiber Tub (Alternative)",
         material_category="Paper Packaging",
         unit_bom_usd=0.46,
         unit_weight_kg=0.042,
@@ -299,6 +327,40 @@ def compute_eco_modulation_factor(
     return float(np.clip(factor, 0.75, 1.25))
 
 
+def _resolve_effective_rate(
+    base_rate: float,
+    category: str,
+    pcr_pct: float,
+    rr_pct: float,
+    schedule: EPRJurisdictionSchedule,
+    apply_eco_modulation: bool,
+    custom_override: bool = False,
+) -> tuple[float, float]:
+    """Compute effective fee per lb and realized factor, isolating statutory flat surcharges."""
+    if (
+        not apply_eco_modulation
+        or base_rate <= 0.0
+        or (schedule.pcr_bonus_max == 0.0 and schedule.low_recyclability_malus == 0.0)
+    ):
+        return 1.0, float(base_rate)
+
+    raw_factor = compute_eco_modulation_factor(
+        pcr_pct,
+        rr_pct,
+        pcr_bonus_max=schedule.pcr_bonus_max,
+        low_recyclability_malus=schedule.low_recyclability_malus,
+    )
+    if (
+        not custom_override
+        and schedule.fixed_plastic_surcharge_per_lb > 0.0
+        and category in PLASTIC_EPR_CATEGORIES
+    ):
+        non_mod = min(float(base_rate), schedule.fixed_plastic_surcharge_per_lb)
+        eff = non_mod + max(0.0, float(base_rate) - non_mod) * raw_factor
+        return eff / float(base_rate), eff
+    return raw_factor, float(base_rate) * raw_factor
+
+
 def _resolve_col(df: pd.DataFrame, candidates: Sequence[str], default: Optional[float] = None) -> pd.Series:
     for col in candidates:
         if col in df.columns:
@@ -359,7 +421,7 @@ def calculate_portfolio_epr_exposure(
     effective_rates = dict(schedule.base_rates_per_lb)
     if custom_rates_per_lb:
         for k, v in custom_rates_per_lb.items():
-            effective_rates[k] = max(0.0, float(v))
+            effective_rates[k] = float(v)
 
     fin = pd.DataFrame({"product_line": finance_df["product_line"]})
     fin["total_weight_kg"] = _resolve_col(finance_df, ["total_weight_kg", "weight_kg"])
@@ -387,26 +449,28 @@ def calculate_portfolio_epr_exposure(
     default_rate = float(np.mean(list(effective_rates.values()))) if effective_rates else 0.25
     agg["base_rate_per_lb"] = agg["product_line"].map(effective_rates).fillna(default_rate)
 
-    if apply_eco_modulation:
-        agg["eco_mod_factor"] = [
-            compute_eco_modulation_factor(
-                pcr,
-                rr,
-                pcr_bonus_max=schedule.pcr_bonus_max,
-                low_recyclability_malus=schedule.low_recyclability_malus,
-            )
-            if base_r > 0.0
-            else 1.0
-            for base_r, pcr, rr in zip(
-                agg["base_rate_per_lb"],
-                agg["avg_recycled_material_pct"],
-                agg["avg_recycling_rate_pct"],
-            )
-        ]
-    else:
-        agg["eco_mod_factor"] = 1.0
-
-    agg["effective_rate_per_lb"] = agg["base_rate_per_lb"] * agg["eco_mod_factor"]
+    custom_keys = set(custom_rates_per_lb.keys()) if custom_rates_per_lb else set()
+    factors: List[float] = []
+    eff_rates: List[float] = []
+    for pl, base_r, pcr, rr in zip(
+        agg["product_line"],
+        agg["base_rate_per_lb"],
+        agg["avg_recycled_material_pct"],
+        agg["avg_recycling_rate_pct"],
+    ):
+        f_val, e_val = _resolve_effective_rate(
+            float(base_r),
+            str(pl),
+            float(pcr),
+            float(rr),
+            schedule,
+            apply_eco_modulation=apply_eco_modulation,
+            custom_override=(str(pl) in custom_keys),
+        )
+        factors.append(f_val)
+        eff_rates.append(e_val)
+    agg["eco_mod_factor"] = factors
+    agg["effective_rate_per_lb"] = eff_rates
     agg["gross_epr_fee_usd"] = agg["covered_weight_lb"] * agg["base_rate_per_lb"]
     agg["net_epr_fee_usd"] = agg["covered_weight_lb"] * agg["effective_rate_per_lb"]
     agg["eco_mod_savings_usd"] = agg["gross_epr_fee_usd"] - agg["net_epr_fee_usd"]
@@ -451,22 +515,21 @@ def evaluate_format_tco(
         raise ValueError("carbon_price_per_tonne_usd cannot be negative")
 
     schedule = get_schedule(jurisdiction)
+    custom_override = custom_rate_per_lb is not None
     base_rate = (
-        max(0.0, float(custom_rate_per_lb))
+        float(custom_rate_per_lb)
         if custom_rate_per_lb is not None
         else schedule.base_rates_per_lb.get(spec.material_category, 0.25)
     )
-    eco_factor = (
-        compute_eco_modulation_factor(
-            spec.recycled_content_pct,
-            spec.recycling_rate_pct,
-            pcr_bonus_max=schedule.pcr_bonus_max,
-            low_recyclability_malus=schedule.low_recyclability_malus,
-        )
-        if (apply_eco_modulation and base_rate > 0.0)
-        else 1.0
+    eco_factor, effective_rate = _resolve_effective_rate(
+        base_rate,
+        spec.material_category,
+        spec.recycled_content_pct,
+        spec.recycling_rate_pct,
+        schedule,
+        apply_eco_modulation=apply_eco_modulation,
+        custom_override=custom_override,
     )
-    effective_rate = base_rate * eco_factor
 
     units_per_truck = float(spec.units_per_pallet * spec.pallets_per_truckload)
     bom_per_1k = spec.unit_bom_usd * 1000.0
@@ -476,7 +539,12 @@ def evaluate_format_tco(
     warehouse_per_1k = (
         (spec.storage_months * spec.monthly_pallet_storage_usd) / spec.units_per_pallet
     ) * 1000.0
-    epr_per_1k = spec.unit_weight_kg * KG_TO_LB * effective_rate * 1000.0
+    component_fee_per_1k = (
+        schedule.component_fee_usd_per_unit * 1000.0
+        if (not custom_override and spec.material_category in PLASTIC_EPR_CATEGORIES)
+        else 0.0
+    )
+    epr_per_1k = spec.unit_weight_kg * KG_TO_LB * effective_rate * 1000.0 + component_fee_per_1k
     co2e_kg_per_1k = spec.co2e_kg_per_unit * 1000.0
     carbon_per_1k = (co2e_kg_per_1k / 1000.0) * carbon_price_per_tonne_usd
     landed_tco_per_1k = (
@@ -801,8 +869,10 @@ def simulate_material_migration(
 
         # Reduce source line proportionally so 100% migration zeroes source exposure
         remaining = 1.0 - m
+        migrated_rev = float(src_row["total_revenue"]) * m
         src_pre_profit_remaining = float(src_row["total_profit_margin"]) * remaining
         src_epr_remaining = float(src_row["net_epr_fee_usd"]) * remaining
+        by_line.loc[src_mask, "total_revenue"] = float(src_row["total_revenue"]) * remaining
         by_line.loc[src_mask, "post_migration_epr_fee_usd"] = src_epr_remaining
         by_line.loc[src_mask, "post_migration_cogs_usd"] = (
             float(src_row["total_cost_of_goods"]) * remaining
@@ -823,6 +893,7 @@ def simulate_material_migration(
         )
         migrated_post_epr_profit = migrated_pre_epr_profit - migrated_target_epr
         if tgt_mask.any():
+            by_line.loc[tgt_mask, "total_revenue"] += migrated_rev
             by_line.loc[tgt_mask, "post_migration_epr_fee_usd"] += migrated_target_epr
             by_line.loc[tgt_mask, "post_migration_cogs_usd"] += (
                 migrated_cogs_base + cogs_delta
@@ -838,7 +909,7 @@ def simulate_material_migration(
             extra = {
                 "product_line": target_product_line,
                 "total_weight_kg": 0.0,
-                "total_revenue": 0.0,
+                "total_revenue": migrated_rev,
                 "total_profit_margin": 0.0,
                 "avg_recycled_material_pct": 0.0,
                 "avg_recycling_rate_pct": 75.0,

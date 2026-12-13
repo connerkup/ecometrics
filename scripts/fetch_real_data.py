@@ -51,8 +51,8 @@ EMF_TO_SEC: Dict[str, Dict[str, str]] = {
     "Starbucks Coffee Company": {"ticker": "SBUX", "cik": "0000829224", "cohort": "cpg"},
     "Target Corporation": {"ticker": "TGT", "cik": "0000027419", "cohort": "cpg"},
     "Walmart Inc.": {"ticker": "WMT", "cik": "0000104169", "cohort": "cpg"},
-    "McCormick & Company": {"ticker": "MKC", "cik": "0000063754", "cohort": "cpg"},
-    "COTY": {"ticker": "COTY", "cik": "0001024305", "cohort": "cpg"},
+    "McCormick & Company Inc.": {"ticker": "MKC", "cik": "0000063754", "cohort": "cpg"},
+    "Coty": {"ticker": "COTY", "cik": "0001024305", "cohort": "cpg"},
     "Coca-Cola FEMSA": {"ticker": "KOF", "cik": "0000910631", "cohort": "cpg"},
     "Diageo": {"ticker": "DEO", "cik": "0000835403", "cohort": "cpg"},
     "Amcor": {"ticker": "AMCR", "cik": "0001748790", "cohort": "converter"},
@@ -302,6 +302,18 @@ def fetch_and_parse_emf(refresh: bool = False) -> Dict[str, Any]:
                         "recyclable_pct": _round_or_none(recyc, 2),
                     }
                 )
+
+        # Treat trailing 0.0 placeholders in later EMF columns as missing when a company
+        # previously reported positive values for that metric.
+        for metric in ("d4r_pct", "recyclable_pct"):
+            seen_positive = False
+            for h in history:
+                val = h[metric]
+                if val is not None:
+                    if val > 0.0:
+                        seen_positive = True
+                    elif val == 0.0 and seen_positive:
+                        h[metric] = None
 
         # Find latest numeric weight & latest PCR/D4R
         latest_w_entry = next(
@@ -689,15 +701,19 @@ def fetch_epa_facilities() -> Dict[str, Any]:
                     cur["fossil"] += val
             time.sleep(0.08)
 
-    # Combine facility metadata + emissions
+    # Combine facility metadata + emissions (excluding 0-emission inactive/non-reporting sites)
     yearly_facilities: List[Dict[str, Any]] = []
     by_fid_yr: Dict[Tuple[int, int], Dict[str, Any]] = {}
     for (fid_int, yr), meta in fac_records.items():
         em = emissions_agg.get((fid_int, yr), {"fossil": 0.0, "biogenic": 0.0})
+        fossil_val = round(em["fossil"], 1)
+        bio_val = round(em["biogenic"], 1)
+        if fossil_val <= 0.0 and bio_val <= 0.0:
+            continue
         row = {
             **meta,
-            "fossil_co2e_mt": round(em["fossil"], 1),
-            "biogenic_co2_mt": round(em["biogenic"], 1),
+            "fossil_co2e_mt": fossil_val,
+            "biogenic_co2_mt": bio_val,
         }
         yearly_facilities.append(row)
         by_fid_yr[(fid_int, yr)] = row
@@ -957,6 +973,36 @@ def main() -> None:
     if args.skip_epa and epa_cache.exists():
         print(f"Reusing cached EPA GHGRP dataset -> {epa_cache}")
         epa_payload = json.loads(epa_cache.read_text(encoding="utf-8"))
+        raw_facs = epa_payload.get("facilities") or []
+        inactive_facs = [
+            f
+            for f in raw_facs
+            if (float(f.get("fossil_co2e_mt") or 0.0) <= 0.0 and float(f.get("biogenic_co2_mt") or 0.0) <= 0.0)
+        ]
+        if inactive_facs:
+            active_facs = [
+                f
+                for f in raw_facs
+                if (float(f.get("fossil_co2e_mt") or 0.0) > 0.0 or float(f.get("biogenic_co2_mt") or 0.0) > 0.0)
+            ]
+            latest_yr = int(epa_payload.get("latest_year") or 2023)
+            removed_by_sector: Dict[str, int] = {}
+            removed_by_conv: Dict[str, int] = {}
+            for f in inactive_facs:
+                sl = str(f.get("sector_label") or "")
+                removed_by_sector[sl] = removed_by_sector.get(sl, 0) + 1
+                ct = str(f.get("converter_ticker") or "")
+                if ct:
+                    removed_by_conv[ct] = removed_by_conv.get(ct, 0) + 1
+            for s in epa_payload.get("yearly_by_sector") or []:
+                if int(s.get("year") or 0) == latest_yr:
+                    s["facility_count"] = max(0, int(s["facility_count"]) - removed_by_sector.get(str(s.get("sector_label") or ""), 0))
+            for c in epa_payload.get("yearly_by_converter") or []:
+                if int(c.get("year") or 0) == latest_yr:
+                    c["facility_count"] = max(0, int(c["facility_count"]) - removed_by_conv.get(str(c.get("converter_ticker") or ""), 0))
+            epa_payload["facilities"] = active_facs
+            epa_payload["facility_count"] = len(active_facs)
+            print(f"Filtered {len(inactive_facs)} zero-emission EPA GHGRP facilities -> {len(active_facs)} active")
     else:
         epa_payload = fetch_epa_facilities()
     resin_rates = build_resin_epr_rates()

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T03:11:40Z",
+  "generated_at_utc": "2026-12-13T04:18:42Z",
   "source_name": "Circular Action Alliance (CAA) Official 2027 Producer Fee & Dues Schedules (CA, CO, OR, WA)",
   "source_url": "https://circularactionalliance.org/",
   "total_published_line_items": 226,
@@ -222,6 +222,80 @@
       "wa_2027_early": 0.017
     }
   ],
+  "polymer_reference_rates": [
+    {
+      "polymer": "PET",
+      "reference_category": "PET (#1) Clear Bottles",
+      "ca_code": "25_P1P",
+      "ca_category": "PET (#1) - Bottles, Jugs, and Jars (Clear/Natural)",
+      "ca_2027_base": 0.12,
+      "ca_2027_all_in": 0.41,
+      "co_2027_final": 0.18,
+      "or_2027_base": 0.28,
+      "or_2027_final": 0.19,
+      "us_epr_pop_weighted_usd_per_lb": 0.371
+    },
+    {
+      "polymer": "HDPE",
+      "reference_category": "HDPE (#2) Clear Bottles & Jugs",
+      "ca_code": "25_P6P",
+      "ca_category": "HDPE (#2) - Bottles, Jugs and Jars (Clear/ Natural)",
+      "ca_2027_base": 0.1,
+      "ca_2027_all_in": 0.39,
+      "co_2027_final": 0.22,
+      "or_2027_base": 0.11,
+      "or_2027_final": -0.04,
+      "us_epr_pop_weighted_usd_per_lb": 0.346
+    },
+    {
+      "polymer": "PVC",
+      "reference_category": "PVC (#3) Rigid Items",
+      "ca_code": "25_P11P",
+      "ca_category": "PVC (#3) - Rigid Items",
+      "ca_2027_base": 0.26,
+      "ca_2027_all_in": 0.55,
+      "co_2027_final": 0.81,
+      "or_2027_base": 0.81,
+      "or_2027_final": 0.44,
+      "us_epr_pop_weighted_usd_per_lb": 0.604
+    },
+    {
+      "polymer": "LDPE/LLDPE",
+      "reference_category": "PE (#2/#4) Flexible & Film Items",
+      "ca_code": "25_P16P",
+      "ca_category": "LDPE (#4) - Other Flexible and Film Items",
+      "ca_2027_base": 0.24,
+      "ca_2027_all_in": 0.53,
+      "co_2027_final": 0.62,
+      "or_2027_base": 0.29,
+      "or_2027_final": 0.12,
+      "us_epr_pop_weighted_usd_per_lb": 0.52
+    },
+    {
+      "polymer": "PP",
+      "reference_category": "PP (#5) Rigid Containers",
+      "ca_code": "25_P41P",
+      "ca_category": "PP (#5) - Other Rigid Containers, Cups, Lids, Plates, Trays, Tubs",
+      "ca_2027_base": 0.12,
+      "ca_2027_all_in": 0.41,
+      "co_2027_final": 0.21,
+      "or_2027_base": 0.32,
+      "or_2027_final": 0.21,
+      "us_epr_pop_weighted_usd_per_lb": 0.378
+    },
+    {
+      "polymer": "PS",
+      "reference_category": "PS (#6) Expanded/Foamed Containers",
+      "ca_code": "25_P23P",
+      "ca_category": "PS (#6) - Expanded/Foamed Hinged Containers, Plates, Cups, Tubs, Trays, and Other Foamed Containers",
+      "ca_2027_base": 0.14,
+      "ca_2027_all_in": 0.43,
+      "co_2027_final": 2.09,
+      "or_2027_base": 1.13,
+      "or_2027_final": 0.74,
+      "us_epr_pop_weighted_usd_per_lb": 0.689
+    }
+  ],
   "california_incentives_2027": {
     "source_pdf_url": "https://circularactionalliance.org/wp-content/uploads/2026/11/2027IncentiveMechanismSchedule.pdf",
     "bonuses_usd_per_ton": [
@@ -295,6 +369,43 @@
       "2029": 200.0
     }
   },
+  "california_component_fee_sensitivity": [
+    {
+      "archetype": "Single-serve wrapper / sachet",
+      "unit_mass_g": 5.0,
+      "units_per_lb": 90.72,
+      "component_fee_usd_per_unit": 0.001,
+      "effective_adder_usd_per_lb": 0.0907
+    },
+    {
+      "archetype": "Flexible snack pouch / bag",
+      "unit_mass_g": 10.0,
+      "units_per_lb": 45.36,
+      "component_fee_usd_per_unit": 0.001,
+      "effective_adder_usd_per_lb": 0.0454
+    },
+    {
+      "archetype": "Beverage bottle / clam tray",
+      "unit_mass_g": 20.0,
+      "units_per_lb": 22.68,
+      "component_fee_usd_per_unit": 0.001,
+      "effective_adder_usd_per_lb": 0.0227
+    },
+    {
+      "archetype": "Rigid tub / dairy container",
+      "unit_mass_g": 45.0,
+      "units_per_lb": 10.08,
+      "component_fee_usd_per_unit": 0.001,
+      "effective_adder_usd_per_lb": 0.0101
+    },
+    {
+      "archetype": "Heavy rigid crate / insulated liner",
+      "unit_mass_g": 380.0,
+      "units_per_lb": 1.19,
+      "component_fee_usd_per_unit": 0.001,
+      "effective_adder_usd_per_lb": 0.0012
+    }
+  ],
   "schedules": {
     "california_2027": {
       "state": "CA",

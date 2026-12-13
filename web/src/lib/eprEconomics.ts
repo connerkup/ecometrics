@@ -14,6 +14,46 @@ import type {
 
 export const KG_TO_LB = 2.20462262185;
 
+export const PLASTIC_EPR_CATEGORIES = new Set<string>([
+  "Plastic Containers",
+  "Clear PET (#1) Rigid",
+  "Flexible PE Film",
+  "EPS Foam / Non-Recyclable Laminate",
+  "Biodegradable Packaging",
+  "Polycoated Paperboard (Plastic-Lined)",
+]);
+
+function resolveEffectiveRate(
+  baseRate: number,
+  category: string,
+  pcrPct: number,
+  rrPct: number,
+  schedule: EprJurisdictionSchedule,
+  applyEcoModulation: boolean,
+  customOverride = false
+): { factor: number; effectiveRate: number } {
+  if (
+    !applyEcoModulation ||
+    baseRate <= 0 ||
+    (schedule.pcr_bonus_max === 0 && schedule.low_recyclability_malus === 0)
+  ) {
+    return { factor: 1.0, effectiveRate: baseRate };
+  }
+  const rawFactor = computeEcoModulationFactor(
+    pcrPct,
+    rrPct,
+    schedule.pcr_bonus_max,
+    schedule.low_recyclability_malus
+  );
+  const fixedSurcharge = schedule.fixed_plastic_surcharge_per_lb ?? 0;
+  if (!customOverride && fixedSurcharge > 0 && PLASTIC_EPR_CATEGORIES.has(category)) {
+    const nonMod = Math.min(baseRate, fixedSurcharge);
+    const eff = nonMod + Math.max(0, baseRate - nonMod) * rawFactor;
+    return { factor: eff / baseRate, effectiveRate: eff };
+  }
+  return { factor: rawFactor, effectiveRate: baseRate * rawFactor };
+}
+
 function clamp(val: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, val));
 }
@@ -60,9 +100,10 @@ export function calculatePortfolioEprExposure(
   const effectiveRates: Record<string, number> = { ...schedule.base_rates_per_lb };
   if (customRatesPerLb) {
     for (const [k, v] of Object.entries(customRatesPerLb)) {
-      effectiveRates[k] = Math.max(0, v);
+      effectiveRates[k] = v;
     }
   }
+  const customKeys = new Set(customRatesPerLb ? Object.keys(customRatesPerLb) : []);
   const rateValues = Object.values(effectiveRates);
   const fallbackRate =
     rateValues.length > 0 ? rateValues.reduce((a, b) => a + b, 0) / rateValues.length : 0.25;
@@ -107,16 +148,15 @@ export function calculatePortfolioEprExposure(
     const totalWeightLb = fin.weight * KG_TO_LB;
     const coveredWeightLb = totalWeightLb * coveredShare;
     const baseRate = effectiveRates[productLine] ?? fallbackRate;
-    const ecoFactor =
-      applyEcoModulation && baseRate > 0
-        ? computeEcoModulationFactor(
-            avgPcr,
-            avgRr,
-            schedule.pcr_bonus_max,
-            schedule.low_recyclability_malus
-          )
-        : 1.0;
-    const effectiveRate = baseRate * ecoFactor;
+    const { factor: ecoFactor, effectiveRate } = resolveEffectiveRate(
+      baseRate,
+      productLine,
+      avgPcr,
+      avgRr,
+      schedule,
+      applyEcoModulation,
+      customKeys.has(productLine)
+    );
     const grossFee = coveredWeightLb * baseRate;
     const netFee = coveredWeightLb * effectiveRate;
     const ecoSavings = grossFee - netFee;
@@ -164,20 +204,20 @@ export function evaluateFormatTco(
   carbonPricePerTonneUsd = 0
 ): FormatTcoBreakdown {
   const schedule = getSchedule(config, jurisdiction);
+  const customOverride = customRatePerLb !== undefined;
   const baseRate =
     customRatePerLb !== undefined
-      ? Math.max(0, customRatePerLb)
+      ? customRatePerLb
       : schedule.base_rates_per_lb[spec.material_category] ?? 0.25;
-  const ecoFactor =
-    applyEcoModulation && baseRate > 0
-      ? computeEcoModulationFactor(
-          spec.recycled_content_pct,
-          spec.recycling_rate_pct,
-          schedule.pcr_bonus_max,
-          schedule.low_recyclability_malus
-        )
-      : 1.0;
-  const effectiveRate = baseRate * ecoFactor;
+  const { effectiveRate } = resolveEffectiveRate(
+    baseRate,
+    spec.material_category,
+    spec.recycled_content_pct,
+    spec.recycling_rate_pct,
+    schedule,
+    applyEcoModulation,
+    customOverride
+  );
 
   const unitsPerTruck = spec.units_per_pallet * spec.pallets_per_truckload;
   const bomPer1k = spec.unit_bom_usd * 1000;
@@ -186,7 +226,12 @@ export function evaluateFormatTco(
   const warehousePer1k =
     ((spec.storage_months * spec.monthly_pallet_storage_usd) / spec.units_per_pallet) *
     1000;
-  const eprPer1k = spec.unit_weight_kg * KG_TO_LB * effectiveRate * 1000;
+  const compFee = schedule.component_fee_usd_per_unit ?? 0;
+  const compPer1k =
+    !customOverride && PLASTIC_EPR_CATEGORIES.has(spec.material_category)
+      ? compFee * 1000
+      : 0;
+  const eprPer1k = spec.unit_weight_kg * KG_TO_LB * effectiveRate * 1000 + compPer1k;
   const co2eKgPer1k = spec.co2e_kg_per_unit * 1000;
   const carbonPer1k = (co2eKgPer1k / 1000) * carbonPricePerTonneUsd;
   const landedTcoPer1k =
@@ -746,17 +791,19 @@ export function evaluateCustomBomEpr(
   const skuRows = rows.map((row) => {
     const totalLb = row.annual_units * row.unit_weight_kg * KG_TO_LB;
     const baseRate = schedule.base_rates_per_lb[row.product_line] ?? 0.25;
-    const factor =
-      applyEcoModulation && baseRate > 0
-        ? computeEcoModulationFactor(
-            row.recycled_content_pct,
-            row.recycling_rate_pct,
-            schedule.pcr_bonus_max,
-            schedule.low_recyclability_malus
-          )
-        : 1.0;
-    const effectiveRate = baseRate * factor;
-    const feeUsd = totalLb * effectiveRate;
+    const { factor, effectiveRate } = resolveEffectiveRate(
+      baseRate,
+      row.product_line,
+      row.recycled_content_pct,
+      row.recycling_rate_pct,
+      schedule,
+      applyEcoModulation
+    );
+    const compFee =
+      PLASTIC_EPR_CATEGORIES.has(row.product_line)
+        ? row.annual_units * (schedule.component_fee_usd_per_unit ?? 0)
+        : 0;
+    const feeUsd = totalLb * effectiveRate + compFee;
     return {
       ...row,
       total_weight_lb: totalLb,
@@ -771,16 +818,19 @@ export function evaluateCustomBomEpr(
     const total = rows.reduce((acc, row) => {
       const lb = row.annual_units * row.unit_weight_kg * KG_TO_LB;
       const rate = sched.base_rates_per_lb[row.product_line] ?? 0.25;
-      const factor =
-        applyEcoModulation && rate > 0
-          ? computeEcoModulationFactor(
-              row.recycled_content_pct,
-              row.recycling_rate_pct,
-              sched.pcr_bonus_max,
-              sched.low_recyclability_malus
-            )
-          : 1.0;
-      return acc + lb * rate * factor;
+      const { effectiveRate } = resolveEffectiveRate(
+        rate,
+        row.product_line,
+        row.recycled_content_pct,
+        row.recycling_rate_pct,
+        sched,
+        applyEcoModulation
+      );
+      const compFee =
+        PLASTIC_EPR_CATEGORIES.has(row.product_line)
+          ? row.annual_units * (sched.component_fee_usd_per_unit ?? 0)
+          : 0;
+      return acc + lb * effectiveRate + compFee;
     }, 0);
     return { key: sched.key, label: sched.label, total_fee_usd: total };
   });

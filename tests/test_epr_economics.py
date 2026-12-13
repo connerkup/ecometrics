@@ -86,11 +86,12 @@ def test_public_schedules_and_multi_state_blend():
     }
     ca = PUBLIC_EPR_SCHEDULES["california_2027"].base_rates_per_lb
     co = PUBLIC_EPR_SCHEDULES["colorado_2027"].base_rates_per_lb
-    or_ = PUBLIC_EPR_SCHEDULES["oregon_2027"].base_rates_per_lb
+    or_base = PUBLIC_EPR_SCHEDULES["oregon_2027_base"].base_rates_per_lb
     mix = PUBLIC_EPR_SCHEDULES["multi_state_us_mix"].base_rates_per_lb
 
+    assert "Polycoated Paperboard (Plastic-Lined)" in ca
     for cat in ca:
-        expected = round(0.7940 * ca[cat] + 0.1200 * co[cat] + 0.0860 * or_[cat], 4)
+        expected = round(0.7940 * ca[cat] + 0.1200 * co[cat] + 0.0860 * or_base[cat], 4)
         assert mix[cat] == pytest.approx(expected, rel=1e-9)
 
 
@@ -152,6 +153,36 @@ def test_calculate_portfolio_epr_exposure_exact_and_safe():
         apply_eco_modulation=True,
     )
     assert alu_tco["effective_epr_rate_per_lb"] == pytest.approx(-0.09)
+
+    # California isolates the +$0.29/lb flat plastic surcharge from eco-mod and adds $0.001/component ($1/1k)
+    pp_ca = evaluate_format_tco(
+        PACKAGING_ARCHETYPES["virgin_pp_container"],
+        freight_distance_miles=0.0,
+        jurisdiction="california_2027",
+        apply_eco_modulation=True,
+    )
+    pp_spec = PACKAGING_ARCHETYPES["virgin_pp_container"]
+    expected_pp_rate = 0.29 + (0.43 - 0.29) * 1.10
+    assert pp_ca["effective_epr_rate_per_lb"] == pytest.approx(expected_pp_rate)
+    assert pp_ca["epr_per_1k"] == pytest.approx(pp_spec.unit_weight_kg * KG_TO_LB * expected_pp_rate * 1000.0 + 1.0)
+
+    # Colorado final dues include passive modifiers already (no additional double-counting eco-mod)
+    co_df = calculate_portfolio_epr_exposure(fin, esg, jurisdiction="colorado_2027", apply_eco_modulation=True)
+    assert (co_df["eco_mod_factor"] == 1.0).all()
+
+    # Negative custom rates (e.g., reserve credits) are preserved rather than clamped to 0
+    neg_df = calculate_portfolio_epr_exposure(
+        fin, esg, jurisdiction="california_2027", apply_eco_modulation=True, custom_rates_per_lb={"Aluminum Cans": -0.09}
+    )
+    assert neg_df[neg_df["product_line"] == "Paper Packaging"]["base_rate_per_lb"].iloc[0] == pytest.approx(0.025)
+    alu_custom_tco = evaluate_format_tco(
+        PACKAGING_ARCHETYPES["aluminum_can_standard"],
+        freight_distance_miles=0.0,
+        jurisdiction="california_2027",
+        apply_eco_modulation=True,
+        custom_rate_per_lb=-0.09,
+    )
+    assert alu_custom_tco["effective_epr_rate_per_lb"] == pytest.approx(-0.09)
 
 
 def test_tco_and_breakeven_freight_radius_regimes():
@@ -261,6 +292,9 @@ def test_simulate_material_migration_zero_and_full():
     )
     by_line = full_mig["by_product_line"]
     src_post = by_line[by_line["product_line"] == "Plastic Containers"].iloc[0]
+    tgt_post = by_line[by_line["product_line"] == "Paper Packaging"].iloc[0]
+    assert src_post["total_revenue"] == pytest.approx(0.0, abs=1e-9)
+    assert tgt_post["total_revenue"] == pytest.approx(45000.0, abs=1e-9)
     assert src_post["post_migration_epr_fee_usd"] == pytest.approx(0.0, abs=1e-9)
     assert full_mig["metrics"]["post_migration_epr_fee_usd"] < full_mig["metrics"]["baseline_epr_fee_usd"]
     assert full_mig["metrics"]["emissions_delta_kg_co2"] < 0.0
