@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import type { ViewId } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
+import { StoryNext } from "@/components/ui/story-next";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -19,11 +21,12 @@ import type { EpaDataset } from "@/lib/realTypes";
 
 interface FacilitiesViewProps {
   epa: EpaDataset;
+  onNavigate?: (view: ViewId) => void;
 }
 
 const SECTOR_COLORS = ["#0F766E", "#0F172A", "#64748B", "#D97706", "#DC2626", "#94A3B8"];
 
-export function FacilitiesView({ epa }: FacilitiesViewProps) {
+export function FacilitiesView({ epa, onNavigate }: FacilitiesViewProps) {
   const sectors = useMemo(
     () => ["All", ...Array.from(new Set(epa.facilities.map((f) => f.sector_label))).sort()],
     [epa.facilities]
@@ -80,6 +83,25 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
     return { count: filtered.length, fossil, bio, statesCount };
   }, [filtered]);
 
+  const sectorTrendHeadline = useMemo(() => {
+    if (includeBiogenic) {
+      return `Including ${formatCompactNumber(metrics.bio, " t")} of wood-waste BIOCO2 flips paperboard mills to #1`;
+    }
+    const years = Array.from(new Set(epa.yearly_by_sector.map((r) => r.year))).sort();
+    const firstYr = years[0];
+    const lastYr = years[years.length - 1];
+    const relevant = epa.yearly_by_sector.filter((r) => sector === "All" || r.sector_label === sector);
+    const vFirst = relevant.filter((r) => r.year === firstYr).reduce((a, r) => a + r.fossil_co2e_mt, 0);
+    const vLast = relevant.filter((r) => r.year === lastYr).reduce((a, r) => a + r.fossil_co2e_mt, 0);
+    if (vFirst > 0) {
+      const pct = ((vLast - vFirst) / vFirst) * 100;
+      const dir = pct >= 0 ? `rose +${pct.toFixed(1)}%` : `fell ${Math.abs(pct).toFixed(1)}%`;
+      const subject = sector === "All" ? "US packaging-chain fossil CO2e" : `${sector} fossil CO2e`;
+      return `${subject} ${dir} (${firstYr}-${lastYr})`;
+    }
+    return `2019-2023 US Emissions by Sector`;
+  }, [epa.yearly_by_sector, sector, includeBiogenic, metrics.bio]);
+
   const sectorTrendOption = useMemo(() => {
     const years = Array.from(new Set(epa.yearly_by_sector.map((r) => r.year))).sort();
     const secNames = Array.from(
@@ -115,6 +137,35 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
       })),
     };
   }, [epa.yearly_by_sector, sector, includeBiogenic]);
+
+  const topFacilitiesHeadline = useMemo(() => {
+    const sorted = [...filtered].sort(
+      (a, b) =>
+        b.fossil_co2e_mt +
+        (includeBiogenic ? b.biogenic_co2_mt : 0) -
+        (a.fossil_co2e_mt + (includeBiogenic ? a.biogenic_co2_mt : 0))
+    );
+    const total = sorted.reduce(
+      (a, f) => a + f.fossil_co2e_mt + (includeBiogenic ? f.biogenic_co2_mt : 0),
+      0
+    );
+    const top12 = sorted
+      .slice(0, 12)
+      .reduce((a, f) => a + f.fossil_co2e_mt + (includeBiogenic ? f.biogenic_co2_mt : 0), 0);
+    const byState = new Map<string, number>();
+    for (const f of sorted) {
+      byState.set(
+        f.state,
+        (byState.get(f.state) ?? 0) + f.fossil_co2e_mt + (includeBiogenic ? f.biogenic_co2_mt : 0)
+      );
+    }
+    const topState = Array.from(byState.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const sharePct = total > 0 ? (top12 / total) * 100 : 0;
+    if (sorted.length <= 12) {
+      return `Top ${sorted.length} sites in current slice (${epa.latest_year})`;
+    }
+    return `Top 12 sites emit ${sharePct.toFixed(1)}% of filtered total; ${topState ?? "US"} leads states`;
+  }, [filtered, includeBiogenic, epa.latest_year]);
 
   const topFacilitiesOption = useMemo(() => {
     const sorted = [...filtered]
@@ -174,7 +225,7 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-slate-900">US Facilities (EPA GHGRP)</h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Direct Scope 1 GHG emissions reported across US paperboard, paper, glass, aluminum, and plastics plants ({epa.latest_year}).
+          Direct carbon is heavily concentrated upstream: 85 resin plants emit 39x more fossil CO2e than downstream plastics converters, while biogenic accounting flips fiber mills.
         </p>
       </div>
 
@@ -228,7 +279,7 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>2019-2023 US Emissions by Sector</CardTitle>
+            <CardTitle>{sectorTrendHeadline}</CardTitle>
             <CardDescription>
               {includeBiogenic ? "Fossil + Biogenic CO2 (biomass/black liquor)" : "Fossil Scope 1 CO2e"}
             </CardDescription>
@@ -239,8 +290,8 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Top 12 Emitting US Facilities ({epa.latest_year})</CardTitle>
-            <CardDescription>Filtered real EPA FLIGHT reporters</CardDescription>
+            <CardTitle>{topFacilitiesHeadline}</CardTitle>
+            <CardDescription>Filtered real EPA FLIGHT reporters ({epa.latest_year})</CardDescription>
           </CardHeader>
           <CardContent>
             <EChart option={topFacilitiesOption} height={320} ariaLabel="Top 12 emitting US packaging facilities" />
@@ -319,6 +370,15 @@ export function FacilitiesView({ epa }: FacilitiesViewProps) {
           )}
         </CardContent>
       </Card>
+
+      {onNavigate && (
+        <StoryNext
+          prompt="Next: When does switching packaging formats actually pay for itself?"
+          targetLabel="TCO & Custom BOM"
+          targetView="tco-bom"
+          onNavigate={onNavigate}
+        />
+      )}
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import type { ViewId } from "@/components/layout/AppShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
+import { StoryNext } from "@/components/ui/story-next";
 import {
   Table,
   TableBody,
@@ -16,11 +18,12 @@ import type { SecDataset } from "@/lib/realTypes";
 
 interface ConvertersViewProps {
   sec: SecDataset;
+  onNavigate?: (view: ViewId) => void;
 }
 
 const CHART_COLORS = ["#0F766E", "#0F172A", "#64748B", "#D97706", "#DC2626", "#94A3B8"];
 
-export function ConvertersView({ sec }: ConvertersViewProps) {
+export function ConvertersView({ sec, onNavigate }: ConvertersViewProps) {
   const converters = useMemo(
     () => sec.companies.filter((c) => c.cohort === "converter"),
     [sec.companies]
@@ -63,14 +66,17 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
       .filter((m): m is number => m !== null)
       .sort((a, b) => a - b);
     const medianMargin = margins.length > 0 ? margins[Math.floor(margins.length / 2)] : 0;
-    return { rev, op, medianMargin, count: yearRows.length };
+    const topPeer = [...yearRows].sort(
+      (a, b) => (b.annual.operating_margin_pct ?? -999) - (a.annual.operating_margin_pct ?? -999)
+    )[0];
+    return { rev, op, medianMargin, count: yearRows.length, topPeer };
   }, [yearRows]);
 
   const peerBarOption = useMemo(() => {
     return {
       tooltip: { trigger: "axis" },
       legend: { top: 0, left: "center", textStyle: { fontSize: 11 } },
-      grid: { left: 56, right: 50, top: 44, bottom: 28 },
+      grid: { left: 56, right: 54, top: 44, bottom: 28 },
       xAxis: {
         type: "category",
         data: yearRows.map((r) => r.company.ticker),
@@ -104,10 +110,24 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
           data: yearRows.map((r) => r.annual.operating_margin_pct ?? null),
           itemStyle: { color: "#0F766E" },
           lineStyle: { width: 2 },
+          markLine:
+            yearRows.length > 1
+              ? {
+                  symbol: "none",
+                  lineStyle: { type: "dashed", color: "#64748B", width: 1.5 },
+                  label: {
+                    formatter: `Median: ${kpis.medianMargin.toFixed(1)}%`,
+                    position: "insideEndTop",
+                    fontSize: 10,
+                    color: "#475569",
+                  },
+                  data: [{ yAxis: Number(kpis.medianMargin.toFixed(2)) }],
+                }
+              : undefined,
         },
       ],
     };
-  }, [yearRows]);
+  }, [yearRows, kpis.medianMargin]);
 
   const trendOption = useMemo(() => {
     const allYears = Array.from(
@@ -138,16 +158,20 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
     };
   }, [filteredCompanies]);
 
+  const peerHeadline = kpis.topPeer
+    ? `FY${fiscalYear} margin spread: ${kpis.topPeer.company.ticker} (${(kpis.topPeer.annual.operating_margin_pct ?? 0).toFixed(1)}%) leads while peer median sits at ${kpis.medianMargin.toFixed(1)}%`
+    : `Revenue & Operating Margin by Peer (FY${fiscalYear})`;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-slate-900">Packaging Converters</h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            SEC EDGAR 10-K financials across 12 public packaging manufacturers by primary substrate.
+            Scale does not guarantee profitability: metal cans, dispensing, and containerboard out-earn commodity glass and restructuring peers.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 w-full sm:w-96">
+        <div className="grid grid-cols-2 gap-2 w-full sm:w-96 shrink-0">
           <Select
             label="Substrate"
             value={substrate}
@@ -175,7 +199,7 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Revenue &amp; Operating Margin by Peer (FY{fiscalYear})</CardTitle>
+            <CardTitle>{peerHeadline}</CardTitle>
             <CardDescription>Audited 10-K / 20-F annual scale vs operating profitability</CardDescription>
           </CardHeader>
           <CardContent>
@@ -184,7 +208,7 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Multi-Year Operating Margin Trajectory</CardTitle>
+            <CardTitle>2019-2025 margin resilience: specialty and metal peers held double-digit EBIT</CardTitle>
             <CardDescription>Top 6 selected peers by revenue (2019-2025)</CardDescription>
           </CardHeader>
           <CardContent>
@@ -260,6 +284,15 @@ export function ConvertersView({ sec }: ConvertersViewProps) {
           </p>
         </CardContent>
       </Card>
+
+      {onNavigate && (
+        <StoryNext
+          prompt="Next: Where do direct US packaging emissions actually live?"
+          targetLabel="US Facilities"
+          targetView="facilities"
+          onNavigate={onNavigate}
+        />
+      )}
     </div>
   );
 }

@@ -188,7 +188,20 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Cross-State EPR Cost Comparison</CardTitle>
+            <CardTitle>
+              {(() => {
+                const sortedStates = [...evaluation.jurisdictionTotals].sort(
+                  (a, b) => b.total_fee_usd - a.total_fee_usd
+                );
+                const top = sortedStates[0];
+                const low = sortedStates[sortedStates.length - 1];
+                if (top && low && low.total_fee_usd > 0 && top.key !== low.key) {
+                  const spread = ((top.total_fee_usd - low.total_fee_usd) / low.total_fee_usd) * 100;
+                  return `${SHORT_JURISDICTION_LABELS[top.key] ?? top.label} (${formatCompactCurrency(top.total_fee_usd)}) costs ${spread.toFixed(0)}% more than ${SHORT_JURISDICTION_LABELS[low.key] ?? low.label}`;
+                }
+                return "Cross-State EPR Cost Comparison";
+              })()}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <EChart option={stateChartOption} height={290} ariaLabel="Cross-state custom BOM EPR fee chart" />
@@ -197,7 +210,16 @@ export function CustomBomTab({ eprConfig }: CustomBomTabProps) {
 
         <Card className="lg:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>SKU-Level Liability Breakdown</CardTitle>
+            <CardTitle>
+              {(() => {
+                const topSku = [...evaluation.skuRows].sort((a, b) => b.annual_fee_usd - a.annual_fee_usd)[0];
+                if (topSku && totalAnnualFee > 0) {
+                  const pct = (topSku.annual_fee_usd / totalAnnualFee) * 100;
+                  return `${topSku.sku} drives ${pct.toFixed(0)}% of annual BOM liability`;
+                }
+                return "SKU-Level Liability Breakdown";
+              })()}
+            </CardTitle>
             <Button
               variant="outline"
               size="sm"

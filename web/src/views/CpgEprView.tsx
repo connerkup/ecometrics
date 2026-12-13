@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { EChart } from "@/components/charts/EChart";
+import type { ViewId } from "@/components/layout/AppShell";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { MetricStrip } from "@/components/ui/metric-strip";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { StoryNext } from "@/components/ui/story-next";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -22,9 +24,10 @@ interface CpgEprViewProps {
   emf: EmfDataset;
   sec: SecDataset;
   resinRates: ResinEprRatesConfig;
+  onNavigate?: (view: ViewId) => void;
 }
 
-export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
+export function CpgEprView({ emf, sec, resinRates, onNavigate }: CpgEprViewProps) {
   const [jurisdiction, setJurisdiction] = useState("oregon_2026");
   const [coveredSharePct, setCoveredSharePct] = useState(30);
   const [useResinMix, setUseResinMix] = useState(true);
@@ -70,7 +73,9 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
       filtered.length > 0
         ? filtered.reduce((a, r) => a + r.latest_pcr_pct, 0) / filtered.length
         : 0;
-    return { coveredMt, totalFee, weightedRate, avgPcr };
+    const minRateRow = [...filtered].sort((a, b) => a.effective_rate_per_lb - b.effective_rate_per_lb)[0];
+    const maxRateRow = [...filtered].sort((a, b) => b.effective_rate_per_lb - a.effective_rate_per_lb)[0];
+    return { coveredMt, totalFee, weightedRate, avgPcr, minRateRow, maxRateRow };
   }, [filtered]);
 
   const activeCompanyObj = useMemo(() => {
@@ -170,12 +175,40 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
     [filtered, allExposure]
   );
 
+  const leftHeadline = useMemo(() => {
+    const leader = filtered[0];
+    if (!leader) return "Modeled Annual EPR Fee Ranking";
+    if (filtered.length === 1 || !metrics.minRateRow || !metrics.maxRateRow) {
+      return `${leader.company_name}: ${formatCompactCurrency(leader.modeled_epr_fee_usd)} modeled fee ($${leader.effective_rate_per_lb.toFixed(3)}/lb)`;
+    }
+    const spreadRatio =
+      metrics.minRateRow.effective_rate_per_lb > 0
+        ? metrics.maxRateRow.effective_rate_per_lb / metrics.minRateRow.effective_rate_per_lb
+        : 1;
+    return `${leader.company_name.replace(/^The\s+/i, "")} (${formatCompactCurrency(leader.modeled_epr_fee_usd)}) leads exposure; $/lb spans ${spreadRatio.toFixed(1)}x ($${metrics.minRateRow.effective_rate_per_lb.toFixed(2)}-$${metrics.maxRateRow.effective_rate_per_lb.toFixed(2)})`;
+  }, [filtered, metrics.minRateRow, metrics.maxRateRow]);
+
+  const rightHeadline = useMemo(() => {
+    if (!activeCompanyObj) return "Plastic Weight & PCR Trajectory";
+    const firstWithWeight = activeCompanyObj.history.find((h) => h.weight_mt && h.weight_mt > 0);
+    const lastWithWeight = [...activeCompanyObj.history]
+      .reverse()
+      .find((h) => h.weight_mt && h.weight_mt > 0);
+    if (firstWithWeight && lastWithWeight && firstWithWeight.year < lastWithWeight.year) {
+      const pct =
+        ((lastWithWeight.weight_mt! - firstWithWeight.weight_mt!) / firstWithWeight.weight_mt!) * 100;
+      const sign = pct >= 0 ? "+" : "";
+      return `${activeCompanyObj.company_name}: tonnage ${sign}${pct.toFixed(1)}% (${firstWithWeight.year}-${lastWithWeight.year}) as PCR hit ${activeCompanyObj.latest_pcr_pct.toFixed(1)}%`;
+    }
+    return `${activeCompanyObj.company_name}: ${formatCompactNumber(activeCompanyObj.latest_weight_mt, " t")} at ${activeCompanyObj.latest_pcr_pct.toFixed(1)}% PCR (${activeCompanyObj.latest_year})`;
+  }, [activeCompanyObj]);
+
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-slate-900">CPG EPR Benchmark</h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          EMF 2026 plastic tonnage &amp; 17-resin disclosures joined with SEC 10-K financials across US EPR schedules.
+          Tonnage alone misleads: resin mix creates a 2x spread in $/lb statutory fees, while operating margin decides who feels the squeeze.
         </p>
       </div>
 
@@ -250,7 +283,7 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
           {
             label: "Avg Disclosed PCR %",
             value: formatPct(metrics.avgPcr, 1),
-            detail: "FY2025 EMF reported mean",
+            detail: "Latest EMF reported mean",
             tone: "positive",
           },
         ]}
@@ -259,7 +292,7 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Modeled Annual EPR Fee Ranking</CardTitle>
+            <CardTitle>{leftHeadline}</CardTitle>
             <CardDescription>Click any table row below to inspect its 2018-2025 trajectory</CardDescription>
           </CardHeader>
           <CardContent>
@@ -270,7 +303,7 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
         <Card>
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <CardTitle>2018-2025 Weight &amp; PCR Trajectory</CardTitle>
+              <CardTitle>{rightHeadline}</CardTitle>
               <CardDescription>
                 {activeCompanyObj?.portfolio_disclosed && activeCompanyObj.resin_mix
                   ? `PET Bottles ${activeCompanyObj.resin_mix.pet_bottles_pct.toFixed(1)}% · Rigid HDPE/PP ${activeCompanyObj.resin_mix.rigid_hdpe_pp_pct.toFixed(1)}% · Flex ${activeCompanyObj.resin_mix.flexible_film_pct.toFixed(1)}%`
@@ -296,7 +329,7 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             <CardTitle>Company EPR &amp; Portfolio Table</CardTitle>
-            <CardDescription>Click a row to load its 2018-2025 EMF trajectory</CardDescription>
+            <CardDescription>Click a row to load its 2018-2025 EMF trajectory; non-2025 weights show exact reporting year</CardDescription>
           </div>
           <div className="w-full sm:w-64">
             <Input
@@ -312,7 +345,7 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
             <TableHeader>
               <TableRow>
                 <TableHead>Company</TableHead>
-                <TableHead className="text-right">2025 Plastic</TableHead>
+                <TableHead className="text-right">Latest Plastic</TableHead>
                 <TableHead className="text-right">PCR %</TableHead>
                 <TableHead>Fee Basis</TableHead>
                 <TableHead className="text-right">Eff. $/lb</TableHead>
@@ -340,6 +373,11 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular">
                       {formatCompactNumber(row.total_weight_mt, " t")}
+                      {row.latest_year < 2025 && (
+                        <span className="ml-1 text-[11px] text-slate-400">
+                          ({row.latest_year})
+                        </span>
+                      )}
                     </TableCell>
                     <TableCell className="text-right font-mono-tabular">
                       {formatPct(row.latest_pcr_pct, 1)}
@@ -366,6 +404,15 @@ export function CpgEprView({ emf, sec, resinRates }: CpgEprViewProps) {
           </Table>
         </CardContent>
       </Card>
+
+      {onNavigate && (
+        <StoryNext
+          prompt="Next: When brands switch substrates, which packaging manufacturers hold margin?"
+          targetLabel="Packaging Converters"
+          targetView="converters"
+          onNavigate={onNavigate}
+        />
+      )}
     </div>
   );
 }

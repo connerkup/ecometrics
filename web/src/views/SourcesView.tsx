@@ -54,7 +54,7 @@ export function SourcesView({ catalog, resinRates }: SourcesViewProps) {
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-slate-900">Data &amp; Sources</h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Verifiable public filings, environmental registries, modeled assumptions, and DuckDB table schemas.
+          Every figure separates audited corporate/EPA disclosures from explicit, user-editable model assumptions.
         </p>
       </div>
 

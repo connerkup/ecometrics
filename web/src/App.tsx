@@ -95,20 +95,29 @@ export function App() {
               sec={data.sec}
               epa={data.epa}
               resinRates={data.resinRates}
-              catalog={data.catalog}
               onNavigate={navigate}
             />
           )}
           {activeView === "cpg-epr" && (
-            <CpgEprView emf={data.emf} sec={data.sec} resinRates={data.resinRates} />
+            <CpgEprView
+              emf={data.emf}
+              sec={data.sec}
+              resinRates={data.resinRates}
+              onNavigate={navigate}
+            />
           )}
-          {activeView === "converters" && <ConvertersView sec={data.sec} />}
-          {activeView === "facilities" && <FacilitiesView epa={data.epa} />}
+          {activeView === "converters" && (
+            <ConvertersView sec={data.sec} onNavigate={navigate} />
+          )}
+          {activeView === "facilities" && (
+            <FacilitiesView epa={data.epa} onNavigate={navigate} />
+          )}
           {activeView === "tco-bom" && (
             <TcoBomView
               eprConfig={data.eprConfig}
               activeTab={activeTcoTab}
               onTabChange={handleTcoTabChange}
+              onNavigate={navigate}
             />
           )}
           {activeView === "sources" && (

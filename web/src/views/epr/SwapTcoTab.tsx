@@ -495,6 +495,19 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
         </div>
       )}
 
+      <p className="text-xs text-slate-700 leading-relaxed">
+        <span className="font-semibold text-slate-900">Verdict: </span>
+        {swap.net_savings_per_1k >= 0
+          ? `At ${haulMiles} mi, switching saves ${formatSignedCurrency(swap.net_savings_per_1k, 2)} / 1k units (${formatSignedCurrency(swap.annual_ebitda_impact_usd)} annual EBITDA)`
+          : `At ${haulMiles} mi, alternative trails by ${formatSignedCurrency(swap.net_savings_per_1k, 2)} / 1k units`}
+        {` with ${(altSpec.units_per_pallet / Math.max(1, incSpec.units_per_pallet)).toFixed(1)}x pallet density; `}
+        {swap.breakeven.status === "cheaper_at_origin"
+          ? "alternative wins at every haul distance from 0 mi onward."
+          : swap.breakeven.status === "breakeven_exists" && swap.breakeven.breakeven_miles !== null
+            ? `freight density flips TCO positive past ${Math.round(swap.breakeven.breakeven_miles).toLocaleString()} mi.`
+            : "no freight break-even exists on this lane."}
+      </p>
+
       <MetricStrip
         items={[
           {
@@ -526,8 +539,12 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <Card>
           <CardHeader>
-            <CardTitle>Landed TCO Cost Stack ($ per 1,000 Units)</CardTitle>
-            <CardDescription>Evaluated at {haulMiles} miles</CardDescription>
+            <CardTitle>
+              {swap.net_savings_per_1k >= 0
+                ? `At ${haulMiles} mi, Alternative saves ${formatSignedCurrency(swap.net_savings_per_1k, 2)} per 1k units`
+                : `At ${haulMiles} mi, Incumbent holds a $${Math.abs(swap.net_savings_per_1k).toFixed(2)} / 1k lead`}
+            </CardTitle>
+            <CardDescription>Landed TCO cost stack ($ per 1,000 units) across BOM, freight, warehousing, EPR, and carbon</CardDescription>
           </CardHeader>
           <CardContent>
             <EChart option={stackOption} height={320} ariaLabel="Stacked TCO breakdown chart" />
@@ -535,7 +552,13 @@ export function SwapTcoTab({ eprConfig }: SwapTcoTabProps) {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Logistics Radius Crossover</CardTitle>
+            <CardTitle>
+              {swap.breakeven.status === "cheaper_at_origin"
+                ? "Pallet density advantage: Alternative wins from 0 mi onward"
+                : swap.breakeven.status === "breakeven_exists" && swap.breakeven.breakeven_miles !== null
+                  ? `Crossover at ${Math.round(swap.breakeven.breakeven_miles).toLocaleString()} mi: freight density erases BOM gap`
+                  : "Logistics Radius Crossover"}
+            </CardTitle>
             <CardDescription>Slope reflects pallet density advantage per mile</CardDescription>
           </CardHeader>
           <CardContent>

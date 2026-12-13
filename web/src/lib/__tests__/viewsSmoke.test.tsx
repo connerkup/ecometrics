@@ -46,27 +46,32 @@ describe("Real-data views smoke render", () => {
   const catalog = loadJson<SourcesCatalog>("real/sources_catalog.json");
   const eprConfig = loadJson<EprConfig>("epr_config.json");
 
-  it("renders OverviewView with real EMF, SEC, and EPA coverage", () => {
+  it("renders OverviewView with consistent Volume Paradox thesis and chapter index", () => {
+    const onNavigate = vi.fn();
     render(
       <OverviewView
         emf={emf}
         sec={sec}
         epa={epa}
         resinRates={resinRates}
-        catalog={catalog}
-        onNavigate={() => {}}
+        onNavigate={onNavigate}
       />
     );
     expect(screen.getByRole("heading", { name: "Overview" })).toBeTruthy();
-    expect(screen.getByText("Disclosed Plastic (EMF)")).toBeTruthy();
-    expect(screen.getByText("US Facility Fossil CO2e")).toBeTruthy();
-    expect(screen.getByText("Real Dataset Coverage")).toBeTruthy();
+    expect(screen.getAllByText(/Recycled content rose from/i).length).toBeGreaterThan(0);
+    expect(screen.getByText("Key Findings Across the Packaging Chain")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: /CPG EPR Benchmark/i })[0]);
+    expect(onNavigate).toHaveBeenCalledWith("cpg-epr");
   });
 
-  it("renders CpgEprView with matched SEC CPGs and 17-resin benchmark", () => {
-    render(<CpgEprView emf={emf} sec={sec} resinRates={resinRates} />);
+  it("renders CpgEprView with matched SEC CPGs, StoryNext link, and honest year tags", () => {
+    const onNavigate = vi.fn();
+    render(<CpgEprView emf={emf} sec={sec} resinRates={resinRates} onNavigate={onNavigate} />);
     expect(screen.getByRole("heading", { name: "CPG EPR Benchmark" })).toBeTruthy();
     expect(screen.getAllByText("The Coca-Cola Company").length).toBeGreaterThan(0);
+    expect(screen.getByText("(2022)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Packaging Converters/i }));
+    expect(onNavigate).toHaveBeenCalledWith("converters");
   });
 
   it("renders ConvertersView with SEC 10-K peer financials", () => {
@@ -81,9 +86,18 @@ describe("Real-data views smoke render", () => {
     expect(screen.getByText("EPA GHGRP Facility Registry")).toBeTruthy();
   });
 
-  it("renders TcoBomView collapsed by default and toggles Swap specs", () => {
-    render(<TcoBomView eprConfig={eprConfig} activeTab="swap" onTabChange={() => {}} />);
+  it("renders TcoBomView collapsed by default with live swap verdict and specs toggle", () => {
+    const onNavigate = vi.fn();
+    render(
+      <TcoBomView
+        eprConfig={eprConfig}
+        activeTab="swap"
+        onTabChange={() => {}}
+        onNavigate={onNavigate}
+      />
+    );
     expect(screen.getByRole("heading", { name: "TCO & Custom BOM" })).toBeTruthy();
+    expect(screen.getByText(/Verdict:/i)).toBeTruthy();
     expect(screen.queryByText("Incumbent Format")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Edit Specs" }));
     expect(screen.getByText("Incumbent Format")).toBeTruthy();

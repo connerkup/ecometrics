@@ -122,3 +122,65 @@ export function calculateCpgEprExposure(
   rows.sort((a, b) => b.modeled_epr_fee_usd - a.modeled_epr_fee_usd);
   return rows;
 }
+
+export interface EmfCohortYearPoint {
+  year: number;
+  totalWeightMt: number;
+  weightedPcrPct: number;
+}
+
+export interface EmfConsistentTrendResult {
+  companyCount: number;
+  years: EmfCohortYearPoint[];
+  weightChangePct: number;
+  pcr2018: number;
+  pcr2025: number;
+}
+
+export function computeEmfConsistentTrend(companies: EmfCompanyRow[]): EmfConsistentTrendResult {
+  const consistent = companies.filter((c) => {
+    const h2018 = c.history.find((h) => h.year === 2018);
+    const h2025 = c.history.find((h) => h.year === 2025);
+    return (
+      h2018?.weight_mt !== null &&
+      h2018?.weight_mt !== undefined &&
+      h2018.weight_mt > 0 &&
+      h2025?.weight_mt !== null &&
+      h2025?.weight_mt !== undefined &&
+      h2025.weight_mt > 0
+    );
+  });
+
+  const years: EmfCohortYearPoint[] = [];
+  for (let yr = 2018; yr <= 2025; yr += 1) {
+    let totalW = 0;
+    let pcrWeightedSum = 0;
+    for (const c of consistent) {
+      const pt = c.history.find((h) => h.year === yr);
+      if (pt?.weight_mt && pt.weight_mt > 0) {
+        totalW += pt.weight_mt;
+        pcrWeightedSum += pt.weight_mt * (pt.pcr_pct ?? 0);
+      }
+    }
+    years.push({
+      year: yr,
+      totalWeightMt: Math.round(totalW),
+      weightedPcrPct: totalW > 0 ? roundTo(pcrWeightedSum / totalW, 1) : 0,
+    });
+  }
+
+  const y18 = years[0];
+  const y25 = years[years.length - 1];
+  const weightChangePct =
+    y18 && y25 && y18.totalWeightMt > 0
+      ? roundTo(((y25.totalWeightMt - y18.totalWeightMt) / y18.totalWeightMt) * 100, 1)
+      : 0;
+
+  return {
+    companyCount: consistent.length,
+    years,
+    weightChangePct,
+    pcr2018: y18?.weightedPcrPct ?? 0,
+    pcr2025: y25?.weightedPcrPct ?? 0,
+  };
+}

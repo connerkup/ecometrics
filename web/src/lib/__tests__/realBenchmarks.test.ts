@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { calculateCpgEprExposure } from "../realBenchmarks";
+import { calculateCpgEprExposure, computeEmfConsistentTrend } from "../realBenchmarks";
 import type { EmfDataset, EpaDataset, ResinEprRatesConfig, SecDataset } from "../realTypes";
 
 const realDir = path.resolve(__dirname, "../../../public/data/real");
@@ -59,5 +59,13 @@ describe("real public datasets & CPG EPR math", () => {
     );
     const koCa = resCa.find((r) => r.ticker === "KO")!;
     expect(koCa.modeled_epr_fee_usd).toBeGreaterThan(ko!.modeled_epr_fee_usd);
+  });
+
+  it("computes the 2018-2025 consistent EMF cohort volume paradox trend", () => {
+    const trend = computeEmfConsistentTrend(emf.companies);
+    expect(trend.companyCount).toBeGreaterThanOrEqual(20);
+    expect(trend.years).toHaveLength(8);
+    expect(trend.weightChangePct).toBeGreaterThan(0);
+    expect(trend.pcr2025).toBeGreaterThan(trend.pcr2018 * 2.5);
   });
 });
