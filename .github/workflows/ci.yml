@@ -26,7 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install --no-deps -e .
-          pip install pandas numpy scipy statsmodels scikit-learn plotly altair duckdb streamlit pytest pyyaml openpyxl
+          pip install pandas numpy scipy statsmodels scikit-learn plotly altair duckdb streamlit pytest pyyaml openpyxl pymupdf
 
       - name: Run pytest suite
         run: pytest -v
