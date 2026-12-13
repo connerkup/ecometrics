@@ -499,6 +499,39 @@ ASSETS_TAGS = [
     ("ifrs-full", "Assets"),
 ]
 
+GOODWILL_TAGS = [
+    ("us-gaap", "Goodwill"),
+    ("ifrs-full", "Goodwill"),
+]
+
+INTANG_EX_GW_TAGS = [
+    ("us-gaap", "IntangibleAssetsNetExcludingGoodwill"),
+    ("ifrs-full", "IntangibleAssetsOtherThanGoodwill"),
+]
+
+FINITE_INTANG_TAGS = [
+    ("us-gaap", "FiniteLivedIntangibleAssetsNet"),
+]
+
+INDEF_INTANG_TAGS = [
+    ("us-gaap", "IndefiniteLivedIntangibleAssetsExcludingGoodwill"),
+    ("us-gaap", "IndefiniteLivedTrademarks"),
+]
+
+INTANG_INC_GW_TAGS = [
+    ("us-gaap", "IntangibleAssetsNetIncludingGoodwill"),
+]
+
+PPE_NET_TAGS = [
+    ("us-gaap", "PropertyPlantAndEquipmentNet"),
+    ("us-gaap", "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization"),
+    ("ifrs-full", "PropertyPlantAndEquipment"),
+]
+
+AMORT_TAGS = [
+    ("us-gaap", "AmortizationOfIntangibleAssets"),
+]
+
 ANNUAL_FORMS = {"10-K", "10-K/A", "20-F", "20-F/A"}
 
 
@@ -618,6 +651,13 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
     equity_map = _extract_instant_series(facts, EQUITY_TAGS)
     cash_map = _extract_instant_series(facts, CASH_TAGS)
     assets_map = _extract_instant_series(facts, ASSETS_TAGS)
+    gw_map = _extract_instant_series(facts, GOODWILL_TAGS)
+    int_ex_map = _extract_instant_series(facts, INTANG_EX_GW_TAGS)
+    int_fin_map = _extract_instant_series(facts, FINITE_INTANG_TAGS)
+    int_ind_map = _extract_instant_series(facts, INDEF_INTANG_TAGS)
+    int_inc_map = _extract_instant_series(facts, INTANG_INC_GW_TAGS)
+    ppe_map = _extract_instant_series(facts, PPE_NET_TAGS)
+    amort_map = _extract_annual_series(facts, AMORT_TAGS)
 
     years = sorted(set(rev_map.keys()) | set(op_map.keys()) | set(pretax_map.keys()))
     annuals: List[Dict[str, Any]] = []
@@ -636,6 +676,13 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
         eq_item = equity_map.get(fy)
         cash_item = cash_map.get(fy)
         assets_item = assets_map.get(fy)
+        gw_item = gw_map.get(fy)
+        int_ex_item = int_ex_map.get(fy)
+        int_fin_item = int_fin_map.get(fy)
+        int_ind_item = int_ind_map.get(fy)
+        int_inc_item = int_inc_map.get(fy)
+        ppe_item = ppe_map.get(fy)
+        amort_item = amort_map.get(fy)
 
         rev = rev_item["value"] if rev_item else None
         cogs = cogs_item["value"] if cogs_item else None
@@ -664,13 +711,25 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
         eq_val = eq_item["value"] if eq_item else None
         cash_val = cash_item["value"] if cash_item else 0.0
         assets_val = assets_item["value"] if assets_item else None
+        gw_val = gw_item["value"] if gw_item else 0.0
+        i_ex = int_ex_item["value"] if int_ex_item else 0.0
+        i_fin = int_fin_item["value"] if int_fin_item else 0.0
+        i_ind = int_ind_item["value"] if int_ind_item else 0.0
+        i_inc = int_inc_item["value"] if int_inc_item else 0.0
+        intang_ex_gw = max(i_ex, i_fin + i_ind)
+        if i_inc > gw_val + intang_ex_gw:
+            intang_ex_gw = i_inc - gw_val
+        ppe_val = ppe_item["value"] if ppe_item else None
+        amort_val = amort_item["value"] if amort_item else 0.0
 
         inv_cap = ((tot_debt or 0.0) + eq_val - cash_val) if eq_val is not None else None
+        tang_ic = (inv_cap - gw_val - intang_ex_gw) if inv_cap is not None else None
         if tax_item is not None and pretax_item is not None and pretax_item["value"] > 0:
             etr = max(0.0, min(0.35, tax_item["value"] / pretax_item["value"]))
         else:
             etr = 0.21
         nopat = (op_inc * (1.0 - etr)) if op_inc is not None else None
+        ebita_val = (op_inc + amort_val) if op_inc is not None else None
 
         anchor = rev_item or op_item or pretax_item
         gross_margin_pct = (
@@ -713,6 +772,26 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
             if (op_inc is not None and assets_val is not None and assets_val > 0)
             else None
         )
+        gw_intangibles_pct_assets = (
+            round(((gw_val + intang_ex_gw) / assets_val) * 100.0, 2)
+            if (assets_val is not None and assets_val > 0)
+            else None
+        )
+        rotic_pct = (
+            round((nopat / tang_ic) * 100.0, 2)
+            if (nopat is not None and tang_ic is not None and tang_ic > 0)
+            else None
+        )
+        ebita_to_tangible_ic_pct = (
+            round((ebita_val / tang_ic) * 100.0, 2)
+            if (ebita_val is not None and tang_ic is not None and tang_ic > 0)
+            else None
+        )
+        ebit_to_net_ppe_pct = (
+            round((op_inc / ppe_val) * 100.0, 2)
+            if (op_inc is not None and ppe_val is not None and ppe_val > 0)
+            else None
+        )
         annuals.append(
             {
                 "fiscal_year": fy,
@@ -725,12 +804,17 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
                 "operating_income_source": op_source,
                 "net_income_usd": round(ni, 0) if ni is not None else None,
                 "depreciation_amortization_usd": round(da_val, 0) if da_val is not None else None,
+                "intangibles_amortization_usd": round(amort_val, 0),
                 "ebitda_usd": round(ebitda_val, 0) if ebitda_val is not None else None,
                 "capex_usd": round(capex_val, 0) if capex_val is not None else None,
                 "total_debt_usd": round(tot_debt, 0) if tot_debt is not None else None,
                 "stockholders_equity_usd": round(eq_val, 0) if eq_val is not None else None,
                 "cash_usd": round(cash_val, 0) if cash_item is not None else None,
+                "goodwill_usd": round(gw_val, 0),
+                "intangibles_ex_goodwill_usd": round(intang_ex_gw, 0),
+                "net_ppe_usd": round(ppe_val, 0) if ppe_val is not None else None,
                 "invested_capital_usd": round(inv_cap, 0) if inv_cap is not None else None,
+                "tangible_invested_capital_usd": round(tang_ic, 0) if tang_ic is not None else None,
                 "total_assets_usd": round(assets_val, 0) if assets_val is not None else None,
                 "gross_margin_pct": gross_margin_pct,
                 "operating_margin_pct": op_margin_pct,
@@ -738,6 +822,10 @@ def _fetch_sec_company(meta: Dict[str, str], cohort: str) -> Optional[Dict[str, 
                 "da_pct_rev": da_pct_rev,
                 "capex_pct_rev": capex_pct_rev,
                 "roic_pct": roic_pct,
+                "rotic_pct": rotic_pct,
+                "ebita_to_tangible_ic_pct": ebita_to_tangible_ic_pct,
+                "gw_intangibles_pct_assets": gw_intangibles_pct_assets,
+                "ebit_to_net_ppe_pct": ebit_to_net_ppe_pct,
                 "roa_ebit_pct": roa_ebit_pct,
                 "net_margin_pct": net_margin_pct,
             }

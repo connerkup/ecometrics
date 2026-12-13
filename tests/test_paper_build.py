@@ -35,9 +35,21 @@ def test_working_paper_artifacts_exist_and_are_clean() -> None:
     assert "NaN" not in full_text
     assert "undefined" not in full_text.lower()
 
+    norm_text = " ".join(full_text.split())
     for expected_anchor in (
         "Conner Kupferberg",
-        "Working Paper 2.0",
+        "Working Paper 2.1",
+        "37.4%",
+        "ROTIC",
+        "24.17%",
+        "13.34%",
+        "2,795 mi",
+        "$6.10",
+        "0.8067",
+        "Virgin t/$1M EBIT",
+        "2026a",
+        "2023a",
+        "2023b",
         "Tinbergen",
         "Calcott",
         "ROIC",
@@ -49,7 +61,10 @@ def test_working_paper_artifacts_exist_and_are_clean() -> None:
         "78.5%",
         "226",
     ):
-        assert expected_anchor in full_text, f"Expected reconciled figure '{expected_anchor}' missing from PDF"
+        assert expected_anchor in norm_text, f"Expected reconciled figure '{expected_anchor}' missing from PDF"
+
+    assert "~24%" not in norm_text, "Stale cross-methodology ~24% claim still present in PDF"
+    assert "Vig t/$1M" not in norm_text, "Stale Table 3 header typo still present in PDF"
 
     with zipfile.ZipFile(DOCX_PATH, "r") as zf:
         doc_xml = zf.read("word/document.xml").decode("utf-8")

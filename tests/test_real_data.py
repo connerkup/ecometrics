@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
 
 import pytest
+
+from packagingco_insights.analysis.epr_economics import (
+    PACKAGING_ARCHETYPES,
+    PUBLIC_EPR_SCHEDULES,
+    compare_packaging_swap,
+)
 
 from packagingco_insights.analysis.political_economy import (
     compute_cpg_real_decoupling_panel,
@@ -243,7 +250,7 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
         assert mat_row["e_lf_gdp_ols"] is not None
 
     # Verify normalized metrics directly from political_economy.py
-    cpg_panel = compute_cpg_real_decoupling_panel(emf, sec, macro, rates)
+    cpg_panel = compute_cpg_real_decoupling_panel(emf, sec, macro, rates, political_economy=policy)
     brands_only = cpg_panel["consistent_2018_2025"]["brands_and_retailers_only"]
     assert -5.0 <= brands_only["weight_chg_pct"] <= 5.0
     assert brands_only["virgin_chg_pct"] < -10.0
@@ -296,5 +303,39 @@ def test_macro_and_political_economy_datasets_and_metrics() -> None:
     assert sum(s["landfilled_2018_kt"] for s in lev) == 30470.0
     assert comp["policy_incentives"]["deposit_vs_non_deposit"]["ten_cent_ex_ct_avg_2025_pct"] == 78.5
     assert "connecticut_before_after_2023_to_2025" in comp["policy_incentives"]["deposit_vs_non_deposit"]
+
+    # v2.1 checks: EPA SMM consistent MSW boundary, 10-K MD&A volume robustness, ROTIC, norm NERC, FSW sensitivity
+    fate = json.loads((REAL_DIR / "epa_packaging_fate.json").read_text(encoding="utf-8"))
+    assert fate["packaging_share_of_epa_landfilled_plastics_2018_pct"] == 37.4
+    assert fate["us_all_msw_plastics_2018_landfilled_kt"] == 26970
+
+    for t in ("KO", "PEP", "CL", "MDLZ", "KDP", "MKC", "TGT"):
+        assert by_t[t]["mda_sign_agrees_with_sector_cpi"] is True
+    for t in ("SBUX", "WMT"):
+        assert by_t[t]["mda_org_vol_intensity_chg_pct"] is None
+
+    by_layer = {m["layer"]: m for m in ext["value_chain_margins"]}
+    big3 = by_layer["National Waste & Landfill Giants (WM, RSG, WCN)"]
+    conv = by_layer["Packaging Converters"]
+    assert all(
+        m["median_rotic_pct"] is not None
+        and m["median_gw_intangibles_pct_assets"] is not None
+        and m["median_ebit_net_ppe_pct"] is not None
+        for m in ext["value_chain_margins"]
+    )
+    assert 20.0 <= big3["median_rotic_pct"] <= 28.0
+    assert 11.0 <= conv["median_rotic_pct"] <= 16.0
+    assert big3["median_rotic_pct"] > conv["median_rotic_pct"]
+
+    assert mrf["correlations"]["r_diff_norm_mrf_net_vs_wastepaper_wpu0912"] > 0.78
+    assert mrf["correlations"]["p_diff_norm_mrf_net_vs_wastepaper_wpu0912"] < 0.01
+
+    pp_inc = PACKAGING_ARCHETYPES["virgin_pp_container"]
+    fiber_alt = PACKAGING_ARCHETYPES["pcr_paperboard_container"]
+    for jkey, fsw_rate in (("colorado_2027", 0.35), ("oregon_2027", 0.43)):
+        sched = PUBLIC_EPR_SCHEDULES[jkey]
+        fsw_sched = replace(sched, base_rates_per_lb={**sched.base_rates_per_lb, "Paper Packaging": fsw_rate})
+        res = compare_packaging_swap(pp_inc, fiber_alt, 600.0, 3.25, 1_000_000, jkey, True, 0.0, schedule_override=fsw_sched)
+        assert res["breakeven"]["breakeven_miles"] > 2500.0
 
 

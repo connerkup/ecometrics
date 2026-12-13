@@ -939,7 +939,17 @@
         "latest_virgin_t_per_1m_op_inc": 197.4,
         "decoupling_sign_flipped_by_cpiu": true,
         "decoupling_sign_flipped_by_food_cpi": true,
-        "decoupling_sign_flipped_by_sector_cpi": true
+        "decoupling_sign_flipped_by_sector_cpi": true,
+        "mda_cum_pricing_pct": 46.4,
+        "mda_cum_fx_pct": -17.7,
+        "mda_cum_org_vol_pct": 11.8,
+        "mda_cum_tot_vol_pct": 7.4,
+        "mda_org_vol_intensity_chg_pct": 1.88,
+        "mda_tot_vol_intensity_chg_pct": 6.05,
+        "mda_price_fx_deflated_intensity_chg_pct": 6.68,
+        "mda_unit_case_vol_chg_pct": 11.55,
+        "mda_unit_case_intensity_chg_pct": 2.11,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "PEP",
@@ -971,7 +981,17 @@
         "latest_virgin_t_per_1m_op_inc": 143.1,
         "decoupling_sign_flipped_by_cpiu": false,
         "decoupling_sign_flipped_by_food_cpi": false,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": 49.2,
+        "mda_cum_fx_pct": -7.3,
+        "mda_cum_org_vol_pct": -1.2,
+        "mda_cum_tot_vol_pct": 0.6,
+        "mda_org_vol_intensity_chg_pct": -11.73,
+        "mda_tot_vol_intensity_chg_pct": -13.3,
+        "mda_price_fx_deflated_intensity_chg_pct": -13.75,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "CL",
@@ -1003,7 +1023,17 @@
         "latest_virgin_t_per_1m_op_inc": 53.6,
         "decoupling_sign_flipped_by_cpiu": false,
         "decoupling_sign_flipped_by_food_cpi": false,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": 36.9,
+        "mda_cum_fx_pct": -11.5,
+        "mda_cum_org_vol_pct": 6.7,
+        "mda_cum_tot_vol_pct": 6.7,
+        "mda_org_vol_intensity_chg_pct": -18.69,
+        "mda_tot_vol_intensity_chg_pct": -18.69,
+        "mda_price_fx_deflated_intensity_chg_pct": -19.06,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "WMT",
@@ -1035,7 +1065,17 @@
         "latest_virgin_t_per_1m_op_inc": 51.8,
         "decoupling_sign_flipped_by_cpiu": false,
         "decoupling_sign_flipped_by_food_cpi": false,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": null,
+        "mda_cum_fx_pct": null,
+        "mda_cum_org_vol_pct": null,
+        "mda_cum_tot_vol_pct": null,
+        "mda_org_vol_intensity_chg_pct": null,
+        "mda_tot_vol_intensity_chg_pct": null,
+        "mda_price_fx_deflated_intensity_chg_pct": null,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": null
       },
       {
         "ticker": "SBUX",
@@ -1067,7 +1107,17 @@
         "latest_virgin_t_per_1m_op_inc": 50.4,
         "decoupling_sign_flipped_by_cpiu": true,
         "decoupling_sign_flipped_by_food_cpi": true,
-        "decoupling_sign_flipped_by_sector_cpi": true
+        "decoupling_sign_flipped_by_sector_cpi": true,
+        "mda_cum_pricing_pct": null,
+        "mda_cum_fx_pct": null,
+        "mda_cum_org_vol_pct": null,
+        "mda_cum_tot_vol_pct": null,
+        "mda_org_vol_intensity_chg_pct": null,
+        "mda_tot_vol_intensity_chg_pct": null,
+        "mda_price_fx_deflated_intensity_chg_pct": null,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": null
       },
       {
         "ticker": "MDLZ",
@@ -1099,7 +1149,17 @@
         "latest_virgin_t_per_1m_op_inc": 49.5,
         "decoupling_sign_flipped_by_cpiu": false,
         "decoupling_sign_flipped_by_food_cpi": false,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": 47.9,
+        "mda_cum_fx_pct": -11.7,
+        "mda_cum_org_vol_pct": 3.5,
+        "mda_cum_tot_vol_pct": 15.1,
+        "mda_org_vol_intensity_chg_pct": -7.8,
+        "mda_tot_vol_intensity_chg_pct": -17.1,
+        "mda_price_fx_deflated_intensity_chg_pct": -16.35,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "KDP",
@@ -1131,7 +1191,17 @@
         "latest_virgin_t_per_1m_op_inc": 48.8,
         "decoupling_sign_flipped_by_cpiu": false,
         "decoupling_sign_flipped_by_food_cpi": false,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": 27.7,
+        "mda_cum_fx_pct": 0.3,
+        "mda_cum_org_vol_pct": 11.9,
+        "mda_cum_tot_vol_pct": 11.9,
+        "mda_org_vol_intensity_chg_pct": -16.57,
+        "mda_tot_vol_intensity_chg_pct": -16.57,
+        "mda_price_fx_deflated_intensity_chg_pct": -16.32,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "MKC",
@@ -1163,7 +1233,17 @@
         "latest_virgin_t_per_1m_op_inc": 34.6,
         "decoupling_sign_flipped_by_cpiu": true,
         "decoupling_sign_flipped_by_food_cpi": true,
-        "decoupling_sign_flipped_by_sector_cpi": true
+        "decoupling_sign_flipped_by_sector_cpi": true,
+        "mda_cum_pricing_pct": 21.1,
+        "mda_cum_fx_pct": -1.3,
+        "mda_cum_org_vol_pct": 3.3,
+        "mda_cum_tot_vol_pct": 6.4,
+        "mda_org_vol_intensity_chg_pct": 11.68,
+        "mda_tot_vol_intensity_chg_pct": 8.43,
+        "mda_price_fx_deflated_intensity_chg_pct": 7.8,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       },
       {
         "ticker": "TGT",
@@ -1195,7 +1275,17 @@
         "latest_virgin_t_per_1m_op_inc": 10.7,
         "decoupling_sign_flipped_by_cpiu": true,
         "decoupling_sign_flipped_by_food_cpi": true,
-        "decoupling_sign_flipped_by_sector_cpi": false
+        "decoupling_sign_flipped_by_sector_cpi": false,
+        "mda_cum_pricing_pct": -2.6,
+        "mda_cum_fx_pct": 0.0,
+        "mda_cum_org_vol_pct": 11.0,
+        "mda_cum_tot_vol_pct": 11.0,
+        "mda_org_vol_intensity_chg_pct": -16.77,
+        "mda_tot_vol_intensity_chg_pct": -16.77,
+        "mda_price_fx_deflated_intensity_chg_pct": -19.66,
+        "mda_unit_case_vol_chg_pct": null,
+        "mda_unit_case_intensity_chg_pct": null,
+        "mda_sign_agrees_with_sector_cpi": true
       }
     ]
   },
@@ -1224,6 +1314,11 @@
         "median_da_pct_rev": 11.36,
         "median_capex_pct_rev": 12.46,
         "median_roic_pct": 10.42,
+        "median_rotic_pct": 24.17,
+        "rotic_valid_count": 3,
+        "median_ebita_tangible_ic_pct": 33.56,
+        "median_gw_intangibles_pct_assets": 49.21,
+        "median_ebit_net_ppe_pct": 21.14,
         "median_roa_ebit_pct": 9.4
       },
       {
@@ -1237,6 +1332,11 @@
         "median_da_pct_rev": 3.45,
         "median_capex_pct_rev": 3.48,
         "median_roic_pct": 12.25,
+        "median_rotic_pct": 116.69,
+        "rotic_valid_count": 5,
+        "median_ebita_tangible_ic_pct": 161.6,
+        "median_gw_intangibles_pct_assets": 46.38,
+        "median_ebit_net_ppe_pct": 54.7,
         "median_roa_ebit_pct": 8.64
       },
       {
@@ -1250,6 +1350,11 @@
         "median_da_pct_rev": 6.58,
         "median_capex_pct_rev": 5.73,
         "median_roic_pct": 7.31,
+        "median_rotic_pct": 13.34,
+        "rotic_valid_count": 12,
+        "median_ebita_tangible_ic_pct": 22.4,
+        "median_gw_intangibles_pct_assets": 26.42,
+        "median_ebit_net_ppe_pct": 18.21,
         "median_roa_ebit_pct": 6.6
       },
       {
@@ -1263,6 +1368,11 @@
         "median_da_pct_rev": 2.5,
         "median_capex_pct_rev": 3.67,
         "median_roic_pct": 16.2,
+        "median_rotic_pct": 19.49,
+        "rotic_valid_count": 2,
+        "median_ebita_tangible_ic_pct": 25.52,
+        "median_gw_intangibles_pct_assets": 6.33,
+        "median_ebit_net_ppe_pct": 18.54,
         "median_roa_ebit_pct": 9.54
       },
       {
@@ -1276,6 +1386,11 @@
         "median_da_pct_rev": 16.7,
         "median_capex_pct_rev": 13.34,
         "median_roic_pct": 1.59,
+        "median_rotic_pct": 3.48,
+        "rotic_valid_count": 1,
+        "median_ebita_tangible_ic_pct": 11.79,
+        "median_gw_intangibles_pct_assets": 42.71,
+        "median_ebit_net_ppe_pct": 4.94,
         "median_roa_ebit_pct": 1.93
       }
     ],
@@ -2092,17 +2207,21 @@
       "quarter_count": 12,
       "diff_pair_count_ex_2023_gap": 10,
       "diff_pair_count_strictly_adjacent": 6,
-      "sample_note": "n = 12 published NERC quarters (2023 omitted, not interpolated); primary first-difference correlations exclude the missing-2023 jump (2022-Q3->2024-Q1, leaving n = 10 pairs) and are also verified across strictly adjacent 1-quarter pairs (n = 6).",
+      "sample_note": "n = 12 published NERC quarters (2023 omitted, not interpolated). Earlier 2020-2022 and 2024 releases reflect 2-to-4-quarter semi-annual/skipped spacing, leaving 6 strictly adjacent 1-quarter pairs within the 10 ex-2023-gap intervals. Both unscaled differences and per-quarter normalized rates (dX / dq) are reported.",
       "r_mrf_net_vs_wastepaper_wpu0912": 0.9083,
       "p_mrf_net_vs_wastepaper_wpu0912": 0.0,
       "r_diff_mrf_net_vs_wastepaper_wpu0912": 0.7237,
       "p_diff_mrf_net_vs_wastepaper_wpu0912": 0.018,
+      "r_diff_norm_mrf_net_vs_wastepaper_wpu0912": 0.8067,
+      "p_diff_norm_mrf_net_vs_wastepaper_wpu0912": 0.0048,
       "r_diff_adj_mrf_net_vs_wastepaper_wpu0912": 0.8075,
       "p_diff_adj_mrf_net_vs_wastepaper_wpu0912": 0.052,
       "r_mrf_net_vs_plastic_resin_wpu066": 0.8621,
       "p_mrf_net_vs_plastic_resin_wpu066": 0.0003,
       "r_diff_mrf_net_vs_plastic_resin_wpu066": 0.7294,
       "p_diff_mrf_net_vs_plastic_resin_wpu066": 0.0167,
+      "r_diff_norm_mrf_net_vs_plastic_resin_wpu066": 0.7315,
+      "p_diff_norm_mrf_net_vs_plastic_resin_wpu066": 0.0162,
       "r_diff_adj_mrf_net_vs_plastic_resin_wpu066": 0.736,
       "p_diff_adj_mrf_net_vs_plastic_resin_wpu066": 0.0954,
       "r_mrf_net_vs_corrugated_wpu091503": -0.1078,

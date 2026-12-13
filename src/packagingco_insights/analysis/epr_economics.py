@@ -505,6 +505,7 @@ def evaluate_format_tco(
     apply_eco_modulation: bool = True,
     custom_rate_per_lb: Optional[float] = None,
     carbon_price_per_tonne_usd: float = 0.0,
+    schedule_override: Optional[EPRJurisdictionSchedule] = None,
 ) -> Dict[str, float]:
     """Compute landed Total Cost of Ownership (TCO) breakdown per 1,000 units."""
     if freight_distance_miles < 0:
@@ -514,7 +515,7 @@ def evaluate_format_tco(
     if carbon_price_per_tonne_usd < 0:
         raise ValueError("carbon_price_per_tonne_usd cannot be negative")
 
-    schedule = get_schedule(jurisdiction)
+    schedule = schedule_override if schedule_override is not None else get_schedule(jurisdiction)
     custom_override = custom_rate_per_lb is not None
     base_rate = (
         float(custom_rate_per_lb)
@@ -571,6 +572,7 @@ def compute_breakeven_freight_radius(
     jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
+    schedule_override: Optional[EPRJurisdictionSchedule] = None,
 ) -> Dict[str, Any]:
     """Compute exact analytical break-even freight distance (miles) for a swap."""
     inc0 = evaluate_format_tco(
@@ -580,6 +582,7 @@ def compute_breakeven_freight_radius(
         jurisdiction=jurisdiction,
         apply_eco_modulation=apply_eco_modulation,
         carbon_price_per_tonne_usd=carbon_price_per_tonne_usd,
+        schedule_override=schedule_override,
     )
     alt0 = evaluate_format_tco(
         alternative,
@@ -588,6 +591,7 @@ def compute_breakeven_freight_radius(
         jurisdiction=jurisdiction,
         apply_eco_modulation=apply_eco_modulation,
         carbon_price_per_tonne_usd=carbon_price_per_tonne_usd,
+        schedule_override=schedule_override,
     )
 
     # Positive means alternative costs more at origin (distance = 0)
@@ -663,6 +667,7 @@ def compare_packaging_swap(
     jurisdiction: str = "california_2027",
     apply_eco_modulation: bool = True,
     carbon_price_per_tonne_usd: float = 0.0,
+    schedule_override: Optional[EPRJurisdictionSchedule] = None,
 ) -> Dict[str, Any]:
     """Compare incumbent vs alternative packaging formats at a target haul distance."""
     if annual_units < 0:
@@ -675,6 +680,7 @@ def compare_packaging_swap(
         jurisdiction=jurisdiction,
         apply_eco_modulation=apply_eco_modulation,
         carbon_price_per_tonne_usd=carbon_price_per_tonne_usd,
+        schedule_override=schedule_override,
     )
     alt = evaluate_format_tco(
         alternative,
@@ -683,6 +689,7 @@ def compare_packaging_swap(
         jurisdiction=jurisdiction,
         apply_eco_modulation=apply_eco_modulation,
         carbon_price_per_tonne_usd=carbon_price_per_tonne_usd,
+        schedule_override=schedule_override,
     )
     breakeven = compute_breakeven_freight_radius(
         incumbent,
@@ -691,6 +698,7 @@ def compare_packaging_swap(
         jurisdiction=jurisdiction,
         apply_eco_modulation=apply_eco_modulation,
         carbon_price_per_tonne_usd=carbon_price_per_tonne_usd,
+        schedule_override=schedule_override,
     )
 
     net_savings_per_1k = inc["landed_tco_per_1k"] - alt["landed_tco_per_1k"]

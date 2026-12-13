@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import html
 import json
 from pathlib import Path
@@ -26,6 +27,12 @@ FONT_SANS = "'Inter', 'Segoe UI', Arial, sans-serif"
 
 def _esc(val: Any) -> str:
     return html.escape(str(val), quote=True)
+
+
+def fmt_half_up(val: float, places: int = 1) -> str:
+    """Format floating-point numbers using consistent round-half-up tie-breaking."""
+    q = Decimal("1" if places == 0 else "0." + ("0" * (places - 1)) + "1")
+    return str(Decimal(str(val)).quantize(q, rounding=ROUND_HALF_UP))
 
 
 def _load_real(filename: str) -> Dict[str, Any]:
@@ -249,10 +256,10 @@ def build_fig3_margins_and_mrf(composite: Mapping[str, Any]) -> str:
         roic_col = AMBER if is_cwst else TEAL
 
         parts.append(f'<rect x="{cx - bw - 1:.1f}" y="{bp - ebit_h:.1f}" width="{bw:.1f}" height="{ebit_h:.1f}" fill="{SLATE_MUTED}" rx="1"/>')
-        parts.append(f'<text x="{cx - bw / 2 - 1:.1f}" y="{bp - ebit_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{SLATE_TEXT}">{ebit:.1f}</text>')
+        parts.append(f'<text x="{cx - bw / 2 - 1:.1f}" y="{bp - ebit_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{SLATE_TEXT}">{fmt_half_up(ebit, 1)}</text>')
 
         parts.append(f'<rect x="{cx + 1:.1f}" y="{bp - roic_h:.1f}" width="{bw:.1f}" height="{roic_h:.1f}" fill="{roic_col}" rx="1"/>')
-        parts.append(f'<text x="{cx + bw / 2 + 1:.1f}" y="{bp - roic_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{roic_col}">{roic:.1f}</text>')
+        parts.append(f'<text x="{cx + bw / 2 + 1:.1f}" y="{bp - roic_h - 3.5:.1f}" text-anchor="middle" font-size="8" font-weight="600" fill="{roic_col}">{fmt_half_up(roic, 1)}</text>')
 
         l1, l2 = labels_short.get(item["layer"], (item["layer"], ""))
         parts.append(f'<text x="{cx:.1f}" y="{bp + 14}" text-anchor="middle" font-size="8.5" font-weight="600" fill="{SLATE_TEXT}">{_esc(l1)}</text>')

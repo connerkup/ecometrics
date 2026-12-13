@@ -68,6 +68,11 @@ export interface SecAnnualRow {
   da_pct_rev?: number | null;
   capex_pct_rev?: number | null;
   roic_pct?: number | null;
+  tangible_invested_capital_usd?: number | null;
+  rotic_pct?: number | null;
+  ebita_to_tangible_ic_pct?: number | null;
+  gw_intangibles_pct_assets?: number | null;
+  ebit_to_net_ppe_pct?: number | null;
   roa_ebit_pct?: number | null;
   net_margin_pct: number | null;
 }
@@ -272,6 +277,13 @@ export interface EpaPackagingFateDataset {
   years: number[];
   us_total_msw_2018_kt: number;
   packaging_share_of_us_msw_2018_pct: number;
+  us_all_msw_plastics_2018_generated_kt?: number;
+  us_all_msw_plastics_2018_recycled_kt?: number;
+  us_all_msw_plastics_2018_combusted_kt?: number;
+  us_all_msw_plastics_2018_landfilled_kt?: number;
+  us_all_msw_plastics_2018_recycling_rate_pct?: number;
+  packaging_share_of_epa_generated_plastics_2018_pct?: number;
+  packaging_share_of_epa_landfilled_plastics_2018_pct?: number;
   methodology_note: string;
   materials: EpaPackagingMaterial[];
 }
@@ -600,6 +612,13 @@ export interface CpgRealDecouplingRow {
   decoupling_sign_flipped_by_cpiu: boolean;
   decoupling_sign_flipped_by_food_cpi: boolean;
   decoupling_sign_flipped_by_sector_cpi?: boolean;
+  mda_cum_org_vol_pct?: number | null;
+  mda_cum_tot_vol_pct?: number | null;
+  mda_cum_fx_pct?: number | null;
+  mda_org_vol_intensity_chg_pct?: number | null;
+  mda_tot_vol_intensity_chg_pct?: number | null;
+  mda_unit_case_intensity_chg_pct?: number | null;
+  mda_sign_agrees_with_sector_cpi?: boolean | null;
 }
 
 export interface PolymerPigouvianRow {
@@ -714,6 +733,11 @@ export interface CompositeMetricsDataset {
       median_da_pct_rev?: number | null;
       median_capex_pct_rev?: number | null;
       median_roic_pct?: number | null;
+      median_rotic_pct?: number | null;
+      rotic_valid_count?: number;
+      median_ebita_tangible_ic_pct?: number | null;
+      median_gw_intangibles_pct_assets?: number | null;
+      median_ebit_net_ppe_pct?: number | null;
       median_roa_ebit_pct?: number | null;
     }>;
     upstream_plants: {
@@ -787,12 +811,16 @@ export interface CompositeMetricsDataset {
       p_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
       p_diff_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      r_diff_norm_mrf_net_vs_wastepaper_wpu0912?: number | null;
+      p_diff_norm_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_diff_adj_mrf_net_vs_wastepaper_wpu0912?: number | null;
       p_diff_adj_mrf_net_vs_wastepaper_wpu0912?: number | null;
       r_mrf_net_vs_plastic_resin_wpu066: number | null;
       p_mrf_net_vs_plastic_resin_wpu066?: number | null;
       r_diff_mrf_net_vs_plastic_resin_wpu066?: number | null;
       p_diff_mrf_net_vs_plastic_resin_wpu066?: number | null;
+      r_diff_norm_mrf_net_vs_plastic_resin_wpu066?: number | null;
+      p_diff_norm_mrf_net_vs_plastic_resin_wpu066?: number | null;
       r_mrf_net_vs_corrugated_wpu091503: number | null;
       p_mrf_net_vs_corrugated_wpu091503?: number | null;
       r_mrf_net_vs_crude_oil_wpu0561: number | null;

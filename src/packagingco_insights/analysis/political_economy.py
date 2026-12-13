@@ -232,13 +232,24 @@ def _summarize_emf_cohort(rows: Sequence[Tuple[Mapping[str, Any], float, float, 
     }
 
 
+def _compound_pcts(pcts: Sequence[float]) -> float:
+    acc = 1.0
+    for p in pcts:
+        acc *= 1.0 + float(p) / 100.0
+    return (acc - 1.0) * 100.0
+
+
 def compute_cpg_real_decoupling_panel(
     emf_cpg: Mapping[str, Any],
     sec_financials: Mapping[str, Any],
     macro_context: Mapping[str, Any],
     resin_rates: Mapping[str, Any],
+    political_economy: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Compute Brand-only virgin plastic trajectories and BLS CPI-deflated CPG intensities."""
+    mda_cos: Mapping[str, Any] = (
+        (political_economy or {}).get("sec_10k_mda_volume_pricing", {}).get("companies", {})
+    )
     all_rows = []
     brand_rows = []
     for c in emf_cpg["companies"]:
@@ -351,6 +362,37 @@ def compute_cpg_real_decoupling_panel(
         real_v_chg = (((v1 / r1_real_u) / (v0 / r0)) - 1.0) * 100.0 if (v0 and v1) else None
         virgin_per_opinc = (v1 / op1) if (v1 is not None and op1 > 0) else None
 
+        mda = mda_cos.get(t_str)
+        wt_chg_pct = ((w1 / w0) - 1.0) * 100.0
+        nom_rev_pct = ((r1 / r0) - 1.0) * 100.0
+        mda_price_pct: Optional[float] = None
+        mda_fx_pct: Optional[float] = None
+        mda_org_vol_pct: Optional[float] = None
+        mda_tot_vol_pct: Optional[float] = None
+        mda_org_vol_int: Optional[float] = None
+        mda_tot_vol_int: Optional[float] = None
+        mda_pf_int: Optional[float] = None
+        mda_unit_case_vol_pct: Optional[float] = None
+        mda_unit_case_int: Optional[float] = None
+        mda_sign_agrees: Optional[bool] = None
+        if mda:
+            mda_price_pct = round(_compound_pcts(mda["price"]), 1)
+            mda_fx_pct = round(_compound_pcts(mda["fx"]), 1)
+            mda_org_vol_pct = round(_compound_pcts(mda["vol"]), 1)
+            tot_vol_seq = [float(v) + float(a) for v, a in zip(mda["vol"], mda["acq"])]
+            mda_tot_vol_pct = round(_compound_pcts(tot_vol_seq), 1)
+            mda_org_vol_int = round((((1.0 + wt_chg_pct / 100.0) / (1.0 + mda_org_vol_pct / 100.0)) - 1.0) * 100.0, 2)
+            mda_tot_vol_int = round((((1.0 + wt_chg_pct / 100.0) / (1.0 + mda_tot_vol_pct / 100.0)) - 1.0) * 100.0, 2)
+            pf_mult = (1.0 + mda_price_pct / 100.0) * (1.0 + mda_fx_pct / 100.0)
+            real_rev_pf = ((1.0 + nom_rev_pct / 100.0) / pf_mult) - 1.0
+            mda_pf_int = round((((1.0 + wt_chg_pct / 100.0) / (1.0 + real_rev_pf)) - 1.0) * 100.0, 2)
+            if "unit_cases_2019_b" in mda and "unit_cases_2025_b" in mda:
+                uc_pct = ((float(mda["unit_cases_2025_b"]) / float(mda["unit_cases_2019_b"])) - 1.0) * 100.0
+                mda_unit_case_vol_pct = round(uc_pct, 2)
+                mda_unit_case_int = round((((1.0 + wt_chg_pct / 100.0) / (1.0 + uc_pct / 100.0)) - 1.0) * 100.0, 2)
+            primary_mda = mda_unit_case_int if mda_unit_case_int is not None else mda_org_vol_int
+            mda_sign_agrees = (primary_mda > 0.0 and real_s_chg > 0.0) or (primary_mda < 0.0 and real_s_chg < 0.0)
+
         cpg_real_rows.append(
             {
                 "ticker": t_str,
@@ -365,13 +407,13 @@ def compute_cpg_real_decoupling_panel(
                 "sector_cpi_series_id": sect_sid,
                 "sector_cpi_label": sect_lbl,
                 "sector_cpi_window_chg_pct": round(((cpi_sect[y1] / cpi_sect[y0]) - 1.0) * 100.0, 1),
-                "nominal_rev_chg_pct": round(((r1 / r0) - 1.0) * 100.0, 2),
+                "nominal_rev_chg_pct": round(nom_rev_pct, 2),
                 "real_cpiu_rev_chg_pct": round(((r1_real_u / r0) - 1.0) * 100.0, 2),
                 "real_food_rev_chg_pct": round(((r1_real_f / r0) - 1.0) * 100.0, 2),
                 "real_sector_rev_chg_pct": round(((r1_real_s / r0) - 1.0) * 100.0, 2),
                 "cpi_u_window_chg_pct": round(((cpi_u[y1] / cpi_u[y0]) - 1.0) * 100.0, 1),
                 "food_cpi_window_chg_pct": round(((cpi_food[y1] / cpi_food[y0]) - 1.0) * 100.0, 1),
-                "plastic_wt_chg_pct": round(((w1 / w0) - 1.0) * 100.0, 2),
+                "plastic_wt_chg_pct": round(wt_chg_pct, 2),
                 "virgin_wt_chg_pct": round(((v1 / v0) - 1.0) * 100.0, 2) if (v0 and v1) else None,
                 "latest_kg_per_1k_rev": round(nom1, 2),
                 "nominal_kg_per_1k_chg_pct": round(nom_int_chg, 2),
@@ -383,6 +425,16 @@ def compute_cpg_real_decoupling_panel(
                 "decoupling_sign_flipped_by_cpiu": bool(nom_int_chg < 0.0 and real_u_chg > 0.0),
                 "decoupling_sign_flipped_by_food_cpi": bool(nom_int_chg < 0.0 and real_f_chg > 0.0),
                 "decoupling_sign_flipped_by_sector_cpi": bool(nom_int_chg < 0.0 and real_s_chg > 0.0),
+                "mda_cum_pricing_pct": mda_price_pct,
+                "mda_cum_fx_pct": mda_fx_pct,
+                "mda_cum_org_vol_pct": mda_org_vol_pct,
+                "mda_cum_tot_vol_pct": mda_tot_vol_pct,
+                "mda_org_vol_intensity_chg_pct": mda_org_vol_int,
+                "mda_tot_vol_intensity_chg_pct": mda_tot_vol_int,
+                "mda_price_fx_deflated_intensity_chg_pct": mda_pf_int,
+                "mda_unit_case_vol_chg_pct": mda_unit_case_vol_pct,
+                "mda_unit_case_intensity_chg_pct": mda_unit_case_int,
+                "mda_sign_agrees_with_sector_cpi": mda_sign_agrees,
             }
         )
 
@@ -442,6 +494,7 @@ def compute_externality_ledger(
     def _tier_row(layer: str, group: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
         rev_b = sum(float(c["annuals"][-1]["revenue_usd"]) for c in group) / 1e9
         op_b = sum(float(c["annuals"][-1]["operating_income_usd"]) for c in group) / 1e9
+        rotic_valid_count = sum(1 for c in group if c["annuals"][-1].get("rotic_pct") is not None)
         return {
             "layer": layer,
             "company_count": len(group),
@@ -453,6 +506,11 @@ def compute_externality_ledger(
             "median_da_pct_rev": _med_metric(group, "da_pct_rev"),
             "median_capex_pct_rev": _med_metric(group, "capex_pct_rev"),
             "median_roic_pct": _med_metric(group, "roic_pct"),
+            "median_rotic_pct": _med_metric(group, "rotic_pct"),
+            "rotic_valid_count": rotic_valid_count,
+            "median_ebita_tangible_ic_pct": _med_metric(group, "ebita_to_tangible_ic_pct"),
+            "median_gw_intangibles_pct_assets": _med_metric(group, "gw_intangibles_pct_assets"),
+            "median_ebit_net_ppe_pct": _med_metric(group, "ebit_to_net_ppe_pct"),
             "median_roa_ebit_pct": _med_metric(group, "roa_ebit_pct"),
         }
 
@@ -809,21 +867,26 @@ def compute_mrf_macro_correlations(
 
     d_net_all = [net_v[i] - net_v[i - 1] for i in range(1, len(net_v))]
     d_net_ex23 = [d_net_all[i] for i in ex23_idx]
+    d_net_norm = [d_net_all[i] / q_gaps[i] for i in ex23_idx]
     d_net_adj = [d_net_all[i] for i in adj_idx]
 
     def _stats_pair(key: str) -> Dict[str, Optional[float]]:
         ys = [float(r[key]) for r in valid]
         d_ys_all = [ys[i] - ys[i - 1] for i in range(1, len(ys))]
         d_ys_ex23 = [d_ys_all[i] for i in ex23_idx]
+        d_ys_norm = [d_ys_all[i] / q_gaps[i] for i in ex23_idx]
         d_ys_adj = [d_ys_all[i] for i in adj_idx]
         r_lvl, p_lvl = _pearson_with_p(net_v, ys)
         r_diff, p_diff = _pearson_with_p(d_net_ex23, d_ys_ex23)
+        r_norm, p_norm = _pearson_with_p(d_net_norm, d_ys_norm)
         r_adj, p_adj = _pearson_with_p(d_net_adj, d_ys_adj)
         return {
             "r": r_lvl,
             "p_value": p_lvl,
             "r_diff": r_diff,
             "p_diff": p_diff,
+            "r_diff_norm": r_norm,
+            "p_diff_norm": p_norm,
             "r_diff_adj": r_adj,
             "p_diff_adj": p_adj,
         }
@@ -838,20 +901,25 @@ def compute_mrf_macro_correlations(
         "diff_pair_count_ex_2023_gap": len(ex23_idx),
         "diff_pair_count_strictly_adjacent": len(adj_idx),
         "sample_note": (
-            f"n = {len(valid)} published NERC quarters (2023 omitted, not interpolated); primary first-difference "
-            f"correlations exclude the missing-2023 jump (2022-Q3->2024-Q1, leaving n = {len(ex23_idx)} pairs) and "
-            f"are also verified across strictly adjacent 1-quarter pairs (n = {len(adj_idx)})."
+            f"n = {len(valid)} published NERC quarters (2023 omitted, not interpolated). Earlier 2020-2022 and 2024 "
+            f"releases reflect 2-to-4-quarter semi-annual/skipped spacing, leaving {len(adj_idx)} strictly adjacent "
+            f"1-quarter pairs within the {len(ex23_idx)} ex-2023-gap intervals. Both unscaled differences and "
+            f"per-quarter normalized rates (dX / dq) are reported."
         ),
         "r_mrf_net_vs_wastepaper_wpu0912": st_occ["r"],
         "p_mrf_net_vs_wastepaper_wpu0912": st_occ["p_value"],
         "r_diff_mrf_net_vs_wastepaper_wpu0912": st_occ["r_diff"],
         "p_diff_mrf_net_vs_wastepaper_wpu0912": st_occ["p_diff"],
+        "r_diff_norm_mrf_net_vs_wastepaper_wpu0912": st_occ["r_diff_norm"],
+        "p_diff_norm_mrf_net_vs_wastepaper_wpu0912": st_occ["p_diff_norm"],
         "r_diff_adj_mrf_net_vs_wastepaper_wpu0912": st_occ["r_diff_adj"],
         "p_diff_adj_mrf_net_vs_wastepaper_wpu0912": st_occ["p_diff_adj"],
         "r_mrf_net_vs_plastic_resin_wpu066": st_res["r"],
         "p_mrf_net_vs_plastic_resin_wpu066": st_res["p_value"],
         "r_diff_mrf_net_vs_plastic_resin_wpu066": st_res["r_diff"],
         "p_diff_mrf_net_vs_plastic_resin_wpu066": st_res["p_diff"],
+        "r_diff_norm_mrf_net_vs_plastic_resin_wpu066": st_res["r_diff_norm"],
+        "p_diff_norm_mrf_net_vs_plastic_resin_wpu066": st_res["p_diff_norm"],
         "r_diff_adj_mrf_net_vs_plastic_resin_wpu066": st_res["r_diff_adj"],
         "p_diff_adj_mrf_net_vs_plastic_resin_wpu066": st_res["p_diff_adj"],
         "r_mrf_net_vs_corrugated_wpu091503": st_box["r"],
@@ -937,7 +1005,9 @@ def build_all_composite_metrics(
     """Compute the full suite of cross-dataset normalized metrics and econometric tests."""
     return {
         "macro_decoupling": compute_macro_decoupling_panel(epa_fate, macro_context),
-        "cpg_real_decoupling": compute_cpg_real_decoupling_panel(emf_cpg, sec_financials, macro_context, resin_rates),
+        "cpg_real_decoupling": compute_cpg_real_decoupling_panel(
+            emf_cpg, sec_financials, macro_context, resin_rates, political_economy=political_economy
+        ),
         "externality_ledger": compute_externality_ledger(
             sec_financials, epa_facilities, downstream_economics, political_economy, macro_context=macro_context
         ),

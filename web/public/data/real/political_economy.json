@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T16:10:23Z",
+  "generated_at_utc": "2026-12-13T17:03:15Z",
   "us_population_2024": 340110988,
   "epa_sc_ghg_2023": {
     "acquisition_method": "published_official_table",
@@ -364,5 +364,315 @@
         "note": "EREF 2023-2024 Midwest non-EPR state benchmark"
       }
     ]
+  },
+  "sec_10k_mda_volume_pricing": {
+    "source_name": "SEC EDGAR Form 10-K Item 7 MD&A Net Sales / Comparable Sales Disaggregation Tables (FY2020-FY2025)",
+    "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+    "companies": {
+      "KO": {
+        "window": "2019-2025",
+        "years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          -7.0,
+          9.0,
+          5.0,
+          2.0,
+          2.0,
+          1.0
+        ],
+        "price": [
+          -2.0,
+          6.0,
+          11.0,
+          10.0,
+          11.0,
+          4.0
+        ],
+        "fx": [
+          -2.0,
+          1.0,
+          -7.0,
+          -4.0,
+          -5.0,
+          -2.0
+        ],
+        "acq": [
+          0.0,
+          0.0,
+          2.0,
+          -1.0,
+          -4.0,
+          -1.0
+        ],
+        "unit_cases_2019_b": 30.3,
+        "unit_cases_2025_b": 33.8,
+        "disclosure_type": "Unit cases & conc. vol/price/FX"
+      },
+      "PEP": {
+        "window": "2019-2025",
+        "years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          2.0,
+          4.0,
+          0.0,
+          -3.0,
+          -2.0,
+          -2.0
+        ],
+        "price": [
+          2.0,
+          5.0,
+          14.0,
+          13.0,
+          4.0,
+          4.0
+        ],
+        "fx": [
+          -2.0,
+          1.0,
+          -3.0,
+          -2.0,
+          -1.5,
+          0.0
+        ],
+        "acq": [
+          3.0,
+          2.0,
+          -4.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "disclosure_type": "Organic vol & effective net pricing"
+      },
+      "CL": {
+        "window": "2019-2025",
+        "years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          5.5,
+          1.0,
+          -2.0,
+          -0.5,
+          3.1,
+          -0.4
+        ],
+        "price": [
+          3.0,
+          3.5,
+          9.5,
+          10.0,
+          4.4,
+          2.1
+        ],
+        "fx": [
+          -3.5,
+          1.5,
+          -4.5,
+          -1.0,
+          -4.1,
+          -0.3
+        ],
+        "acq": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disclosure_type": "Worldwide vol (incl. M&A) & net selling price"
+      },
+      "MDLZ": {
+        "window": "2019-2025",
+        "years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          1.8,
+          2.6,
+          2.6,
+          1.3,
+          -1.0,
+          -3.7
+        ],
+        "price": [
+          1.9,
+          2.6,
+          9.7,
+          13.4,
+          5.3,
+          8.0
+        ],
+        "fx": [
+          -2.4,
+          1.7,
+          -6.6,
+          -3.5,
+          -2.0,
+          0.7
+        ],
+        "acq": [
+          1.5,
+          1.1,
+          4.0,
+          3.2,
+          0.3,
+          0.8
+        ],
+        "disclosure_type": "Organic vol/mix & net pricing"
+      },
+      "KDP": {
+        "window": "2020-2025",
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          5.7,
+          0.5,
+          -2.1,
+          2.7,
+          4.8
+        ],
+        "price": [
+          2.7,
+          10.6,
+          7.0,
+          1.2,
+          3.8
+        ],
+        "fx": [
+          0.8,
+          -0.3,
+          0.5,
+          -0.3,
+          -0.4
+        ],
+        "acq": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disclosure_type": "Consolidated vol/mix (incl. M&A) & net price"
+      },
+      "MKC": {
+        "window": "2019-2025",
+        "years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          3.7,
+          5.5,
+          -4.5,
+          -2.6,
+          0.3,
+          1.2
+        ],
+        "price": [
+          1.6,
+          0.8,
+          7.7,
+          8.5,
+          0.5,
+          0.7
+        ],
+        "fx": [
+          -0.6,
+          2.4,
+          -2.5,
+          -0.6,
+          0.3,
+          -0.2
+        ],
+        "acq": [
+          0.0,
+          4.1,
+          -0.2,
+          -0.4,
+          -0.2,
+          0.0
+        ],
+        "disclosure_type": "Consolidated vol/mix & pricing actions"
+      },
+      "TGT": {
+        "window": "2020-2025",
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "vol": [
+          12.3,
+          2.1,
+          -2.4,
+          1.4,
+          -2.2
+        ],
+        "price": [
+          0.4,
+          0.1,
+          -1.4,
+          -1.3,
+          -0.4
+        ],
+        "fx": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "acq": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disclosure_type": "Comp transactions (traffic) & avg ticket"
+      }
+    },
+    "not_reported_notes": {
+      "SBUX": "Global store footprint grew +31.1% from 31,256 (FY2019) to 40,990 stores (FY2025); Form 10-K reports same-store comp traffic/ticket only after FY2021 without a consolidated unit-volume bridge covering new openings.",
+      "WMT": "FY2020-FY2022 Form 10-Ks report numeric U.S. comparable sales percentages and qualitative commentary on customer transactions/average ticket without a consolidated numeric traffic-vs-price split."
+    }
   }
 }

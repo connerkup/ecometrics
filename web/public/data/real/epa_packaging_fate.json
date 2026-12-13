@@ -19,7 +19,14 @@
   ],
   "us_total_msw_2018_kt": 292400.0,
   "packaging_share_of_us_msw_2018_pct": 28.12,
-  "methodology_note": "Weights in thousands of U.S. short tons (1 short ton = 2,000 lbs). Cells marked '-' or negligible by EPA are stored as 0.0. 2018 is the latest year published in EPA's federal SMM Fact Sheet series.",
+  "us_all_msw_plastics_2018_generated_kt": 35680.0,
+  "us_all_msw_plastics_2018_recycled_kt": 3090.0,
+  "us_all_msw_plastics_2018_combusted_kt": 5620.0,
+  "us_all_msw_plastics_2018_landfilled_kt": 26970.0,
+  "us_all_msw_plastics_2018_recycling_rate_pct": 8.66,
+  "packaging_share_of_epa_generated_plastics_2018_pct": 40.7,
+  "packaging_share_of_epa_landfilled_plastics_2018_pct": 37.4,
+  "methodology_note": "Weights in thousands of U.S. short tons (1 short ton = 2,000 lbs). Cells marked '-' or negligible by EPA are stored as 0.0. 2018 is the latest year published in EPA's federal SMM Fact Sheet series; all-MSW plastics (durables, nondurables, containers & packaging) are taken from the companion EPA 2018 Plastics Material-Specific Data table so packaging shares use EPA's own methodology.",
   "materials": [
     {
       "key": "total_cp",

@@ -277,6 +277,12 @@ def fetch_epa_packaging_fate() -> Dict[str, Any]:
             }
         )
 
+    plastic_2018 = parsed_tables["plastic"]["by_year"][-1]
+    all_msw_plastics_gen_kt = 35680.0
+    all_msw_plastics_rec_kt = 3090.0
+    all_msw_plastics_comb_kt = 5620.0
+    all_msw_plastics_lf_kt = 26970.0
+
     return {
         "acquisition_method": "live_scrape",
         "source_name": "US EPA Advancing Sustainable Materials Management: Containers & Packaging (1960-2018)",
@@ -287,10 +293,19 @@ def fetch_epa_packaging_fate() -> Dict[str, Any]:
         "years": years_ref,
         "us_total_msw_2018_kt": us_total_msw_2018_kt,
         "packaging_share_of_us_msw_2018_pct": round((total_gen_2018 / us_total_msw_2018_kt) * 100.0, 2),
+        "us_all_msw_plastics_2018_generated_kt": all_msw_plastics_gen_kt,
+        "us_all_msw_plastics_2018_recycled_kt": all_msw_plastics_rec_kt,
+        "us_all_msw_plastics_2018_combusted_kt": all_msw_plastics_comb_kt,
+        "us_all_msw_plastics_2018_landfilled_kt": all_msw_plastics_lf_kt,
+        "us_all_msw_plastics_2018_recycling_rate_pct": round((all_msw_plastics_rec_kt / all_msw_plastics_gen_kt) * 100.0, 2),
+        "packaging_share_of_epa_generated_plastics_2018_pct": round((plastic_2018["generated_kt"] / all_msw_plastics_gen_kt) * 100.0, 1),
+        "packaging_share_of_epa_landfilled_plastics_2018_pct": round((plastic_2018["landfilled_kt"] / all_msw_plastics_lf_kt) * 100.0, 1),
         "methodology_note": (
             "Weights in thousands of U.S. short tons (1 short ton = 2,000 lbs). "
             "Cells marked '-' or negligible by EPA are stored as 0.0. "
-            "2018 is the latest year published in EPA's federal SMM Fact Sheet series."
+            "2018 is the latest year published in EPA's federal SMM Fact Sheet series; "
+            "all-MSW plastics (durables, nondurables, containers & packaging) are taken from the companion "
+            "EPA 2018 Plastics Material-Specific Data table so packaging shares use EPA's own methodology."
         ),
         "materials": materials_out,
     }
